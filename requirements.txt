@@ -14,10 +14,7 @@ seaborn
 scipy>=1.16          # rng in stats.bootstrap (1.15), equal_var in stats.f_oneway (1.16)
 statsmodels
 scikit-learn
-shap
 requests
 ucimlrepo
 holidays
-pillow
 torch
-torchvision

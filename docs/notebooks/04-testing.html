@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -370,7 +375,7 @@ window.Quarto = {
   <li><a href="#comparing-two-groups-the-t-test" id="toc-comparing-two-groups-the-t-test" class="nav-link" data-scroll-target="#comparing-two-groups-the-t-test"><span class="header-section-number">4.2</span> Comparing two groups: the t-test</a></li>
   <li><a href="#more-than-two-groups-categories-and-non-normal-data" id="toc-more-than-two-groups-categories-and-non-normal-data" class="nav-link" data-scroll-target="#more-than-two-groups-categories-and-non-normal-data"><span class="header-section-number">4.3</span> More than two groups, categories and non-normal data</a></li>
   <li><a href="#effect-size-and-practical-relevance" id="toc-effect-size-and-practical-relevance" class="nav-link" data-scroll-target="#effect-size-and-practical-relevance"><span class="header-section-number">4.4</span> Effect size and practical relevance</a></li>
-  <li><a href="#live-coding-nox-emissions-20112015" id="toc-live-coding-nox-emissions-20112015" class="nav-link" data-scroll-target="#live-coding-nox-emissions-20112015"><span class="header-section-number">4.5</span> Live coding: NOx emissions 2011–2015</a></li>
+  <li><a href="#live-coding-table-speed-and-ceramic-strength" id="toc-live-coding-table-speed-and-ceramic-strength" class="nav-link" data-scroll-target="#live-coding-table-speed-and-ceramic-strength"><span class="header-section-number">4.5</span> Live coding: table speed and ceramic strength</a></li>
   <li><a href="#how-many-measurements-do-we-need" id="toc-how-many-measurements-do-we-need" class="nav-link" data-scroll-target="#how-many-measurements-do-we-need"><span class="header-section-number">4.6</span> How many measurements do we need?</a></li>
   <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">4.7</span> Back to the decision</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">4.8</span> Summary</a></li>
@@ -406,10 +411,10 @@ window.Quarto = {
 <p>A process engineer changes the supplier of a raw material, and the mean scrap rate in the following week is slightly lower. Is the new material better – or was it a good week by chance? Questions like this are everyday engineering questions, and statistical hypothesis tests are the standard tool to answer them. They provide a disciplined way to decide whether an observed difference is larger than what random variation alone would plausibly produce.</p>
 <p>Tests are also among the most misunderstood tools of statistics. A small p-value does not mean that an effect is large or important, and a large p-value does not prove that there is no effect. With the big datasets of modern production, almost every difference becomes “significant”. This chapter therefore puts as much weight on <strong>effect sizes</strong> and <strong>practical relevance</strong> as on p-values.</p>
 <div class="scenario">
-<p><strong>Scenario: the consultant’s bonus</strong></p>
-<p>A gas turbine power plant hired a consultant in 2011 to reduce its NOx emissions through better operating practices. The contract promises a bonus if the emissions in 2015 are “demonstrably and relevantly lower” than in 2011; the contract defines <em>relevant</em> as a reduction of at least 5 % of the 2011 mean. The consultant presents the hourly NOx measurements of both years: the mean fell from 67.6 mg/m³ in 2011 to 59.9 mg/m³ in 2015, and a t-test on about 7,400 hourly values per year gives p &lt; 0.001. He asks for payment. You are asked to review the claim for the plant management.</p>
-<p><strong>Your decision:</strong> Confirm the claim and approve the bonus – or not? Which argument would you put in your report?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><strong>Scenario: grinding ceramic parts faster</strong></p>
+<p>A manufacturer finishes components made of silicon nitride, a technical ceramic, by grinding them with diamond wheels. Grinding is slow and expensive. Moving the machine table, which carries the part along the wheel, five times faster would cut the grinding time considerably. But grinding leaves small cracks in the surface, and such damage can reduce the strength of a ceramic part. The design of the components tolerates a loss of mean strength of at most 20 MPa, about 3 % of the typical strength. Before planning its own trials, the company evaluates a study by NIST, the US National Institute of Standards and Technology: eight laboratories ground 480 ceramic bars at slow or fast table speed and then broke them to measure their strength.</p>
+<p><strong>Your decision:</strong> Recommend the switch to the fast table speed – or not?</p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
@@ -423,8 +428,7 @@ window.Quarto = {
 <p><strong>Course goal.</strong> This chapter contributes to step 3 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: quantify effects and uncertainty.</p>
 <p><strong>Datasets in this chapter</strong></p>
 <ul>
-<li><a href="https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set">Gas Turbine CO and NOx Emission (UCI)</a></li>
-<li><a href="https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset">AI4I 2020 Predictive Maintenance (UCI)</a> – in Exercise 5</li>
+<li><a href="https://itl.nist.gov/div898/handbook/eda/section4/eda42a.htm">Ceramic strength (NIST/SEMATECH e-Handbook of Statistical Methods, case study 1.4.2.10)</a> – data collected by S. Jahanmir, NIST Ceramics Division, 1996; we use the half of the study with longitudinal grinding (file <code>JAHANMI2.DAT</code>)</li>
 </ul>
 <section id="the-logic-of-a-hypothesis-test" class="level2" data-number="4.1">
 <h2 data-number="4.1" class="anchored" data-anchor-id="the-logic-of-a-hypothesis-test"><span class="header-section-number">4.1</span> The logic of a hypothesis test</h2>
@@ -448,6 +452,7 @@ Definition: Elements of a hypothesis test
 </ul>
 </div>
 </div>
+<p>In the scenario of this chapter, <span class="math inline">\(H_0\)</span> states that fast and slow grinding give the same mean strength, <span class="math inline">\(\mu_\text{fast} = \mu_\text{slow}\)</span>, and <span class="math inline">\(H_1\)</span> that they differ. The test statistic measures how far the observed difference of the two means lies from zero, in units of its standard error.</p>
 <p>Two kinds of wrong decisions are possible:</p>
 <table class="caption-top table">
 <colgroup>
@@ -485,7 +490,7 @@ Figure&nbsp;4.1: Left: the p-value is the probability, computed under the null h
 </figcaption>
 </figure>
 </div>
-<p>The significance level controls the false alarm rate. The power depends on the size of the effect, the noise level and the sample size – small samples often have too little power to detect relevant effects.</p>
+<p>The significance level controls the false alarm rate. The power depends on the size of the effect, the noise level and the sample size – small samples often have too little power to detect relevant effects. (<span class="math inline">\(\beta\)</span> is the usual symbol for the probability of a type II error; it has nothing to do with the Weibull shape parameter of Chapter 3.)</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -508,9 +513,7 @@ Pitfall: what the p-value is not
 <h2 data-number="4.2" class="anchored" data-anchor-id="comparing-two-groups-the-t-test"><span class="header-section-number">4.2</span> Comparing two groups: the t-test</h2>
 <p>For two independent samples with means <span class="math inline">\(\bar x_1, \bar x_2\)</span>, standard deviations <span class="math inline">\(s_1, s_2\)</span> and sizes <span class="math inline">\(n_1, n_2\)</span>, the <strong>Welch t-test</strong> uses</p>
 <p><span class="math display">\[t = \frac{\bar x_1 - \bar x_2}{\sqrt{s_1^2/n_1 + s_2^2/n_2}}.\]</span></p>
-<p>Under <span class="math inline">\(H_0\)</span>, <span class="math inline">\(t\)</span> follows approximately a t-distribution (introduced with the confidence interval for the mean in Chapter 3) with</p>
-<p><span class="math display">\[\nu = \frac{\left(s_1^2/n_1 + s_2^2/n_2\right)^2}{\dfrac{(s_1^2/n_1)^2}{n_1 - 1} + \dfrac{(s_2^2/n_2)^2}{n_2 - 1}}\]</span></p>
-<p>degrees of freedom. <span class="math inline">\(\nu\)</span> is usually not an integer; it lies between the smaller of <span class="math inline">\(n_1 - 1\)</span> and <span class="math inline">\(n_2 - 1\)</span> and <span class="math inline">\(n_1 + n_2 - 2\)</span>. SciPy computes it automatically. For large samples, the t-distribution is practically the standard normal distribution (table in Chapter 3), so <span class="math inline">\(\nu\)</span> hardly matters. Welch’s version does not assume equal variances and should be the default (the classical Student t-test assumes them).</p>
+<p>Under <span class="math inline">\(H_0\)</span>, <span class="math inline">\(t\)</span> follows approximately a t-distribution (introduced with the confidence interval for the mean in Chapter 3). Its degrees of freedom <span class="math inline">\(\nu\)</span> follow from the sample sizes and standard deviations (formula in <a href="../formulas.html" class="quarto-xref"><span>Appendix B</span></a>); <span class="math inline">\(\nu\)</span> is usually not an integer and lies between the smaller of <span class="math inline">\(n_1 - 1\)</span> and <span class="math inline">\(n_2 - 1\)</span> and <span class="math inline">\(n_1 + n_2 - 2\)</span>. SciPy computes it automatically. For large samples, the t-distribution is practically the standard normal distribution (table in Chapter 3), so <span class="math inline">\(\nu\)</span> hardly matters. Welch’s version does not assume equal variances and should be the default (the classical Student t-test assumes them).</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -521,7 +524,7 @@ Tests and confidence intervals are two sides of one coin
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>A two-sided test at level <span class="math inline">\(\alpha = 0.05\)</span> rejects <span class="math inline">\(H_0: \mu_1 - \mu_2 = 0\)</span> exactly when the 95 % confidence interval for <span class="math inline">\(\mu_1 - \mu_2\)</span> does not contain 0. The interval is more informative: it shows not only <em>whether</em> there is a difference but also <em>how large</em> it plausibly is. Report intervals whenever possible.</p>
+<p>A two-sided test at level <span class="math inline">\(\alpha = 0.05\)</span> rejects <span class="math inline">\(H_0: \mu_1 - \mu_2 = 0\)</span> exactly when the 95 % confidence interval for <span class="math inline">\(\mu_1 - \mu_2\)</span> does not contain 0. The interval is more informative: it shows not only <em>whether</em> there is a difference but also <em>how large</em> it plausibly is. It can even show that an effect is <em>small</em>: if the whole interval lies within a range of differences that do not matter, a relevant effect is unlikely – a statement no p-value can make. Report intervals whenever possible.</p>
 </div>
 </div>
 </section>
@@ -564,6 +567,41 @@ Tests and confidence intervals are two sides of one coin
 </tbody>
 </table>
 <p>The rank-based tests do not compare means: they check whether the values of one group tend to be larger than those of another (Mann–Whitney, Kruskal–Wallis), or whether paired differences are centred at zero (Wilcoxon). They are robust against outliers and skewed data; if the data are approximately normal, the t-test and ANOVA detect a difference slightly more often.</p>
+<p><strong>Ranks in a small example.</strong> All values of both groups are sorted together and numbered, the smallest gets rank 1. Group A: 12, 15, 21; group B: 18, 25, 30.</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>value</th>
+<th>12</th>
+<th>15</th>
+<th>18</th>
+<th>21</th>
+<th>25</th>
+<th>30</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>group</td>
+<td>A</td>
+<td>A</td>
+<td>B</td>
+<td>A</td>
+<td>B</td>
+<td>B</td>
+</tr>
+<tr class="even">
+<td>rank</td>
+<td>1</td>
+<td>2</td>
+<td>3</td>
+<td>4</td>
+<td>5</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>The rank sums are 7 for A and 14 for B. If both groups came from the same distribution, each of the 20 ways to split the ranks 1 to 6 into two groups of three would be equally likely; only 2 of them give group A a rank sum of 7 or less, and 2 more give group B such a small sum. The two-sided p-value of the Mann–Whitney test is therefore <span class="math inline">\(4/20 = 0.2\)</span> – with three values per group, the test cannot detect much. The values enter only through their order: had B measured 300 instead of 30, nothing would change. This is why rank-based tests are robust against outliers.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -595,10 +633,10 @@ Pitfall: many tests, many false alarms
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>If we perform 20 independent tests at <span class="math inline">\(\alpha = 0.05\)</span> and no effect exists anywhere, we still expect one “significant” result by chance; the probability of at least one false alarm is <span class="math inline">\(1 - 0.95^{20} \approx 64\,\%\)</span>. Decide <em>before</em> looking at the data which comparisons you will test, and correct the significance level. The simplest correction, <strong>Bonferroni</strong>, uses <span class="math inline">\(\alpha/m\)</span> for each of <span class="math inline">\(m\)</span> tests. It is strict and misses real effects more often than necessary; the <strong>Holm</strong> method gives the same protection with less strict thresholds. Both are available in <code>statsmodels.stats.multitest.multipletests</code>.</p>
+<p>If we perform 20 independent tests at <span class="math inline">\(\alpha = 0.05\)</span> and no effect exists anywhere, we still expect one “significant” result by chance; the probability of at least one false alarm is <span class="math inline">\(1 - 0.95^{20} \approx 64\,\%\)</span>. Decide <em>before</em> looking at the data which comparisons you will test, and correct the significance level. The simplest correction, <strong>Bonferroni</strong>, uses <span class="math inline">\(\alpha/m\)</span> for each of <span class="math inline">\(m\)</span> tests. It is strict and misses real effects more often than necessary; the <strong>Holm</strong> method gives the same protection with less strict thresholds: sort the <span class="math inline">\(m\)</span> p-values, compare the smallest with <span class="math inline">\(\alpha/m\)</span>, the next with <span class="math inline">\(\alpha/(m-1)\)</span>, and so on, and stop at the first one that is not below its threshold – it and all larger ones count as not significant. Both are available in <code>statsmodels.stats.multitest.multipletests</code>.</p>
 </div>
 </div>
-<p>The <strong>chi-squared test</strong> compares the observed counts <span class="math inline">\(O\)</span> in a contingency table with the counts <span class="math inline">\(E\)</span> expected if the variables were independent: <span class="math inline">\(\chi^2 = \sum (O - E)^2/E\)</span>. The expected count of a cell is <span class="math inline">\(E = \text{row total} \cdot \text{column total} / \text{total count}\)</span>.</p>
+<p>The <strong>chi-squared test</strong> compares the observed counts <span class="math inline">\(O\)</span> in a <strong>contingency table</strong> – a table of counts for all combinations of the categories of two variables, such as material batch × “strength below 600 MPa” – with the counts <span class="math inline">\(E\)</span> expected if the variables were independent: <span class="math inline">\(\chi^2 = \sum (O - E)^2/E\)</span>. The expected count of a cell is <span class="math inline">\(E = \text{row total} \cdot \text{column total} / \text{total count}\)</span>. Under independence, <span class="math inline">\(\chi^2\)</span> approximately follows a chi-squared distribution with <span class="math inline">\((\text{rows} - 1)(\text{columns} - 1)\)</span> degrees of freedom, which gives the p-value.</p>
 </section>
 <section id="effect-size-and-practical-relevance" class="level2" data-number="4.4">
 <h2 data-number="4.4" class="anchored" data-anchor-id="effect-size-and-practical-relevance"><span class="header-section-number">4.4</span> Effect size and practical relevance</h2>
@@ -629,20 +667,15 @@ Pitfall: significance with large samples
 <p>The standard error shrinks with <span class="math inline">\(1/\sqrt{n}\)</span>. With thousands of observations, differences far too small to matter become highly significant. With big data, always ask: <em>Is the difference large enough to matter for the process?</em></p>
 </div>
 </div>
-<div id="ac90122f" class="cell" data-execution_count="1">
+<div id="a938145c" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Setup: works locally and in Google Colab</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> importlib.util, subprocess, sys</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pkg <span class="kw">in</span> [<span class="st">"ucimlrepo"</span>]:                       <span class="co"># package that is not pre-installed everywhere</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(pkg) <span class="kw">is</span> <span class="va">None</span>:   <span class="co"># not installed yet?</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, pkg], check<span class="op">=</span><span class="va">True</span>)  <span class="co"># install it</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> matplotlib.pyplot <span class="im">as</span> plt</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> seaborn <span class="im">as</span> sns</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy <span class="im">import</span> stats</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>sns.set_theme(style<span class="op">=</span><span class="st">"whitegrid"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div id="dc1b92d9" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download helper, as in Chapter 3</span></span>
@@ -664,21 +697,22 @@ Pitfall: significance with large samples
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
-<section id="live-coding-nox-emissions-20112015" class="level2" data-number="4.5">
-<h2 data-number="4.5" class="anchored" data-anchor-id="live-coding-nox-emissions-20112015"><span class="header-section-number">4.5</span> Live coding: NOx emissions 2011–2015</h2>
-<p>The dataset contains 36,733 hourly sensor values of a gas turbine in north-western Turkey, recorded over five years, with one CSV file per year. Besides ambient conditions and turbine process variables, it contains the emissions of carbon monoxide (<code>CO</code>) and nitrogen oxides (<code>NOX</code>), both in mg/m³. Emission limits make NOx a relevant quantity for plant operators and authorities.</p>
-<div id="a05c260d" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> zipfile</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">"https://archive.ics.uci.edu/static/public/551/gas+turbine+co+and+nox+emission+data+set.zip"</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>frames <span class="op">=</span> []                                                   <span class="co"># one table per year</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> zipfile.ZipFile(download(url, <span class="st">"gas_turbine.zip"</span>)) <span class="im">as</span> z:  <span class="co"># open the archive (closed after the block)</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2016</span>):                            <span class="co"># it contains gt_2011.csv ... gt_2015.csv</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>        df <span class="op">=</span> pd.read_csv(z.<span class="bu">open</span>(<span class="ss">f"gt_</span><span class="sc">{</span>year<span class="sc">}</span><span class="ss">.csv"</span>))            <span class="co"># read this year's file from the archive</span></span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>        df[<span class="st">"YEAR"</span>] <span class="op">=</span> year                                     <span class="co"># add the year as a column</span></span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>        frames.append(df)</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>gt <span class="op">=</span> pd.concat(frames, ignore_index<span class="op">=</span><span class="va">True</span>)                     <span class="co"># stack the five tables, rows numbered anew</span></span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>gt.groupby(<span class="st">"YEAR"</span>)[<span class="st">"NOX"</span>].describe().<span class="bu">round</span>(<span class="dv">1</span>)                 <span class="co"># summary statistics of NOx per year</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<section id="live-coding-table-speed-and-ceramic-strength" class="level2" data-number="4.5">
+<h2 data-number="4.5" class="anchored" data-anchor-id="live-coding-table-speed-and-ceramic-strength"><span class="header-section-number">4.5</span> Live coding: table speed and ceramic strength</h2>
+<p>The study comes from the NIST Ceramics Division and is documented as a case study in the NIST/SEMATECH e-Handbook of Statistical Methods. Three machining factors were varied, each at two levels: the <strong>table speed</strong> (slow, or five times faster), the <strong>down feed</strong> – how deep the wheel cuts per pass (low or high) – and the <strong>grit</strong> of the diamond wheel (fine or coarse). Each of the eight laboratories ground 60 bars with two of the eight combinations of these levels, and every combination was used by two laboratories. This gives 60 bars per combination and 240 per table speed. The bars came from two batches of material; each laboratory received 30 bars of each batch. Every bar was then broken in a strength test. One bar gives one value, so the observations are independent – unlike consecutive measurements of one machine.</p>
+<p>The data file is a text file: 50 lines of description, then one line per bar with the values separated by spaces. According to the description, the strength is in column 4 (counting from 0, as Python does), the three machining factors in columns 5 to 7, coded as −1 (slow, low, fine) and +1 (fast, high, coarse), and the batch in column 13. The file states no unit; we assume MPa, the usual unit for the strength of ceramics, which fits the values.</p>
+<div id="d75fcaad" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>url <span class="op">=</span> <span class="st">"https://itl.nist.gov/div898/handbook/datasets/JAHANMI2.DAT"</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>raw <span class="op">=</span> pd.read_csv(download(url), sep<span class="op">=</span><span class="vs">r"\s+"</span>, skiprows<span class="op">=</span><span class="dv">50</span>, header<span class="op">=</span><span class="va">None</span>)  <span class="co"># values separated by spaces</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>cer <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"lab"</span>: raw[<span class="dv">1</span>],                                          <span class="co"># laboratory 1 ... 8</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"batch"</span>: raw[<span class="dv">13</span>],                                       <span class="co"># batch of material, 1 or 2</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"speed"</span>: raw[<span class="dv">5</span>].<span class="bu">map</span>({<span class="op">-</span><span class="dv">1</span>: <span class="st">"slow"</span>, <span class="dv">1</span>: <span class="st">"fast"</span>}),           <span class="co"># table speed</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"feed"</span>: raw[<span class="dv">6</span>].<span class="bu">map</span>({<span class="op">-</span><span class="dv">1</span>: <span class="st">"low"</span>, <span class="dv">1</span>: <span class="st">"high"</span>}),             <span class="co"># down feed</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    <span class="st">"grit"</span>: raw[<span class="dv">7</span>].<span class="bu">map</span>({<span class="op">-</span><span class="dv">1</span>: <span class="st">"fine"</span>, <span class="dv">1</span>: <span class="st">"coarse"</span>}),          <span class="co"># grit of the wheel</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"strength"</span>: raw[<span class="dv">4</span>],                                     <span class="co"># strength in MPa</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>cer.groupby(<span class="st">"speed"</span>)[<span class="st">"strength"</span>].describe().<span class="bu">round</span>(<span class="dv">1</span>)        <span class="co"># summary statistics per table speed</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
@@ -697,7 +731,7 @@ Pitfall: significance with large samples
 <th data-quarto-table-cell-role="th">max</th>
 </tr>
 <tr class="even">
-<th data-quarto-table-cell-role="th">YEAR</th>
+<th data-quarto-table-cell-role="th">speed</th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
 <th data-quarto-table-cell-role="th"></th>
@@ -710,59 +744,26 @@ Pitfall: significance with large samples
 </thead>
 <tbody>
 <tr class="odd">
-<td data-quarto-table-cell-role="th">2011</td>
-<td>7411.0</td>
-<td>67.6</td>
-<td>10.7</td>
-<td>27.8</td>
-<td>60.4</td>
-<td>65.5</td>
-<td>74.3</td>
-<td>119.3</td>
+<td data-quarto-table-cell-role="th">fast</td>
+<td>240.0</td>
+<td>642.6</td>
+<td>72.8</td>
+<td>382.1</td>
+<td>593.9</td>
+<td>635.9</td>
+<td>696.3</td>
+<td>815.8</td>
 </tr>
 <tr class="even">
-<td data-quarto-table-cell-role="th">2012</td>
-<td>7628.0</td>
-<td>68.8</td>
-<td>10.2</td>
-<td>41.8</td>
-<td>62.5</td>
-<td>67.2</td>
-<td>73.4</td>
-<td>119.9</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2013</td>
-<td>7152.0</td>
-<td>70.0</td>
-<td>12.0</td>
-<td>43.2</td>
-<td>62.3</td>
-<td>68.7</td>
-<td>76.0</td>
-<td>119.9</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2014</td>
-<td>7158.0</td>
-<td>60.1</td>
-<td>10.0</td>
-<td>27.2</td>
-<td>53.9</td>
-<td>59.3</td>
-<td>64.0</td>
-<td>118.5</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2015</td>
-<td>7384.0</td>
-<td>59.9</td>
-<td>11.1</td>
-<td>25.9</td>
-<td>52.4</td>
-<td>56.8</td>
-<td>65.1</td>
-<td>119.7</td>
+<td data-quarto-table-cell-role="th">slow</td>
+<td>240.0</td>
+<td>657.5</td>
+<td>75.8</td>
+<td>345.3</td>
+<td>605.3</td>
+<td>659.7</td>
+<td>715.8</td>
+<td>821.7</td>
 </tr>
 </tbody>
 </table>
@@ -770,12 +771,15 @@ Pitfall: significance with large samples
 </div>
 </div>
 </div>
-<div id="e45b15ec" class="cell" data-execution_count="4">
+<div id="6fbeffca" class="cell" data-execution_count="4">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>sns.boxplot(data<span class="op">=</span>gt, x<span class="op">=</span><span class="st">"YEAR"</span>, y<span class="op">=</span><span class="st">"NOX"</span>)   <span class="co"># one box per year</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>plt.ylabel(<span class="st">"NOx (mg/m³)"</span>)</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">6</span>, <span class="dv">4</span>))</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>sns.boxplot(data<span class="op">=</span>cer, x<span class="op">=</span><span class="st">"speed"</span>, y<span class="op">=</span><span class="st">"strength"</span>, order<span class="op">=</span>[<span class="st">"slow"</span>, <span class="st">"fast"</span>], showfliers<span class="op">=</span><span class="va">False</span>, ax<span class="op">=</span>ax)  <span class="co"># points shown below</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>sns.stripplot(data<span class="op">=</span>cer, x<span class="op">=</span><span class="st">"speed"</span>, y<span class="op">=</span><span class="st">"strength"</span>, order<span class="op">=</span>[<span class="st">"slow"</span>, <span class="st">"fast"</span>],</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>              color<span class="op">=</span><span class="st">"0.3"</span>, size<span class="op">=</span><span class="fl">2.5</span>, alpha<span class="op">=</span><span class="fl">0.4</span>, ax<span class="op">=</span>ax)     <span class="co"># every bar as a point, jittered sideways</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>ax.set_ylabel(<span class="st">"strength (MPa)"</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 <div class="cell-output cell-output-display">
 <div>
@@ -785,103 +789,230 @@ Pitfall: significance with large samples
 </div>
 </div>
 </div>
-<p>The box plots show the distribution of NOx per year. Before testing, look at the size of the differences between the medians compared with the spread within each year – this is what the tests will formalise. With five years, the first question is whether they differ at all – the job of the ANOVA, with Kruskal–Wallis as a cross-check without normality assumption. The contract itself compares only two years, 2011 and 2015 – the job of the t-test. Because this one comparison is fixed in advance, no correction for multiple tests is needed.</p>
-<div id="e032c4d1" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> p_text(p):</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""p-value as text; values below 1e-300 are rounded to 0 by the computer."""</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="ss">f"p = </span><span class="sc">{</span>p<span class="sc">:.2g}</span><span class="ss">"</span> <span class="cf">if</span> p <span class="op">&gt;=</span> <span class="fl">1e-300</span> <span class="cf">else</span> <span class="st">"p &lt; 1e-300"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co"># One sample per year (all its hourly values); * passes the five samples to a test one by one</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>nox_samples <span class="op">=</span> [gt.loc[gt.YEAR <span class="op">==</span> year, <span class="st">"NOX"</span>] <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2016</span>)]</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>anova <span class="op">=</span> stats.f_oneway(<span class="op">*</span>nox_samples)                       <span class="co"># one-way ANOVA: do the five means differ?</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>kw <span class="op">=</span> stats.kruskal(<span class="op">*</span>nox_samples)                           <span class="co"># Kruskal-Wallis: the same question, based on ranks</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ANOVA:          F = </span><span class="sc">{</span>anova<span class="sc">.</span>statistic<span class="sc">:.0f}</span><span class="ss">, </span><span class="sc">{</span>p_text(anova.pvalue)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Kruskal-Wallis: </span><span class="sc">{</span>p_text(kw.pvalue)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>nox_2011 <span class="op">=</span> gt.loc[gt.YEAR <span class="op">==</span> <span class="dv">2011</span>, <span class="st">"NOX"</span>]                  <span class="co"># NOx values of 2011</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>nox_2015 <span class="op">=</span> gt.loc[gt.YEAR <span class="op">==</span> <span class="dv">2015</span>, <span class="st">"NOX"</span>]                  <span class="co"># NOx values of 2015</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> stats.ttest_ind(nox_2011, nox_2015, equal_var<span class="op">=</span><span class="va">False</span>) <span class="co"># Welch t-test (no equal variances assumed)</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>ci <span class="op">=</span> res.confidence_interval(<span class="fl">0.95</span>)                         <span class="co"># 95 % CI of mean(2011) - mean(2015)</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>diff <span class="op">=</span> nox_2011.mean() <span class="op">-</span> nox_2015.mean()                   <span class="co"># difference of the means</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>cohens_d <span class="op">=</span> diff <span class="op">/</span> np.sqrt((nox_2011.var() <span class="op">+</span> nox_2015.var()) <span class="op">/</span> <span class="dv">2</span>)  <span class="co"># difference in units of s_p</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Welch t-test 2011 vs 2015: t = </span><span class="sc">{</span>res<span class="sc">.</span>statistic<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>p_text(res.pvalue)<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"difference = </span><span class="sc">{</span>diff<span class="sc">:.1f}</span><span class="ss"> mg/m³, 95 % CI [</span><span class="sc">{</span>ci<span class="sc">.</span>low<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>ci<span class="sc">.</span>high<span class="sc">:.1f}</span><span class="ss">], "</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"Cohen's d = </span><span class="sc">{</span>cohens_d<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The bars ground fast have a mean strength of 642.6 MPa, those ground slowly 657.5 MPa – about 15 MPa less. The spread within each group is much larger (standard deviations of 73 and 76 MPa), and both groups contain a few very weak bars. Is the difference more than chance? The Welch t-test answers this question; the confidence interval shows how large the loss plausibly is, and Cohen’s d relates it to the spread. The Mann–Whitney test serves as a cross-check without the normality assumption.</p>
+<div id="d8f4e95e" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>slow <span class="op">=</span> cer.loc[cer.speed <span class="op">==</span> <span class="st">"slow"</span>, <span class="st">"strength"</span>]            <span class="co"># the 240 bars ground slowly</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>fast <span class="op">=</span> cer.loc[cer.speed <span class="op">==</span> <span class="st">"fast"</span>, <span class="st">"strength"</span>]            <span class="co"># the 240 bars ground fast</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>res <span class="op">=</span> stats.ttest_ind(fast, slow, equal_var<span class="op">=</span><span class="va">False</span>)         <span class="co"># Welch t-test (no equal variances assumed)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>ci <span class="op">=</span> res.confidence_interval(<span class="fl">0.95</span>)                         <span class="co"># 95 % CI of mean(fast) - mean(slow)</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>diff <span class="op">=</span> fast.mean() <span class="op">-</span> slow.mean()                           <span class="co"># difference of the means</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>s_p <span class="op">=</span> np.sqrt((fast.var() <span class="op">+</span> slow.var()) <span class="op">/</span> <span class="dv">2</span>)               <span class="co"># pooled standard deviation</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>cohens_d <span class="op">=</span> diff <span class="op">/</span> s_p                                      <span class="co"># difference in units of s_p</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Welch t-test: t = </span><span class="sc">{</span>res<span class="sc">.</span>statistic<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>res<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"difference fast - slow = </span><span class="sc">{</span>diff<span class="sc">:.1f}</span><span class="ss"> MPa, 95 % CI [</span><span class="sc">{</span>ci<span class="sc">.</span>low<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>ci<span class="sc">.</span>high<span class="sc">:.1f}</span><span class="ss">], "</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"Cohen's d = </span><span class="sc">{</span>cohens_d<span class="sc">:.2f}</span><span class="ss">"</span>)</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mann-Whitney: p = </span><span class="sc">{</span>stats<span class="sc">.</span>mannwhitneyu(fast, slow)<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>ANOVA:          F = 1496, p &lt; 1e-300
-Kruskal-Wallis: p &lt; 1e-300
-Welch t-test 2011 vs 2015: t = 42.8, p &lt; 1e-300
-difference = 7.7 mg/m³, 95 % CI [7.3, 8.0], Cohen's d = 0.70</code></pre>
+<pre><code>Welch t-test: t = -2.20, p = 0.029
+difference fast - slow = -14.9 MPa, 95 % CI [-28.2, -1.6], Cohen's d = -0.20
+Mann-Whitney: p = 0.018</code></pre>
 </div>
 </div>
-<p><strong>Discussion.</strong> With several thousand hourly values per year, the p-values are astronomically small – too small for the computer to store, which would round them to 0. The code therefore reports them as an upper bound, <span class="math inline">\(p &lt; 10^{-300}\)</span>. Any systematic difference between years is detected. The t statistic is more telling: the difference between 2011 and 2015 is about 43 standard errors away from 0. The informative numbers are the difference in mg/m³ with its confidence interval and Cohen’s d.&nbsp;Whether the change matters depends on the distance to the emission limit and on the cause.</p>
-<p>And here an engineering caution is needed: the hourly values are <strong>not independent</strong> – consecutive hours are strongly correlated, so the <em>effective sample size</em> – the number of independent values that would carry the same information – is much smaller than the number of rows, and the p-values are too optimistic. Moreover, differences between years can be caused by different ambient conditions (a hot year), different load profiles or maintenance work. A test can establish <em>that</em> the years differ, not <em>why</em>. To attribute the change to a cause we would need a model that accounts for these influences (Chapter 5).</p>
+<p><strong>Discussion.</strong> Both tests reject <span class="math inline">\(H_0\)</span> at <span class="math inline">\(\alpha = 0.05\)</span>: fast grinding lowers the strength. The loss is about 15 MPa: the 95 % confidence interval of the difference fast − slow, [−28.2, −1.6] MPa, lies entirely below zero and means a loss between 1.6 and 28.2 MPa. Cohen’s d of −0.20 makes it a small effect by convention – but whether it matters is decided by the requirement of 20 MPa, not by a convention. We come back to this in the decision.</p>
+<p>Table speed is only one of three factors. The comparison above averages over the other two: every combination of down feed and grit occurs equally often with both speeds, so they affect both groups in the same way and only add scatter. Do the eight combinations of all three factors differ at all? This is a question for the ANOVA, with the Kruskal–Wallis test as a cross-check.</p>
+<div id="38261ea1" class="cell" data-execution_count="6">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># One sample per combination of speed, feed and grit; * passes the eight samples to a test one by one</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>settings <span class="op">=</span> [group[<span class="st">"strength"</span>] <span class="cf">for</span> _, group <span class="kw">in</span> cer.groupby([<span class="st">"speed"</span>, <span class="st">"feed"</span>, <span class="st">"grit"</span>])]</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>anova <span class="op">=</span> stats.f_oneway(<span class="op">*</span>settings)                          <span class="co"># one-way ANOVA: do the eight means differ?</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>kw <span class="op">=</span> stats.kruskal(<span class="op">*</span>settings)                              <span class="co"># Kruskal-Wallis: the same question, based on ranks</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ANOVA:          F = </span><span class="sc">{</span>anova<span class="sc">.</span>statistic<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>anova<span class="sc">.</span>pvalue<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Kruskal-Wallis: p = </span><span class="sc">{</span>kw<span class="sc">.</span>pvalue<span class="sc">:.4f}</span><span class="ss">"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>cer.groupby([<span class="st">"speed"</span>, <span class="st">"feed"</span>, <span class="st">"grit"</span>])[<span class="st">"strength"</span>].mean().unstack(<span class="st">"grit"</span>).<span class="bu">round</span>(<span class="dv">1</span>)  <span class="co"># mean per combination</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ANOVA:          F = 3.08, p = 0.0035
+Kruskal-Wallis: p = 0.0028</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="6">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">grit</th>
+<th data-quarto-table-cell-role="th">coarse</th>
+<th data-quarto-table-cell-role="th">fine</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">speed</th>
+<th data-quarto-table-cell-role="th">feed</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td rowspan="2" data-quarto-table-cell-role="th" data-valign="top">fast</td>
+<td data-quarto-table-cell-role="th">high</td>
+<td>641.4</td>
+<td>659.7</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">low</td>
+<td>614.5</td>
+<td>654.9</td>
+</tr>
+<tr class="odd">
+<td rowspan="2" data-quarto-table-cell-role="th" data-valign="top">slow</td>
+<td data-quarto-table-cell-role="th">high</td>
+<td>656.3</td>
+<td>662.5</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">low</td>
+<td>666.3</td>
+<td>645.1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>Both tests show that the machining settings matter. The ANOVA does not say <em>which</em> combinations differ. In the table of means, one combination stands out: fast table speed with low down feed and coarse grit (614.5 MPa). Whether its differences to the others are real or chance requires pairwise tests – 28 of them, with the multiple-testing problem (Exercise 7). The table also shows that the effect of the table speed is not the same for all combinations of the other factors.</p>
 </section>
 <section id="how-many-measurements-do-we-need" class="level2" data-number="4.6">
 <h2 data-number="4.6" class="anchored" data-anchor-id="how-many-measurements-do-we-need"><span class="header-section-number">4.6</span> How many measurements do we need?</h2>
 <p>Planning comes before testing. If a difference of <span class="math inline">\(\delta\)</span> is relevant, how many samples are needed to detect it with a power of, say, 80 %? For the two-sample t-test, the required number per group is approximately</p>
 <p><span class="math display">\[n \approx \frac{2\,(z_{1-\alpha/2} + z_{1-\beta})^2}{d^2}, \qquad d = \delta/\sigma,\]</span></p>
 <p>where <span class="math inline">\(\delta\)</span> is the smallest relevant difference, <span class="math inline">\(\sigma\)</span> the standard deviation and <span class="math inline">\(z_q\)</span> the <span class="math inline">\(q\)</span>-quantile of the standard normal distribution. This gives about <span class="math inline">\(16/d^2\)</span> for <span class="math inline">\(\alpha = 0.05\)</span> and power 0.8. Halving the detectable effect requires four times as many samples.</p>
-<div id="08373200" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.power <span class="im">import</span> TTestIndPower</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>power_analysis <span class="op">=</span> TTestIndPower()                   <span class="co"># power calculations for the two-sample t-test</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> d <span class="kw">in</span> [<span class="fl">0.2</span>, <span class="fl">0.5</span>, <span class="fl">0.8</span>]:                          <span class="co"># small, medium and large effect (Cohen's d)</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> power_analysis.solve_power(effect_size<span class="op">=</span>d, alpha<span class="op">=</span><span class="fl">0.05</span>, power<span class="op">=</span><span class="fl">0.8</span>)  <span class="co"># solve for n per group</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"d = </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">: n = </span><span class="sc">{</span>np<span class="sc">.</span>ceil(n)<span class="sc">:.0f}</span><span class="ss"> per group"</span>)                      <span class="co"># round up to whole samples</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="67bca490" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.power <span class="im">import</span> TTestIndPower</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>power_analysis <span class="op">=</span> TTestIndPower()                           <span class="co"># power calculations for the two-sample t-test</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> delta <span class="kw">in</span> [<span class="dv">30</span>, <span class="dv">20</span>, <span class="dv">15</span>]:                                 <span class="co"># smallest relevant loss in MPa</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> delta <span class="op">/</span> s_p                                        <span class="co"># as Cohen's d, with s_p from the live coding</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    n <span class="op">=</span> power_analysis.solve_power(effect_size<span class="op">=</span>d, alpha<span class="op">=</span><span class="fl">0.05</span>, power<span class="op">=</span><span class="fl">0.8</span>)  <span class="co"># solve for n per group</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"loss </span><span class="sc">{</span>delta<span class="sc">}</span><span class="ss"> MPa (d = </span><span class="sc">{</span>d<span class="sc">:.2f}</span><span class="ss">): n = </span><span class="sc">{</span>np<span class="sc">.</span>ceil(n)<span class="sc">:.0f}</span><span class="ss"> bars per speed"</span>)  <span class="co"># round up to whole bars</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>power <span class="op">=</span> power_analysis.power(effect_size<span class="op">=</span><span class="dv">20</span> <span class="op">/</span> s_p, nobs1<span class="op">=</span><span class="dv">240</span>, alpha<span class="op">=</span><span class="fl">0.05</span>)  <span class="co"># power of the study</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Power of the study (240 bars per speed) for a loss of 20 MPa: </span><span class="sc">{</span>power<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>d = 0.2: n = 394 per group
-d = 0.5: n = 64 per group
-d = 0.8: n = 26 per group</code></pre>
+<pre><code>loss 30 MPa (d = 0.40): n = 98 bars per speed
+loss 20 MPa (d = 0.27): n = 218 bars per speed
+loss 15 MPa (d = 0.20): n = 387 bars per speed
+Power of the study (240 bars per speed) for a loss of 20 MPa: 0.84</code></pre>
 </div>
 </div>
+<p>With a standard deviation of about 74 MPa, a loss of 20 MPa corresponds to <span class="math inline">\(d = 0.27\)</span> and requires about 220 bars per speed; the study with 240 bars per speed detects such a loss with a probability of 84 %. A loss of 15 MPa would require almost 400 bars per speed. A small trial with a few bars per speed would most likely miss even a loss of 30 MPa (Exercise 6).</p>
 </section>
 <section id="back-to-the-decision" class="level2" data-number="4.7">
 <h2 data-number="4.7" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">4.7</span> Back to the decision</h2>
-<p>The contract requires two things: the reduction must be <em>demonstrable</em> (larger than random variation) and <em>relevant</em> (at least 5 % of the 2011 mean). At first sight, a small p-value settles the first part; for the second part we need the confidence interval of the difference: the bonus is justified only if the whole interval lies above the relevance threshold.</p>
-<div id="cb957019" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># res and ci: the Welch t-test 2011 vs 2015 and its 95 % CI from the live coding</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>threshold <span class="op">=</span> <span class="fl">0.05</span> <span class="op">*</span> nox_2011.mean()                 <span class="co"># contract: "relevant" = at least 5 % of the 2011 mean</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Reduction 2011 -&gt; 2015: </span><span class="sc">{</span>diff<span class="sc">:.1f}</span><span class="ss"> mg/m³, "</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"95 % CI [</span><span class="sc">{</span>ci<span class="sc">.</span>low<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>ci<span class="sc">.</span>high<span class="sc">:.1f}</span><span class="ss">], relevance threshold </span><span class="sc">{</span>threshold<span class="sc">:.1f}</span><span class="ss"> mg/m³"</span>)</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ci.low <span class="op">&gt;</span> threshold:                             <span class="co"># the whole interval lies above the threshold</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: claim confirmed – the reduction is demonstrable and relevant."</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> ci.low <span class="op">&gt;</span> <span class="dv">0</span>:                                   <span class="co"># above 0, but not entirely above the threshold</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: reduction demonstrable, but not demonstrably relevant – no bonus under the contract."</span>)</span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:                                              <span class="co"># the interval contains 0</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: no demonstrable reduction – claim rejected."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The requirement is that the switch costs at most 20 MPa of mean strength. The switch is acceptable only if this is <em>demonstrated</em>: the whole 95 % confidence interval of the difference fast − slow must lie above −20 MPa. Note that the significant t-test does not decide this question – and a non-significant one would not decide it either. The interval does.</p>
+<div id="a73ac514" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> <span class="op">-</span><span class="dv">20</span>                                                <span class="co"># largest tolerated change of the mean strength in MPa</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Change fast - slow: </span><span class="sc">{</span>diff<span class="sc">:.1f}</span><span class="ss"> MPa, 95 % CI [</span><span class="sc">{</span>ci<span class="sc">.</span>low<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>ci<span class="sc">.</span>high<span class="sc">:.1f}</span><span class="ss">], limit </span><span class="sc">{</span>limit<span class="sc">}</span><span class="ss"> MPa"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> ci.low <span class="op">&gt;</span> limit:                                         <span class="co"># the whole interval lies above the limit</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: the loss is demonstrably smaller than 20 MPa - switch acceptable."</span>)</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">elif</span> ci.high <span class="op">&lt;</span> limit:                                      <span class="co"># the whole interval lies below the limit</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: the loss is demonstrably larger than 20 MPa - do not switch."</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">else</span>:                                                      <span class="co"># the interval contains the limit</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="st">"Decision: not demonstrated - the interval contains losses below and above 20 MPa."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Reduction 2011 -&gt; 2015: 7.7 mg/m³, 95 % CI [7.3, 8.0], relevance threshold 3.4 mg/m³
-Decision: claim confirmed – the reduction is demonstrable and relevant.</code></pre>
+<pre><code>Change fast - slow: -14.9 MPa, 95 % CI [-28.2, -1.6], limit -20 MPa
+Decision: not demonstrated - the interval contains losses below and above 20 MPa.</code></pre>
 </div>
 </div>
-<p>The whole interval lies far above the threshold. But what does the tiny p-value contribute to this result? The same test for 2011 against 2012 – two years before NOx dropped – gives:</p>
-<div id="86e37747" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>nox_2012 <span class="op">=</span> gt.loc[gt.YEAR <span class="op">==</span> <span class="dv">2012</span>, <span class="st">"NOX"</span>]</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>res_12 <span class="op">=</span> stats.ttest_ind(nox_2011, nox_2012, equal_var<span class="op">=</span><span class="va">False</span>)  <span class="co"># the same Welch t-test for 2011 vs 2012</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Change 2011 -&gt; 2012: </span><span class="sc">{</span>nox_2012<span class="sc">.</span>mean() <span class="op">-</span> nox_2011<span class="sc">.</span>mean()<span class="sc">:+.1f}</span><span class="ss"> mg/m³ "</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>      <span class="ss">f"(</span><span class="sc">{</span>(nox_2012.mean() <span class="op">/</span> nox_2011.mean() <span class="op">-</span> <span class="dv">1</span>) <span class="op">*</span> <span class="dv">100</span><span class="sc">:+.1f}</span><span class="ss"> %), </span><span class="sc">{</span>p_text(res_12.pvalue)<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The interval reaches down to a loss of 28 MPa, so a tolerable loss is not demonstrated. Before writing the report, one more check belongs to every analysis of an experiment: is the result the same under all conditions of the study? The bars came from two batches of material, and the batch was recorded by design:</p>
+<div id="69f656b7" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>cer.groupby([<span class="st">"batch"</span>, <span class="st">"speed"</span>])[<span class="st">"strength"</span>].agg([<span class="st">"count"</span>, <span class="st">"mean"</span>, <span class="st">"std"</span>]).<span class="bu">round</span>(<span class="dv">1</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">count</th>
+<th data-quarto-table-cell-role="th">mean</th>
+<th data-quarto-table-cell-role="th">std</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">batch</th>
+<th data-quarto-table-cell-role="th">speed</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td rowspan="2" data-quarto-table-cell-role="th" data-valign="top">1</td>
+<td data-quarto-table-cell-role="th">fast</td>
+<td>120</td>
+<td>673.6</td>
+<td>72.6</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">slow</td>
+<td>120</td>
+<td>704.4</td>
+<td>53.7</td>
+</tr>
+<tr class="odd">
+<td rowspan="2" data-quarto-table-cell-role="th" data-valign="top">2</td>
+<td data-quarto-table-cell-role="th">fast</td>
+<td>120</td>
+<td>611.6</td>
+<td>58.7</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">slow</td>
+<td>120</td>
+<td>610.7</td>
+<td>65.1</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>A surprise: the bars of batch 1 are about 78 MPa stronger than those of batch 2 – five times the effect of the table speed. According to the case study, the investigators had not expected this. Moreover, the loss from fast grinding appears in batch 1 only: from 704.4 to 673.6 MPa there, while batch 2 stays at about 611 MPa. Is this a real difference between the batches, or chance? We test the effect of the table speed in each batch, and then the difference between the two effects. The difference of two independent estimates, divided by its standard error, is approximately standard normal for samples of this size.</p>
+<div id="7bca0cfb" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>effects <span class="op">=</span> {}                                               <span class="co"># batch -&gt; (difference, standard error)</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> b <span class="kw">in</span> [<span class="dv">1</span>, <span class="dv">2</span>]:</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    part <span class="op">=</span> cer[cer.batch <span class="op">==</span> b]                             <span class="co"># the 240 bars of this batch</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    fast_b <span class="op">=</span> part.loc[part.speed <span class="op">==</span> <span class="st">"fast"</span>, <span class="st">"strength"</span>]</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    slow_b <span class="op">=</span> part.loc[part.speed <span class="op">==</span> <span class="st">"slow"</span>, <span class="st">"strength"</span>]</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    res_b <span class="op">=</span> stats.ttest_ind(fast_b, slow_b, equal_var<span class="op">=</span><span class="va">False</span>)   <span class="co"># Welch t-test within the batch</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    ci_b <span class="op">=</span> res_b.confidence_interval(<span class="fl">0.95</span>)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    diff_b <span class="op">=</span> fast_b.mean() <span class="op">-</span> slow_b.mean()</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    se_b <span class="op">=</span> np.sqrt(fast_b.var() <span class="op">/</span> <span class="bu">len</span>(fast_b) <span class="op">+</span> slow_b.var() <span class="op">/</span> <span class="bu">len</span>(slow_b))  <span class="co"># standard error of diff_b</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    effects[b] <span class="op">=</span> (diff_b, se_b)</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"batch </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">: fast - slow = </span><span class="sc">{</span>diff_b<span class="sc">:5.1f}</span><span class="ss"> MPa, 95 % CI [</span><span class="sc">{</span>ci_b<span class="sc">.</span>low<span class="sc">:5.1f}</span><span class="ss">, </span><span class="sc">{</span>ci_b<span class="sc">.</span>high<span class="sc">:5.1f}</span><span class="ss">], "</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"p = </span><span class="sc">{</span>res_b<span class="sc">.</span>pvalue<span class="sc">:.2g}</span><span class="ss">"</span>)</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Do the effects in the two batches differ?</span></span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>(diff_1, se_1), (diff_2, se_2) <span class="op">=</span> effects[<span class="dv">1</span>], effects[<span class="dv">2</span>]</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>z <span class="op">=</span> (diff_1 <span class="op">-</span> diff_2) <span class="op">/</span> np.sqrt(se_1<span class="op">**</span><span class="dv">2</span> <span class="op">+</span> se_2<span class="op">**</span><span class="dv">2</span>)          <span class="co"># difference in units of its standard error</span></span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a>p <span class="op">=</span> <span class="dv">2</span> <span class="op">*</span> stats.norm.sf(<span class="bu">abs</span>(z))                              <span class="co"># two-sided p-value; sf(z) = 1 - cdf(z)</span></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"difference of the two effects: </span><span class="sc">{</span>diff_1 <span class="op">-</span> diff_2<span class="sc">:.1f}</span><span class="ss"> MPa, z = </span><span class="sc">{</span>z<span class="sc">:.2f}</span><span class="ss">, p = </span><span class="sc">{</span>p<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Change 2011 -&gt; 2012: +1.2 mg/m³ (+1.8 %), p = 1.2e-12</code></pre>
+<pre><code>batch 1: fast - slow = -30.8 MPa, 95 % CI [-47.0, -14.5], p = 0.00024
+batch 2: fast - slow =   0.9 MPa, 95 % CI [-14.8,  16.7], p = 0.91
+difference of the two effects: -31.7 MPa, z = -2.76, p = 0.006</code></pre>
 </div>
 </div>
-<p>An increase of less than 2 % – irrelevant, and part of the ordinary variation from year to year – is just as “highly significant”. The test compares a difference with the scatter of the individual hours; it does not know how much a whole year varies without any intervention. With thousands of hourly values, it calls <em>every</em> difference between two years significant, so the p-value cannot distinguish a real improvement from ordinary variation. What carries the decision is the size of the reduction: 7.7 mg/m³ is more than twice the relevance threshold and more than three times the largest difference between 2011, 2012 and 2013 (2.4 mg/m³, table above). And the lower level was reached in 2014 and held in 2015.</p>
-<p>Even a confirmed reduction does not prove that the consultant <em>caused</em> it: different weather, load profiles or maintenance could have the same effect. NOx dropped abruptly between 2013 and 2014 rather than gradually; the plant should find out what changed at that time. A fair contract would have specified how such influences are accounted for – a lesson for the next one.</p>
+<p>In batch 1, fast grinding costs about 31 MPa; the interval of the loss, from 14.5 to 47.0 MPa, contains the limit, so a loss of more than 20 MPa is quite possible. In batch 2 there is practically no effect (<span class="math inline">\(p = 0.91\)</span>) – and here the non-significant result <em>is</em> informative, because the interval is narrow: it reaches from a loss of 14.8 MPa to a gain of 16.7 MPa. For batch 2, the loss is demonstrably smaller than 20 MPa. The two effects differ by 32 MPa, far more than chance explains (<span class="math inline">\(p = 0.006\)</span>): the effect of the table speed depends on the material. Such a dependence of one factor’s effect on another factor is called an <strong>interaction</strong>; Chapter 5 returns to interactions in designed experiments. The overall result of −15 MPa is an average of two different situations and describes neither batch well.</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Recommendation to the plant management
+Recommendation to the production manager
 </div>
 </div>
 <div class="callout-body-container callout-body">
 <ul>
-<li><strong>Recommendation:</strong> confirm the claim – the contract conditions for the bonus are met. The argument is the size of the reduction, not the p-value.</li>
-<li><strong>Uncertainty:</strong> NOx fell by 7.7 mg/m³ from 2011 to 2015 (95 % CI 7.3 to 8.0 mg/m³). The interval is too narrow because consecutive hours are dependent, but the reduction is more than twice the relevance threshold of 3.4 mg/m³ and more than three times the variation between 2011 and 2013; the lower level held in 2014 and 2015.</li>
-<li><strong>Assumptions:</strong> the NOx values of both years were measured in the same way (same measuring system and calibration), and the contract judges the reduction, not its cause.</li>
-<li><strong>Limits:</strong> the analysis does not show that the consultant caused the reduction.</li>
+<li><strong>Recommendation:</strong> do not switch to the fast table speed for now. A loss of at most 20 MPa is not demonstrated: over both batches, the mean strength drops by 15 MPa (95 % CI 1.6 to 28.2 MPa).</li>
+<li><strong>Key finding:</strong> the effect depends on the material. In batch 1, the loss is about 31 MPa (CI 14.5 to 47.0 MPa); in batch 2, there is no demonstrable loss (CI from a loss of 14.8 to a gain of 16.7 MPa). The two batches also differ by 78 MPa in strength – more than any machining setting.</li>
+<li><strong>Next step:</strong> find out what distinguishes the two batches. Then test the fast table speed with the company’s own material: about 220 bars per speed to detect a loss of 20 MPa with a power of 80 %.</li>
+<li><strong>Assumptions:</strong> the bars of the study represent the company’s parts and material, and the requirement concerns the mean strength. For ceramics, the weakest parts often matter more than the mean (Exercise 8).</li>
+<li><strong>Limits:</strong> only two batches were tested; whether a new batch behaves like batch 1 or like batch 2 is unknown.</li>
 </ul>
 </div>
 </div>
@@ -900,10 +1031,12 @@ Key takeaways
 <div class="callout-body-container callout-body">
 <ul>
 <li>A test checks whether data are compatible with “no effect”; the p-value is a probability <em>under</em> <span class="math inline">\(H_0\)</span>, not <em>of</em> <span class="math inline">\(H_0\)</span>.</li>
-<li>Significant is not the same as relevant: report effect sizes and confidence intervals, not just p-values, and judge relevance in physical units.</li>
+<li>Significant is not the same as relevant: report effect sizes and confidence intervals, not just p-values, and judge relevance in physical units against the requirement.</li>
+<li>A non-significant result shows that an effect is small only if the confidence interval is narrow; otherwise it shows nothing.</li>
 <li>Large samples make tiny effects significant; small samples miss relevant effects – plan the sample size.</li>
 <li>Many tests produce false alarms; correct (Bonferroni, Holm) and plan comparisons in advance.</li>
-<li>Every model rests on assumptions: tests assume independent observations – time series data violate this.</li>
+<li>Check whether an effect is the same under all conditions of a study: an average can hide an interaction.</li>
+<li>Tests assume independent observations: one specimen per value fulfils this, time series data violate it.</li>
 </ul>
 </div>
 </div>
@@ -911,14 +1044,18 @@ Key takeaways
 <section id="exercises" class="level2" data-number="4.9">
 <h2 data-number="4.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">4.9</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Check the normality assumption for NOx per year with Q–Q plots. Does a violation matter for the ANOVA with these sample sizes? <em>Useful:</em> <code>stats.probplot(x, dist="norm", plot=ax)</code> draws a normal Q–Q plot into the subplot <code>ax</code>.</li>
-<li>Draw a random sample of 30 hourly values per year and repeat the ANOVA and the 2011 vs.&nbsp;2015 t-test. What changes and why? Repeat the sampling a few times. <em>Useful:</em> <code>gt.groupby("YEAR").sample(30, random_state=0)</code> draws 30 random rows per year.</li>
-<li>Consecutive hourly values are strongly dependent. Compute the correlation between consecutive values (<code>.autocorr()</code>) of the NOx values of 2011 – for the hourly values, for daily means (blocks of 24 hours) and for weekly means (blocks of 168 hours). Does averaging make the values independent? Why not? <em>Useful:</em> <code>x.groupby(np.arange(len(x)) // 24).mean()</code> averages blocks of 24 consecutive values.</li>
-<li>Run pairwise Welch t-tests between all years. How many comparisons are there? Apply a Bonferroni and a Holm correction. <em>Useful:</em> <code>itertools.combinations(years, 2)</code> lists all pairs; <code>multipletests(pvals, method="holm")[1]</code> from <code>statsmodels.stats.multitest</code> returns the corrected p-values.</li>
-<li>The AI4I dataset is a synthetic dataset modelled on a real milling process. Each of its 10,000 records belongs to a product of quality variant L (low, 50 % of products), M (medium, 30 %) or H (high, 20 %). Is the failure rate independent of the variant? Load the data with <code>fetch_ucirepo(id=601)</code> from the package <code>ucimlrepo</code>, build the contingency table of <code>Type</code> and <code>Machine failure</code> and apply the chi-squared test. Is its condition met, and is the difference in failure rates relevant? <em>Useful:</em> <code>pd.crosstab(a, b)</code> counts all combinations of the values of two columns.</li>
-<li>A new coating is supposed to reduce the wear of a tool by 10 µm. From previous tests the standard deviation of the wear is 25 µm. How many tools must be tested per variant to detect the improvement with 80 % power (<span class="math inline">\(\alpha = 0.05\)</span>)?</li>
-<li>Formulate an engineering conclusion from the NOx analysis in two or three sentences – for a plant manager, not for a statistician.</li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A colleague compares four suppliers with the reference supplier and gets the p-values 0.004, 0.015, 0.020 and 0.300. How many differences are significant at <span class="math inline">\(\alpha = 0.05\)</span> (a) without correction, (b) with Bonferroni, (c) with Holm? Which result do you report?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A colleague compares a new material (8 bars, standard deviation 30 MPa) with the current one (40 bars, standard deviation 8 MPa) and reports p = 0.03 from</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>t, p <span class="op">=</span> stats.ttest_ind(new, old)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>What is questionable about this line, and how do you correct it?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A new coating is supposed to reduce the wear of a tool by 10 µm. From previous tests the standard deviation of the wear is 25 µm. How many tools must be tested per variant to detect the improvement with 80 % power (<span class="math inline">\(\alpha = 0.05\)</span>)?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Formulate a conclusion from the analysis of this chapter in two or three sentences – for the production manager, not for a statistician.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Check the normality assumption with normal Q–Q plots of the strength, one for each combination of batch and table speed. Which groups deviate from the normal distribution, and how? Does this matter for the t-tests in the chapter? <em>Useful:</em> <code>stats.probplot(x, dist="norm", plot=ax)</code> draws a normal Q–Q plot into the subplot <code>ax</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Suppose the study had tested only 15 bars per table speed, all from batch 1. Draw such samples for the seeds 0 to 4 and repeat the Welch t-test. How often is the loss of about 31 MPa detected? Compute the power of such a study and compare. <em>Useful:</em> <code>cer[cer.batch == 1].groupby("speed").sample(15, random_state=seed)</code> draws 15 random bars per speed; <code>TTestIndPower().power(effect_size=d, nobs1=15, alpha=0.05)</code> returns the power.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> The ANOVA showed that the eight combinations of table speed, down feed and grit do not all give the same mean strength. Run Welch t-tests for all pairs of combinations. How many pairs are there, how many differ significantly without correction, and how many after a Bonferroni and a Holm correction? Which combination is involved? <em>Useful:</em> <code>cer["setting"] = cer["speed"] + "/" + cer["feed"] + "/" + cer["grit"]</code> combines the three factors into one column; <code>itertools.combinations(values, 2)</code> lists all pairs; <code>multipletests(pvals, method="holm")[1]</code> from <code>statsmodels.stats.multitest</code> returns the corrected p-values.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> For a ceramic part, the weak specimens often matter more than the mean. Count the bars with a strength below 600 MPa per batch and per table speed, and test with the chi-squared test whether the share of weak bars depends on the batch, and whether it depends on the table speed. Is the condition of the test met? <em>Useful:</em> <code>pd.crosstab(a, b)</code> counts all combinations of the values of two columns.</p></li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="4.9.1">
@@ -935,22 +1072,10 @@ Solution to Exercise 1
 </div>
 <div id="callout-10" class="callout-10-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="1ebeecbb" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> <span class="bu">sorted</span>(gt[<span class="st">"YEAR"</span>].unique())                          <span class="co"># 2011 ... 2015</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="bu">len</span>(years), figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="fl">3.5</span>))   <span class="co"># one panel per year</span></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, yr <span class="kw">in</span> <span class="bu">zip</span>(axes, years):</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    stats.probplot(gt.loc[gt.YEAR <span class="op">==</span> yr, <span class="st">"NOX"</span>], dist<span class="op">=</span><span class="st">"norm"</span>, plot<span class="op">=</span>ax)  <span class="co"># normal Q–Q plot</span></span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="bu">str</span>(yr))</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="04-testing_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Deviations from the straight line at the ends indicate heavier or lighter tails than the normal distribution, curvature indicates skewness. With thousands of observations per group, the central limit theorem makes the group <em>means</em> approximately normal, so the ANOVA is robust against moderate non-normality. The variances differ only moderately between years (standard deviations 10.0 to 12.0 mg/m³), which the ANOVA tolerates with almost equal group sizes. More critical is the dependence of consecutive hourly values. The Kruskal–Wallis test, which does not assume normality, serves as a cross-check.</p>
+<p>(a) Three (0.004, 0.015, 0.020).</p>
+<p>(b) Bonferroni compares every p-value with <span class="math inline">\(0.05/4 = 0.0125\)</span>: only 0.004 is significant.</p>
+<p>(c) Holm compares the sorted p-values with <span class="math inline">\(0.05/4\)</span>, <span class="math inline">\(0.05/3\)</span>, <span class="math inline">\(0.05/2\)</span> and <span class="math inline">\(0.05/1\)</span>: <span class="math inline">\(0.004 &lt; 0.0125\)</span>, <span class="math inline">\(0.015 &lt; 0.0167\)</span>, <span class="math inline">\(0.020 &lt; 0.025\)</span>, but <span class="math inline">\(0.300 &gt; 0.05\)</span> – three significant differences.</p>
+<p>Report the Holm result: it protects against false alarms as reliably as Bonferroni, but is less strict. The uncorrected count ignores that four tests were made.</p>
 </div>
 </div>
 </div>
@@ -966,22 +1091,8 @@ Solution to Exercise 2
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="75e55197" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">3</span>):                                        <span class="co"># three different random samples</span></span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    small <span class="op">=</span> gt.groupby(<span class="st">"YEAR"</span>).sample(<span class="dv">30</span>, random_state<span class="op">=</span>seed)       <span class="co"># 30 random hours per year</span></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    samples_s <span class="op">=</span> [small.loc[small.YEAR <span class="op">==</span> year, <span class="st">"NOX"</span>] <span class="cf">for</span> year <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2016</span>)]  <span class="co"># one sample per year</span></span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    a_s <span class="op">=</span> small.loc[small.YEAR <span class="op">==</span> <span class="dv">2011</span>, <span class="st">"NOX"</span>]<span class="op">;</span> b_s <span class="op">=</span> small.loc[small.YEAR <span class="op">==</span> <span class="dv">2015</span>, <span class="st">"NOX"</span>]</span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    res_s <span class="op">=</span> stats.ttest_ind(a_s, b_s, equal_var<span class="op">=</span><span class="va">False</span>)       <span class="co"># Welch t-test 2011 vs 2015</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    ci_s <span class="op">=</span> res_s.confidence_interval(<span class="fl">0.95</span>)                    <span class="co"># 95 % CI of the difference</span></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"seed </span><span class="sc">{</span>seed<span class="sc">}</span><span class="ss">: ANOVA </span><span class="sc">{</span>p_text(stats.f_oneway(<span class="op">*</span>samples_s).pvalue)<span class="sc">}</span><span class="ss">, t-test </span><span class="sc">{</span>p_text(res_s.pvalue)<span class="sc">}</span><span class="ss">, "</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"difference = </span><span class="sc">{</span>a_s<span class="sc">.</span>mean() <span class="op">-</span> b_s<span class="sc">.</span>mean()<span class="sc">:.1f}</span><span class="ss"> mg/m³, 95 % CI [</span><span class="sc">{</span>ci_s<span class="sc">.</span>low<span class="sc">:.1f}</span><span class="ss">, </span><span class="sc">{</span>ci_s<span class="sc">.</span>high<span class="sc">:.1f}</span><span class="ss">]"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>seed 0: ANOVA p = 0.00046, t-test p = 0.2, difference = 4.5 mg/m³, 95 % CI [-2.5, 11.6]
-seed 1: ANOVA p = 5.7e-07, t-test p = 0.00012, difference = 8.8 mg/m³, 95 % CI [4.5, 13.0]
-seed 2: ANOVA p = 7.3e-06, t-test p = 0.024, difference = 7.0 mg/m³, 95 % CI [1.0, 13.1]</code></pre>
-</div>
-</div>
-<p>The estimated differences stay of similar size, but the p-values are much larger and vary from sample to sample: with 30 values per year, the standard error is roughly <span class="math inline">\(\sqrt{7000/30} \approx 15\)</span> times larger. Small differences that were “highly significant” with all data may no longer be detectable. The effect did not change – only the power of the test. With seed 0, the t-test does not reject <span class="math inline">\(H_0\)</span> (<span class="math inline">\(p = 0.2\)</span>), although the difference is real: the interval from −2.5 to 11.6 mg/m³ contains 0 but also large reductions. The result is inconclusive – not a proof of “no effect”.</p>
+<p>Without further arguments, <code>ttest_ind</code> runs Student’s t-test, which assumes equal variances in both groups and pools them. Here the variances differ by a factor of 14, and the small group has the large one. The pooled standard deviation is dominated by the 40 bars with little scatter, so the standard error of the difference is too small – about 5.4 MPa instead of 10.7 MPa – and the p-value too optimistic.</p>
+<p>Correct: Welch’s test, <code>stats.ttest_ind(new, old, equal_var=False)</code>. With only 8 bars, the normality assumption of the new material should also be checked, e.g.&nbsp;with a Q–Q plot.</p>
 </div>
 </div>
 </div>
@@ -997,17 +1108,15 @@ Solution to Exercise 3
 </div>
 <div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="e14ae335" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> hours, label <span class="kw">in</span> [(<span class="dv">1</span>, <span class="st">"hourly values"</span>), (<span class="dv">24</span>, <span class="st">"daily means"</span>), (<span class="dv">168</span>, <span class="st">"weekly means"</span>)]:</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    means <span class="op">=</span> nox_2011.groupby(np.arange(<span class="bu">len</span>(nox_2011)) <span class="op">//</span> hours).mean()  <span class="co"># mean of each block</span></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>label<span class="sc">:13s}</span><span class="ss">: </span><span class="sc">{</span><span class="bu">len</span>(means)<span class="sc">:5d}</span><span class="ss"> values, correlation of consecutive values </span><span class="sc">{</span>means<span class="sc">.</span>autocorr()<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="902d279c" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">25</span>                                     <span class="co"># effect size: relevant difference / standard deviation</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> TTestIndPower().solve_power(effect_size<span class="op">=</span>d, alpha<span class="op">=</span><span class="fl">0.05</span>, power<span class="op">=</span><span class="fl">0.8</span>)  <span class="co"># tools per variant</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"d = </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">, n = </span><span class="sc">{</span>np<span class="sc">.</span>ceil(n)<span class="sc">:.0f}</span><span class="ss"> tools per variant (rule of thumb 16/d² = </span><span class="sc">{</span><span class="dv">16</span> <span class="op">/</span> d<span class="op">**</span><span class="dv">2</span><span class="sc">:.0f}</span><span class="ss">)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>hourly values:  7411 values, correlation of consecutive values 0.87
-daily means  :   309 values, correlation of consecutive values 0.84
-weekly means :    45 values, correlation of consecutive values 0.88</code></pre>
+<pre><code>d = 0.4, n = 100 tools per variant (rule of thumb 16/d² = 100)</code></pre>
 </div>
 </div>
-<p>Averaging hardly reduces the correlation: consecutive weeks are about as strongly correlated as consecutive hours. The dependence does not come from short-term noise, which averaging would remove, but from slow changes – seasons, ambient temperature, operating mode – that affect many hours, days and weeks in a row. Averaging therefore does not create independent observations. Time series need their own methods (Chapter 11).</p>
+<p>The effect size is <span class="math inline">\(d = 10/25 = 0.4\)</span>, which requires about 100 tools per variant. If that is too expensive, options are: reduce the noise (more homogeneous test conditions, paired design with both coatings on the same machine), accept a lower power, or test for a larger minimum effect.</p>
 </div>
 </div>
 </div>
@@ -1023,101 +1132,7 @@ Solution to Exercise 4
 </div>
 <div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="f179e12e" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.multitest <span class="im">import</span> multipletests</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>years <span class="op">=</span> <span class="bu">range</span>(<span class="dv">2011</span>, <span class="dv">2016</span>)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>pairs, pvals <span class="op">=</span> [], []</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> y1, y2 <span class="kw">in</span> itertools.combinations(years, <span class="dv">2</span>):              <span class="co"># all pairs of years</span></span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>    pairs.append(<span class="ss">f"</span><span class="sc">{</span>y1<span class="sc">}</span><span class="ss">-</span><span class="sc">{</span>y2<span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    pvals.append(stats.ttest_ind(gt.loc[gt.YEAR <span class="op">==</span> y1, <span class="st">"NOX"</span>], gt.loc[gt.YEAR <span class="op">==</span> y2, <span class="st">"NOX"</span>],</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>                                 equal_var<span class="op">=</span><span class="va">False</span>).pvalue)    <span class="co"># uncorrected p-value of the pair</span></span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> pd.DataFrame({<span class="st">"p"</span>: pvals,</span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Bonferroni"</span>: multipletests(pvals, method<span class="op">=</span><span class="st">"bonferroni"</span>)[<span class="dv">1</span>],  <span class="co"># [1]: corrected p-values</span></span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Holm"</span>: multipletests(pvals, method<span class="op">=</span><span class="st">"holm"</span>)[<span class="dv">1</span>]}, index<span class="op">=</span>pairs)</span>
-<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>result</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="12">
-<div>
-
-
-<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
-<thead>
-<tr class="header">
-<th data-quarto-table-cell-role="th"></th>
-<th data-quarto-table-cell-role="th">p</th>
-<th data-quarto-table-cell-role="th">Bonferroni</th>
-<th data-quarto-table-cell-role="th">Holm</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2011-2012</td>
-<td>1.184492e-12</td>
-<td>1.184492e-11</td>
-<td>3.553475e-12</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2011-2013</td>
-<td>1.014561e-37</td>
-<td>1.014561e-36</td>
-<td>4.058243e-37</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2011-2014</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2011-2015</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2012-2013</td>
-<td>3.972160e-11</td>
-<td>3.972160e-10</td>
-<td>7.944319e-11</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2012-2014</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2012-2015</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2013-2014</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="odd">
-<td data-quarto-table-cell-role="th">2013-2015</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-<td>0.000000e+00</td>
-</tr>
-<tr class="even">
-<td data-quarto-table-cell-role="th">2014-2015</td>
-<td>3.139334e-01</td>
-<td>1.000000e+00</td>
-<td>3.139334e-01</td>
-</tr>
-</tbody>
-</table>
-
-</div>
-</div>
-</div>
-<p>With 5 years there are <span class="math inline">\(\binom{5}{2} = 10\)</span> comparisons. Bonferroni multiplies each p-value by 10 (capped at 1); Holm multiplies the smallest by 10, the next by 9 and so on, and is therefore less strict. With these large samples, all comparisons except 2014–2015 remain significant after correction (0 in the table means below about <span class="math inline">\(10^{-300}\)</span>); the difference between 2014 and 2015 (0.2 mg/m³) is not significant even without correction. The correction matters most when p-values are close to <span class="math inline">\(\alpha\)</span>.</p>
+<p>A good answer states the size of the effect in physical units, relates it to the requirement and names the limits of the analysis, for example: “In the NIST study, grinding at the fast table speed reduced the mean strength by about 15 MPa, and the loss may be as large as 28 MPa – more than the 20 MPa our design tolerates. The loss occurred in only one of the two material batches, where it was about 30 MPa; the other batch was not affected. Before switching, we should find out what distinguishes the batches and test the fast speed on our own material.” Avoid statistical jargon such as “p = 0.029” without explanation.</p>
 </div>
 </div>
 </div>
@@ -1133,32 +1148,21 @@ Solution to Exercise 5
 </div>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="02461643" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ucimlrepo <span class="im">import</span> fetch_ucirepo</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>ai4i <span class="op">=</span> fetch_ucirepo(<span class="bu">id</span><span class="op">=</span><span class="dv">601</span>).data.original                  <span class="co"># the complete table</span></span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> pd.crosstab(ai4i[<span class="st">"Type"</span>], ai4i[<span class="st">"Machine failure"</span>])  <span class="co"># counts: variant x failure (0 = no, 1 = yes)</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>chi2, p, dof, expected <span class="op">=</span> stats.chi2_contingency(table)      <span class="co"># test of independence</span></span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># dof: degrees of freedom of the test, (rows - 1) x (columns - 1) = 2; expected: counts E</span></span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(table, <span class="ss">f"</span><span class="ch">\n</span><span class="ss">chi2 = </span><span class="sc">{</span>chi2<span class="sc">:.2f}</span><span class="ss">, dof = </span><span class="sc">{</span>dof<span class="sc">}</span><span class="ss">, p = </span><span class="sc">{</span>p<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>(table[<span class="dv">1</span>] <span class="op">/</span> table.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)).rename(<span class="st">"failure rate"</span>).<span class="bu">round</span>(<span class="dv">4</span>)  <span class="co"># share of failures per variant</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Machine failure     0    1
-Type                      
-H                 982   21
-L                5765  235
-M                2914   83 
-chi2 = 13.75, dof = 2, p = 0.001</code></pre>
-</div>
-<div class="cell-output cell-output-display" data-execution_count="13">
-<pre><code>Type
-H    0.0209
-L    0.0392
-M    0.0277
-Name: failure rate, dtype: float64</code></pre>
+<div id="568f5bea" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">4</span>, figsize<span class="op">=</span>(<span class="dv">16</span>, <span class="fl">3.5</span>))          <span class="co"># one panel per batch and speed</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, ((b, speed), group) <span class="kw">in</span> <span class="bu">zip</span>(axes, cer.groupby([<span class="st">"batch"</span>, <span class="st">"speed"</span>])):</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    stats.probplot(group[<span class="st">"strength"</span>], dist<span class="op">=</span><span class="st">"norm"</span>, plot<span class="op">=</span>ax)  <span class="co"># normal Q-Q plot</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"batch </span><span class="sc">{</span>b<span class="sc">}</span><span class="ss">, </span><span class="sc">{</span>speed<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="04-testing_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
+</figure>
 </div>
 </div>
-<p>The failure rate is 2.1 % for variant H, 2.8 % for M and 3.9 % for L, and the test rejects independence (<span class="math inline">\(p = 0.001\)</span>). Its condition – an expected count of at least 5 in every cell – is clearly met: the smallest expected count, for failures of variant H, is <span class="math inline">\(1003 \cdot 339 / 10000 \approx 34\)</span> (also available as <code>expected</code>). Variant L fails almost twice as often as variant H, which is relevant for maintenance planning. But the test does not explain the difference: the variants may differ in other respects, such as tool wear or load, that cause the failures.</p>
+</div>
+<p>In batch 1, the points bend away from the line at the lower end: the distribution has a long lower tail with a few very weak bars, down to 382 MPa (skewness −1.0 for slow and −1.3 for fast grinding). In batch 2, the deviations are smaller; the slow group contains one very weak bar (345 MPa). For the t-tests, this hardly matters: with 120 to 240 bars per group, the central limit theorem makes the group <em>means</em> approximately normal, and the rank-based Mann–Whitney test, which assumes no distribution, agreed with the t-test. For the engineer, the lower tail is the interesting part: the strength of ceramics is usually described by a Weibull distribution (Chapter 3), and the weakest parts decide about failures.</p>
 </div>
 </div>
 </div>
@@ -1174,15 +1178,32 @@ Solution to Exercise 6
 </div>
 <div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="902d279c" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>d <span class="op">=</span> <span class="dv">10</span> <span class="op">/</span> <span class="dv">25</span>                                     <span class="co"># effect size: relevant difference / standard deviation</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> TTestIndPower().solve_power(effect_size<span class="op">=</span>d, alpha<span class="op">=</span><span class="fl">0.05</span>, power<span class="op">=</span><span class="fl">0.8</span>)  <span class="co"># tools per variant</span></span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"d = </span><span class="sc">{</span>d<span class="sc">}</span><span class="ss">, n = </span><span class="sc">{</span>np<span class="sc">.</span>ceil(n)<span class="sc">:.0f}</span><span class="ss"> tools per variant (rule of thumb 16/d² = </span><span class="sc">{</span><span class="dv">16</span> <span class="op">/</span> d<span class="op">**</span><span class="dv">2</span><span class="sc">:.0f}</span><span class="ss">)"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="9481d3d5" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>batch1 <span class="op">=</span> cer[cer.batch <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> seed <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">5</span>):                                      <span class="co"># five different random samples</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>    small <span class="op">=</span> batch1.groupby(<span class="st">"speed"</span>).sample(<span class="dv">15</span>, random_state<span class="op">=</span>seed)   <span class="co"># 15 random bars per speed</span></span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>    fast_s <span class="op">=</span> small.loc[small.speed <span class="op">==</span> <span class="st">"fast"</span>, <span class="st">"strength"</span>]</span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>    slow_s <span class="op">=</span> small.loc[small.speed <span class="op">==</span> <span class="st">"slow"</span>, <span class="st">"strength"</span>]</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>    res_s <span class="op">=</span> stats.ttest_ind(fast_s, slow_s, equal_var<span class="op">=</span><span class="va">False</span>)</span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>    ci_s <span class="op">=</span> res_s.confidence_interval(<span class="fl">0.95</span>)</span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"seed </span><span class="sc">{</span>seed<span class="sc">}</span><span class="ss">: difference = </span><span class="sc">{</span>fast_s<span class="sc">.</span>mean() <span class="op">-</span> slow_s<span class="sc">.</span>mean()<span class="sc">:6.1f}</span><span class="ss"> MPa, "</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"95 % CI [</span><span class="sc">{</span>ci_s<span class="sc">.</span>low<span class="sc">:6.1f}</span><span class="ss">, </span><span class="sc">{</span>ci_s<span class="sc">.</span>high<span class="sc">:5.1f}</span><span class="ss">], p = </span><span class="sc">{</span>res_s<span class="sc">.</span>pvalue<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a><span class="co"># Power for the effect in batch 1 (diff_1 from the chapter) with 15 bars per speed</span></span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>s_p1 <span class="op">=</span> np.sqrt((batch1.loc[batch1.speed <span class="op">==</span> <span class="st">"fast"</span>, <span class="st">"strength"</span>].var()</span>
+<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>                <span class="op">+</span> batch1.loc[batch1.speed <span class="op">==</span> <span class="st">"slow"</span>, <span class="st">"strength"</span>].var()) <span class="op">/</span> <span class="dv">2</span>)</span>
+<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>power_15 <span class="op">=</span> TTestIndPower().power(effect_size<span class="op">=</span><span class="bu">abs</span>(diff_1) <span class="op">/</span> s_p1, nobs1<span class="op">=</span><span class="dv">15</span>, alpha<span class="op">=</span><span class="fl">0.05</span>)</span>
+<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"d = </span><span class="sc">{</span><span class="bu">abs</span>(diff_1) <span class="op">/</span> s_p1<span class="sc">:.2f}</span><span class="ss">, power with 15 bars per speed: </span><span class="sc">{</span>power_15<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>d = 0.4, n = 100 tools per variant (rule of thumb 16/d² = 100)</code></pre>
+<pre><code>seed 0: difference =  -72.9 MPa, 95 % CI [-135.1, -10.7], p = 0.024
+seed 1: difference =  -27.0 MPa, 95 % CI [ -74.2,  20.1], p = 0.250
+seed 2: difference =  -42.5 MPa, 95 % CI [ -94.8,   9.9], p = 0.106
+seed 3: difference =   -1.9 MPa, 95 % CI [ -40.1,  36.4], p = 0.921
+seed 4: difference =   14.8 MPa, 95 % CI [ -27.8,  57.3], p = 0.483
+d = 0.48, power with 15 bars per speed: 0.25</code></pre>
 </div>
 </div>
-<p>The effect size is <span class="math inline">\(d = 10/25 = 0.4\)</span>, which requires about 100 tools per variant. If that is too expensive, options are: reduce the noise (more homogeneous test conditions, paired design with both coatings on the same machine), accept a lower power, or test for a larger minimum effect.</p>
+<p>Only seed 0 detects the loss (<span class="math inline">\(p = 0.024\)</span>) – and it overestimates it: 73 MPa instead of 31 MPa, with an interval from 11 to 135 MPa. The other four samples give p-values between 0.1 and 0.9; seed 4 even shows a gain. With <span class="math inline">\(d = 0.48\)</span> and 15 bars per speed, the power is only 25 %: three out of four such studies miss a real loss of 31 MPa. A non-significant result of such a study would not show that fast grinding is harmless – the interval of seed 3 (p = 0.92) reaches from a loss of 40 MPa to a gain of 36 MPa, so it includes losses twice as large as the tolerated limit. And when a small study does find an effect, its estimate tends to be too large: only samples with a large difference reach significance.</p>
 </div>
 </div>
 </div>
@@ -1198,7 +1219,135 @@ Solution to Exercise 7
 </div>
 <div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A good answer states the size of the change in physical units, relates it to a meaningful reference and names the limits of the analysis, for example: “The mean NOx emission in 2015 was 7.7 mg/m³ lower than in 2011, about 11 % of the 2011 level. This is more than three times the usual variation from one year to the next. The data alone do not show whether the change was caused by maintenance, different operation or different weather; to find out, we should model the emissions as a function of load and ambient conditions.” Avoid statistical jargon such as “p &lt; 0.001” without explanation.</p>
+<div id="80e06768" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> itertools</span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> statsmodels.stats.multitest <span class="im">import</span> multipletests</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>cer[<span class="st">"setting"</span>] <span class="op">=</span> cer[<span class="st">"speed"</span>] <span class="op">+</span> <span class="st">"/"</span> <span class="op">+</span> cer[<span class="st">"feed"</span>] <span class="op">+</span> <span class="st">"/"</span> <span class="op">+</span> cer[<span class="st">"grit"</span>]  <span class="co"># e.g. "fast/low/coarse"</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>pairs, pvals <span class="op">=</span> [], []</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s1, s2 <span class="kw">in</span> itertools.combinations(<span class="bu">sorted</span>(cer[<span class="st">"setting"</span>].unique()), <span class="dv">2</span>):  <span class="co"># all pairs of combinations</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>    pairs.append(<span class="ss">f"</span><span class="sc">{</span>s1<span class="sc">}</span><span class="ss"> vs </span><span class="sc">{</span>s2<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>    pvals.append(stats.ttest_ind(cer.loc[cer.setting <span class="op">==</span> s1, <span class="st">"strength"</span>],</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>                                 cer.loc[cer.setting <span class="op">==</span> s2, <span class="st">"strength"</span>],</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>                                 equal_var<span class="op">=</span><span class="va">False</span>).pvalue)  <span class="co"># uncorrected p-value of the pair</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>result <span class="op">=</span> pd.DataFrame({<span class="st">"p"</span>: pvals,</span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Bonferroni"</span>: multipletests(pvals, method<span class="op">=</span><span class="st">"bonferroni"</span>)[<span class="dv">1</span>],  <span class="co"># [1]: corrected p-values</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>                       <span class="st">"Holm"</span>: multipletests(pvals, method<span class="op">=</span><span class="st">"holm"</span>)[<span class="dv">1</span>]}, index<span class="op">=</span>pairs)</span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(pairs)<span class="sc">}</span><span class="ss"> pairs; significant at 0.05: </span><span class="sc">{</span>(result <span class="op">&lt;</span> <span class="fl">0.05</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">.</span>to_dict()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>result.sort_values(<span class="st">"p"</span>).head(<span class="dv">8</span>).<span class="bu">round</span>(<span class="dv">4</span>)                   <span class="co"># the eight smallest p-values</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>28 pairs; significant at 0.05: {'p': 7, 'Bonferroni': 5, 'Holm': 5}</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="14">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">p</th>
+<th data-quarto-table-cell-role="th">Bonferroni</th>
+<th data-quarto-table-cell-role="th">Holm</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">fast/low/coarse vs slow/high/fine</td>
+<td>0.0001</td>
+<td>0.0031</td>
+<td>0.0031</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">fast/low/coarse vs slow/low/coarse</td>
+<td>0.0002</td>
+<td>0.0052</td>
+<td>0.0050</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">fast/low/coarse vs slow/high/coarse</td>
+<td>0.0010</td>
+<td>0.0285</td>
+<td>0.0264</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">fast/low/coarse vs fast/low/fine</td>
+<td>0.0011</td>
+<td>0.0305</td>
+<td>0.0272</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">fast/high/fine vs fast/low/coarse</td>
+<td>0.0012</td>
+<td>0.0324</td>
+<td>0.0277</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">fast/low/coarse vs slow/low/fine</td>
+<td>0.0269</td>
+<td>0.7538</td>
+<td>0.6192</td>
+</tr>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">fast/high/coarse vs fast/low/coarse</td>
+<td>0.0284</td>
+<td>0.7947</td>
+<td>0.6244</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">fast/high/coarse vs slow/low/coarse</td>
+<td>0.0708</td>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>With 8 combinations there are <span class="math inline">\(\binom{8}{2} = 28\)</span> pairs. Without correction, 7 pairs are significant at 0.05; if there were no real differences at all, 28 tests would still produce about 1.4 false alarms on average. After the Bonferroni and the Holm correction, 5 pairs remain. All five involve the combination fast/low/coarse, which is 40 to 52 MPa weaker than the other combination of each pair. The two pairs with <span class="math inline">\(p \approx 0.027\)</span> and <span class="math inline">\(0.028\)</span> do not survive the correction. Here both corrections give the same result; Holm’s corrected p-values are smaller, which makes a difference when p-values lie close to the threshold. A caveat from the design: each combination was ground by only two laboratories, so part of the difference could come from these laboratories.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="d9e66fd3" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>cer[<span class="st">"weak"</span>] <span class="op">=</span> cer[<span class="st">"strength"</span>] <span class="op">&lt;</span> <span class="dv">600</span>                        <span class="co"># True for bars below 600 MPa</span></span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> factor <span class="kw">in</span> [<span class="st">"batch"</span>, <span class="st">"speed"</span>]:</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    table <span class="op">=</span> pd.crosstab(cer[factor], cer[<span class="st">"weak"</span>])          <span class="co"># counts: factor level x weak (False/True)</span></span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    chi2, p, dof, expected <span class="op">=</span> stats.chi2_contingency(table) <span class="co"># test of independence</span></span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> table[<span class="va">True</span>] <span class="op">/</span> table.<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>)                <span class="co"># share of weak bars per level</span></span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(table, <span class="ss">f"</span><span class="ch">\n</span><span class="ss">share of weak bars: </span><span class="sc">{</span>share<span class="sc">.</span><span class="bu">round</span>(<span class="dv">3</span>)<span class="sc">.</span>to_dict()<span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"chi2 = </span><span class="sc">{</span>chi2<span class="sc">:.1f}</span><span class="ss">, p = </span><span class="sc">{</span>p<span class="sc">:.2g}</span><span class="ss">, smallest expected count </span><span class="sc">{</span>expected<span class="sc">.</span><span class="bu">min</span>()<span class="sc">:.0f}</span><span class="ch">\n</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>weak   False  True 
+batch              
+1        220     20
+2        133    107 
+share of weak bars: {1: 0.083, 2: 0.446}
+chi2 = 79.2, p = 5.6e-19, smallest expected count 64
+
+weak   False  True 
+speed              
+fast     170     70
+slow     183     57 
+share of weak bars: {'fast': 0.292, 'slow': 0.238}
+chi2 = 1.5, p = 0.21, smallest expected count 64
+</code></pre>
+</div>
+</div>
+<p>The share of weak bars is 8 % in batch 1 and 45 % in batch 2 – a large and highly significant difference (<span class="math inline">\(p \approx 6 \cdot 10^{-19}\)</span>). Between the table speeds it is 24 % (slow) and 29 % (fast); this difference is not significant (<span class="math inline">\(p = 0.21\)</span>), which does not prove that the speed has no influence on the weak bars. The condition of the test is met: the smallest expected count is 64. For the weak parts, the material batch matters far more than the grinding speed – another argument to examine the batches first. Note that the threshold of 600 MPa is arbitrary, and that splitting a numeric variable into two classes discards information: a test on the strength values themselves detects differences more easily.</p>
 </div>
 </div>
 </div>

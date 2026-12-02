@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -409,9 +414,9 @@ window.Quarto = {
 <p>This chapter shows how to get from a raw signal to meaningful features. We look at signals in the time and in the frequency domain, use the physics of rolling bearings to know <em>where</em> in the spectrum a fault should appear, and compute statistical features that summarise a signal window. Feature engineering is where engineering knowledge pays off most in data science.</p>
 <div class="scenario">
 <p><strong>Scenario: a cheap sensor for the pump station</strong></p>
-<p>A water utility operates dozens of pumps with rolling bearings. A full condition monitoring system is too expensive, but the maintenance team could fit each pump with a low-cost vibration sensor that computes a single number per second and raises an alarm above a threshold. The team asks: which number, which threshold – and will it work?</p>
+<p>A water utility operates dozens of pumps with rolling bearings. A full condition monitoring system is too expensive, but the maintenance team could fit each pump with a low-cost vibration sensor that computes a single number per second and raises an alarm above a threshold. The team is concerned above all about small defects on the <em>inner race</em> – the track on the bearing’s inner ring on which the balls roll. The team asks: which number, which threshold – and will it work?</p>
 <p><strong>Your decision:</strong> Is a simple threshold on one statistical feature good enough to detect an inner-race fault, and which threshold do you set?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
@@ -422,6 +427,7 @@ window.Quarto = {
 <li>split windowed data correctly for training and testing,</li>
 <li>(extension) explain and apply envelope analysis.</li>
 </ul>
+<p><strong>Course goal.</strong> This chapter contributes to step 5 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: respect the order in time of signals, time series and sensor sequences.</p>
 <p><strong>Datasets in this chapter</strong></p>
 <ul>
 <li><a href="https://engineering.case.edu/bearingdatacenter">CWRU Bearing Data Center</a></li>
@@ -471,11 +477,32 @@ Definition: Discrete Fourier transform and amplitude spectrum
 <p>For <span class="math inline">\(N\)</span> samples <span class="math inline">\(x_0, \dots, x_{N-1}\)</span>, the discrete Fourier transform is <span class="math display">\[X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i\,kn/N}, \qquad k = 0, \dots, N-1,\]</span> computed efficiently by the <strong>fast Fourier transform (FFT)</strong>. Bin <span class="math inline">\(k\)</span> corresponds to the frequency <span class="math inline">\(f_k = k\,f_s/N\)</span>. The single-sided <strong>amplitude spectrum</strong> <span class="math inline">\(A_k = 2|X_k|/N\)</span> (for <span class="math inline">\(0 &lt; k &lt; N/2\)</span>) gives the amplitude of a sine component at <span class="math inline">\(f_k\)</span>.</p>
 </div>
 </div>
+<p><strong>Mini example (by hand).</strong> Sample a cosine of amplitude 1 and frequency 1 Hz at <span class="math inline">\(f_s = 4\)</span> Hz for one second: <span class="math inline">\(x = (1, 0, -1, 0)\)</span>, <span class="math inline">\(N = 4\)</span>. For <span class="math inline">\(k = 1\)</span> the factors <span class="math inline">\(e^{-2\pi i\,n/4}\)</span> are <span class="math inline">\(1, -i, -1, i\)</span>, so <span class="math display">\[X_1 = 1\cdot 1 + 0 + (-1)(-1) + 0 = 2, \qquad A_1 = \frac{2\cdot 2}{4} = 1 \quad\text{at}\quad f_1 = 1\cdot\frac{4}{4} = 1\text{ Hz}.\]</span> The spectrum returns exactly the amplitude and frequency of the cosine. <a href="#fig-spectrum" class="quarto-xref">Figure&nbsp;<span>10.2</span></a> shows the same for a longer, noisy signal: two sine components separate into two peaks of the right height, while the noise spreads thinly over all bins.</p>
+<div id="fig-spectrum" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/spectrum-example.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-spectrum-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.2: A signal of two sines (50 Hz, amplitude 1; 120 Hz, amplitude 0.5) plus random noise, sampled at 1 kHz for 1 s. In the time domain (left, first 100 ms) the components are hard to tell apart; the amplitude spectrum (right) separates them.
+</figcaption>
+</figure>
+</div>
 <p>Two practical facts:</p>
 <ul>
 <li><strong>Frequency resolution</strong> <span class="math inline">\(\Delta f = f_s/N = 1/T\)</span>: it depends only on the measurement duration <span class="math inline">\(T\)</span>. To separate two peaks 1 Hz apart, you need at least one second of data.</li>
-<li><strong>Leakage:</strong> the FFT assumes the signal window repeats periodically. If a component does not complete an integer number of periods in the window, its energy “leaks” into neighbouring bins. Multiplying the window by a smooth <strong>window function</strong> (e.g.&nbsp;Hann) reduces leakage at the price of slightly wider peaks.</li>
+<li><strong>Leakage:</strong> the FFT assumes the signal window repeats periodically. If a component does not complete an integer number of periods in the window, its energy “leaks” into neighbouring bins (<a href="#fig-leakage" class="quarto-xref">Figure&nbsp;<span>10.3</span></a>). Multiplying the window by a smooth <strong>window function</strong> (e.g.&nbsp;Hann), which tapers the signal to zero at both ends, reduces leakage at the price of slightly wider peaks.</li>
 </ul>
+<div id="fig-leakage" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-leakage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/leakage.png" class="img-fluid figure-img" style="width:85.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-leakage-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.3: Leakage. A 50 Hz sine fits exactly 50 periods into 1 s and appears in a single bin (grey). At 50.5 Hz the window ends mid-period: without a window function the peak drops to 0.64 and energy leaks far into the neighbouring bins (orange, still 0.02 at 20 Hz distance). With a Hann window the leakage falls off quickly, and the peak, spread over two bins, is closer to the true amplitude (blue). Note the log scale.
+</figcaption>
+</figure>
+</div>
 </section>
 <section id="bearing-fault-frequencies" class="level2" data-number="10.3">
 <h2 data-number="10.3" class="anchored" data-anchor-id="bearing-fault-frequencies"><span class="header-section-number">10.3</span> Bearing fault frequencies</h2>
@@ -518,7 +545,18 @@ Definition: Common time-domain features
 </ul>
 </div>
 </div>
-<p>Early bearing damage produces short impacts: kurtosis and crest factor rise while the RMS hardly changes. As damage progresses and spreads, the impacts become less distinct, kurtosis may fall again and RMS rises – a reason to use several features together.</p>
+<p>Early bearing damage produces short impacts: kurtosis and crest factor rise while the RMS hardly changes (<a href="#fig-kurtosis" class="quarto-xref">Figure&nbsp;<span>10.4</span></a>).</p>
+<div id="fig-kurtosis" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kurtosis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/kurtosis-impacts.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kurtosis-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;10.4: Two signals with the same RMS. Random vibration (left) has a kurtosis near 0. Short impacts (right) produce rare large values: crest factor and kurtosis rise, the RMS does not.
+</figcaption>
+</figure>
+</div>
+<p>As damage progresses and spreads, the impacts become less distinct, kurtosis may fall again and RMS rises – a reason to use several features together.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -565,7 +603,7 @@ Pitfall: splitting windows of the same recording
 </section>
 <section id="live-coding-healthy-vs.-inner-race-fault" class="level2" data-number="10.5">
 <h2 data-number="10.5" class="anchored" data-anchor-id="live-coding-healthy-vs.-inner-race-fault"><span class="header-section-number">10.5</span> Live coding: healthy vs.&nbsp;inner-race fault</h2>
-<p>The Case Western Reserve University (CWRU) bearing data are a widely used benchmark. Faults of defined size were introduced into the bearings of a 2 hp motor test rig by electro-discharge machining; vibration was measured with accelerometers at the drive end and fan end. We use two files: normal baseline (<code>97.mat</code>) and a 0.007-inch inner race fault at the drive end (<code>105.mat</code>), both at 0 hp motor load (approx. 1797 rpm).</p>
+<p>The Case Western Reserve University (CWRU) bearing data are a widely used benchmark. Faults of defined size were introduced into the bearings of a test rig with a 2 hp (1.5 kW) motor by electro-discharge machining; vibration was measured with accelerometers at the drive end and fan end. We use two files: normal baseline (<code>97.mat</code>) and an inner race fault of 0.007 inch (0.18 mm) diameter at the drive end (<code>105.mat</code>), both without motor load (0 hp, about 1797 rpm).</p>
 <p>The fault recording was sampled at 12 kHz, the normal recording only at 48 kHz. A fair comparison needs the same sampling rate, because features such as RMS and peak depend on the frequency range the signal contains. We therefore bring the normal recording to 12 kHz with <code>signal.decimate(x, 4)</code>: it first removes all components above the new Nyquist frequency of 6 kHz with a low-pass filter – a digital anti-aliasing filter – and then keeps every fourth sample.</p>
 <div id="0d0df6f1" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>FILES <span class="op">=</span> {<span class="st">"normal"</span>: (<span class="st">"97.mat"</span>, <span class="dv">48_000</span>), <span class="st">"inner race"</span>: (<span class="st">"105.mat"</span>, <span class="dv">12_000</span>)}   <span class="co"># file, sampling rate (Hz)</span></span>
@@ -626,7 +664,7 @@ Pitfall: splitting windows of the same recording
 <img src="images/envelope.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-envelope-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;10.2: Envelope analysis. Periodic impacts excite a high-frequency resonance (1). A band-pass filter isolates the resonance band (2). The envelope – the magnitude of the analytic signal from the Hilbert transform – recovers the impact pattern (3). Its spectrum shows peaks at the impact frequency and its harmonics (4).
+Figure&nbsp;10.5: Envelope analysis. Periodic impacts excite a high-frequency resonance (1). A band-pass filter isolates the resonance band (2). The envelope – the magnitude of the analytic signal from the Hilbert transform – recovers the impact pattern (3). Its spectrum shows peaks at the impact frequency and its harmonics (4).
 </figcaption>
 </figure>
 </div>
@@ -659,7 +697,7 @@ Figure&nbsp;10.2: Envelope analysis. Periodic impacts excite a high-frequency re
 </div>
 </div>
 </div>
-<p>For the inner race fault, peaks appear at BPFI and its harmonics; often there are also sidebands spaced at the shaft frequency, because the defect on the rotating inner ring moves in and out of the load zone once per revolution. The choice of the band (here 2–5 kHz) matters: it should contain the resonance excited by the impacts. Methods such as the <em>kurtogram</em> select it automatically.</p>
+<p>For the inner race fault, peaks appear at BPFI and its harmonics; often there are also sidebands spaced at the shaft frequency, because the defect on the rotating inner ring moves in and out of the load zone once per revolution. The choice of the band (here 2–5 kHz) matters: it should contain the resonance excited by the impacts.</p>
 </section>
 <section id="live-coding-statistical-features" class="level2" data-number="10.8">
 <h2 data-number="10.8" class="anchored" data-anchor-id="live-coding-statistical-features"><span class="header-section-number">10.8</span> Live coding: statistical features</h2>
@@ -722,7 +760,7 @@ Figure&nbsp;10.2: Envelope analysis. Periodic impacts excite a high-frequency re
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> The faulty bearing has a clearly higher kurtosis and crest factor – the signature of impacts. Such features can feed a classifier (Exercise 3). They are cheap to compute, which matters for monitoring systems running on embedded hardware, and they have an intuitive meaning that maintenance staff understand.</p>
+<p><strong>Discussion.</strong> The faulty bearing has a clearly higher kurtosis (2.4 instead of −0.2) and crest factor (5.5 instead of 3.8) – the signature of impacts. Unlike the early damage in <a href="#fig-kurtosis" class="quarto-xref">Figure&nbsp;<span>10.4</span></a>, the RMS is higher, too, by a factor of four: the fault made in the laboratory already produces strong impacts. For an alarm, the features that respond to impacts are nevertheless the better choice, because the RMS also rises with load and with other sources of vibration. Such features can feed a classifier (Exercise 5). They are cheap to compute, which matters for monitoring systems running on embedded hardware, and they have an intuitive meaning that maintenance staff understand.</p>
 </section>
 <section id="back-to-the-decision" class="level2" data-number="10.9">
 <h2 data-number="10.9" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">10.9</span> Back to the decision</h2>
@@ -741,7 +779,25 @@ Figure&nbsp;10.2: Envelope analysis. Periodic impacts excite a high-frequency re
 crest    : separates (healthy max 4.00 &lt; faulty min 5.15) -&gt; threshold 4.58</code></pre>
 </div>
 </div>
-<p>If a feature separates the two recordings, the decision looks easy – but it rests on <strong>one</strong> healthy and <strong>one</strong> faulty recording at one load – only 5 and 10 windows of one second. Before ordering sensors for dozens of pumps, the threshold must be checked on other loads, other fault types and sizes, and above all on healthy pumps in the field, whose kurtosis can be raised by cavitation or electrical interference. The recommendation is therefore: a pilot on a few pumps with the chosen feature, logging the values for some months before alarms are switched on.</p>
+<p>Both features separate the two recordings with a wide gap: the kurtosis of all healthy windows stays below −0.19, that of all faulty windows lies above 2.05, which gives a threshold of 0.93; the crest factor separates them as well (threshold 4.58). The decision looks easy – but it rests on <strong>one</strong> healthy and <strong>one</strong> faulty recording at one load, only 5 and 10 windows of one second. Before ordering sensors for dozens of pumps, the threshold must be checked on other loads, other fault types and sizes, and above all on healthy pumps in the field, whose kurtosis can be raised by cavitation or electrical interference.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Recommendation to the maintenance team
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommendation:</strong> use the kurtosis of one-second windows with an alarm threshold of about 0.9 – first in a pilot on a few pumps, logging the values for some months before alarms are switched on. The recommendation is conditional: the feature works on the test rig, its behaviour in the field is unknown.</li>
+<li><strong>Uncertainty:</strong> the threshold rests on 5 healthy and 10 faulty windows from one recording each. The gap between them is wide, but it says nothing about the variation between pumps.</li>
+<li><strong>Assumptions:</strong> real inner race damage produces impacts like the fault made in the laboratory, and the sensor samples fast enough to capture them (here 12 kHz).</li>
+<li><strong>Limits:</strong> one load, one fault type and size; cavitation or electrical interference can raise the kurtosis of healthy pumps.</li>
+</ul>
+</div>
+</div>
 </section>
 <section id="summary" class="level2" data-number="10.10">
 <h2 data-number="10.10" class="anchored" data-anchor-id="summary"><span class="header-section-number">10.10</span> Summary</h2>
@@ -768,18 +824,52 @@ Key takeaways
 <section id="exercises" class="level2" data-number="10.11">
 <h2 data-number="10.11" class="anchored" data-anchor-id="exercises"><span class="header-section-number">10.11</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>A vibration signal contains a component at 7 kHz. It is sampled at 10 kHz without anti-aliasing filter. At which frequency does the component appear in the spectrum? What sampling rate would be needed?</li>
-<li>You record 0.5 s of vibration data at 12 kHz. What is the frequency resolution? Can you separate the BPFI (≈ 162.3 Hz) from its sideband at BPFI + <span class="math inline">\(f_r\)</span>?</li>
-<li>Build a classifier for normal / inner race / ball / outer race faults on the statistical window features. Split each recording in time (first 70 % of the windows for training, last 30 % for testing). Why is a random split of the windows wrong? <em>Useful:</em> the function <code>features</code> and the dictionary <code>FILES</code> from the live coding (ball fault: <code>118.mat</code>, outer race fault: <code>130.mat</code>, both 12 kHz); <code>signal.decimate</code>; <code>RandomForestClassifier</code>, <code>classification_report</code>.</li>
-<li>Hydraulic system: compute features per cycle (mean, std, max) for the 100 Hz pressure sensors and predict the valve condition with a random forest. Use stratified cross-validation. <em>Useful:</em> the data are a zip file with one text file per sensor (one row per cycle, tab-separated); <code>zipfile.ZipFile</code>, <code>pd.read_csv(..., sep="\t", header=None)</code>, <code>cross_val_score</code> with <code>StratifiedKFold</code>.</li>
-<li>(Extension) Compare the plain amplitude spectrum with the envelope spectrum around BPFI. Then download an outer race fault file and check whether a peak appears at BPFO. <em>Useful:</em> the function <code>envelope_spectrum</code> from the extension, the file <code>130.mat</code>.</li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A vibration signal contains a component at 7 kHz. It is sampled at 10 kHz without anti-aliasing filter. At which frequency does the component appear in the spectrum? What sampling rate would be needed?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Repeat the mini example of the frequency domain for the samples <span class="math inline">\(x = (0, 1, 0, -1)\)</span> at <span class="math inline">\(f_s = 4\)</span> Hz: compute <span class="math inline">\(X_0\)</span>, <span class="math inline">\(X_1\)</span> and the amplitude <span class="math inline">\(A_1\)</span>. Which signal is this?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> You record 0.5 s of vibration data at 12 kHz. What is the frequency resolution? Can you separate the BPFI (≈ 162.3 Hz) from its sideband at BPFI + <span class="math inline">\(f_r\)</span>?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A monitoring system reports for a pump bearing:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Month</th>
+<th>RMS (g)</th>
+<th>Crest factor</th>
+<th>Kurtosis</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0.50</td>
+<td>3.4</td>
+<td>0.1</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0.52</td>
+<td>6.8</td>
+<td>5.2</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>1.40</td>
+<td>3.9</td>
+<td>0.8</td>
+</tr>
+</tbody>
+</table>
+<p>Interpret the development. Would an alarm on the RMS alone have come early enough?</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Build a classifier for normal / inner race / ball / outer race faults on the statistical window features. Split each recording in time (first 70 % of the windows for training, last 30 % for testing). Why is a random split of the windows wrong? <em>Useful:</em> the function <code>features</code> and the dictionary <code>FILES</code> from the live coding (ball fault: <code>118.mat</code>, outer race fault: <code>130.mat</code>, both 12 kHz); <code>signal.decimate</code>; <code>RandomForestClassifier</code>, <code>classification_report</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Hydraulic system: compute features per cycle (mean, std, max) for the 100 Hz pressure sensors and predict the valve condition with a random forest. Use stratified cross-validation. <em>Useful:</em> the data are a zip file with one text file per sensor (one row per cycle, tab-separated); <code>zipfile.ZipFile</code>, <code>pd.read_csv(..., sep="\t", header=None)</code>, <code>cross_val_score</code> with <code>StratifiedKFold</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> <strong>(Extension)</strong> Compare the plain amplitude spectrum with the envelope spectrum around BPFI. Then download an outer race fault file and check whether a peak appears at BPFO. <em>Useful:</em> the function <code>envelope_spectrum</code> from the extension, the file <code>130.mat</code>.</p></li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="10.11.1">
 <h3 data-number="10.11.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">10.11.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -788,25 +878,9 @@ Solution to Exercise 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>The Nyquist frequency is 5 kHz. The 7 kHz component is folded back to <span class="math inline">\(|7 - 10| = 3\)</span> kHz – it appears as a false peak at 3 kHz. To capture 7 kHz correctly, the sampling rate must exceed 14 kHz; in practice one chooses about 2.5 times the highest frequency of interest (≥ 17.5 kHz) and uses an anti-aliasing filter with its cut-off below the Nyquist frequency.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 2
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p><span class="math inline">\(\Delta f = 1/T = 1/0.5\,\text{s} = 2\)</span> Hz. The sideband lies <span class="math inline">\(f_r \approx 30\)</span> Hz from the BPFI peak, i.e.&nbsp;15 bins away – easily separable. Peaks closer than about 2–3 bins (here 4–6 Hz) could not be separated, especially with a window function that widens the peaks. Note that the sampling rate does not affect the resolution; only the duration does.</p>
+<p>The Nyquist frequency is 5 kHz. The 7 kHz component is folded back to <span class="math inline">\(|7 - 10| = 3\)</span> kHz – it appears as a false peak at 3 kHz. To capture 7 kHz correctly, the sampling rate must exceed 14 kHz; in practice one chooses about 2.5 times the highest frequency of interest (≥ 17.5 kHz) and uses an anti-aliasing filter with its cut-off below the Nyquist frequency.</p>
 </div>
 </div>
 </div>
@@ -816,11 +890,60 @@ Solution to Exercise 2
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 3
+Solution to Exercise 2
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(X_0 = 0 + 1 + 0 - 1 = 0\)</span>: the signal has no mean. With the factors <span class="math inline">\(1, -i, -1, i\)</span>: <span class="math display">\[X_1 = 0 \cdot 1 + 1 \cdot (-i) + 0 \cdot (-1) + (-1) \cdot i = -2i, \qquad A_1 = \frac{2\,|X_1|}{4} = 1 \text{ at } f_1 = 1 \text{ Hz}.\]</span> It is a sine of amplitude 1 and frequency 1 Hz, <span class="math inline">\(x_n = \sin(2\pi n/4)\)</span>. Compared with the cosine of the mini example, only the phase differs (<span class="math inline">\(X_1\)</span> is imaginary instead of real); the amplitude spectrum shows both in the same way.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><span class="math inline">\(\Delta f = 1/T = 1/0.5\,\text{s} = 2\)</span> Hz. The sideband lies <span class="math inline">\(f_r \approx 30\)</span> Hz from the BPFI peak, i.e.&nbsp;15 bins away – easily separable. Peaks closer than about 2–3 bins (here 4–6 Hz) could not be separated, especially with a window function that widens the peaks. Note that the sampling rate does not affect the resolution; only the duration does.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Month 1: normal random vibration – kurtosis near 0, crest factor between 3 and 4. Month 4: short impacts appear, kurtosis and crest factor rise while the RMS hardly changes – typical of an early, local damage. Month 9: the damage has spread, the impacts are less distinct, kurtosis and crest factor fall back, and the RMS has almost tripled – an advanced damage.</p>
+<p>An RMS alarm would have reacted only in month 9; kurtosis and crest factor warned five months earlier. A low kurtosis on its own, however, does not mean “healthy” – month 9 shows why several features are monitored together.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="db5832eb" class="cell" data-execution_count="8">
 <div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestClassifier</span>
@@ -863,16 +986,16 @@ weighted avg       1.00      1.00      1.00        42
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 4
+Solution to Exercise 6
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="6a503f60" class="cell" data-execution_count="9">
 <div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> zipfile</span>
@@ -906,16 +1029,16 @@ Solution to Exercise 4
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 5
+Solution to Exercise 7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="4822493e" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>x_ir, fs_ir <span class="op">=</span> signals[<span class="st">"inner race"</span>]</span>

@@ -123,9 +123,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -380,7 +385,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>In the chapters of this script, data arrive as files: a table from a repository, a raw text file from a weather service. In a company, engineering data usually live somewhere else – in <strong>databases</strong>:</p>
+<p>In the chapters of these lecture notes, data arrive as files: a table from a repository, a raw text file from a weather service. In a company, engineering data usually live somewhere else – in <strong>databases</strong>:</p>
 <ul>
 <li><strong>process data</strong> in a <em>historian</em>, a database specialised in time series from the control system,</li>
 <li><strong>quality and order data</strong> in a manufacturing execution system (MES) or an enterprise resource planning system (ERP),</li>
@@ -1218,11 +1223,12 @@ Key takeaways
 <section id="exercises" class="level2" data-number="C.9">
 <h2 data-number="C.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">C.9</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Write a query that returns, for each material, the number of inspected parts and the scrap rate. Is one material more difficult to machine?</li>
-<li>The production manager suspects that scrap increases towards the end of the week. Compute the scrap rate per weekday. (Hint: load the joined table with <code>start_time</code>, convert it as shown above and use the pandas attribute <code>.dt.day_name()</code>.)</li>
-<li>Determine the mean diameter and its standard deviation for OK parts and for scrap parts. What does the result tell you about the cause of the scrap? <em>Useful:</em> SQLite has no standard deviation – compute the variance as <code>AVG(x * x) - AVG(x) * AVG(x)</code> and take the square root in pandas.</li>
-<li>Compute the scrap rate of M4 in the two weeks before and the two weeks after the repair on 2025-02-10. Can you see an effect of the repair? (Use <code>WHERE</code> with a condition on <code>start_time</code>; text in the format <code>YYYY-MM-DD</code> can be compared like dates.)</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Write a query that returns, for each material, the number of inspected parts and the scrap rate. Is one material more difficult to machine?</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> The production manager suspects that scrap increases towards the end of the week. Compute the scrap rate per weekday. (Hint: load the joined table with <code>start_time</code>, convert it as shown above and use the pandas attribute <code>.dt.day_name()</code>.)</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Determine the mean diameter and its standard deviation for OK parts and for scrap parts. What does the result tell you about the cause of the scrap? <em>Useful:</em> SQLite has no standard deviation – compute the variance as <code>AVG(x * x) - AVG(x) * AVG(x)</code> and take the square root in pandas.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compute the scrap rate of M4 in the two weeks before and the two weeks after the repair on 2025-02-10. Can you see an effect of the repair? (Use <code>WHERE</code> with a condition on <code>start_time</code>; text in the format <code>YYYY-MM-DD</code> can be compared like dates.)</li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="C.9.1">

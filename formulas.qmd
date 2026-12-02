@@ -1,6 +1,6 @@
 # Formula Collection {#sec-formulas}
 
-This appendix collects the formulas of the script, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.
+This appendix collects the formulas of the lecture notes, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.
 
 Notation: $x_1, \dots, x_n$ are observations, $n$ is the sample size, $\bar x$ the mean, $\tilde x$ the median and $s$ the sample standard deviation. $\sum_i$ runs over all observations.
 
@@ -98,6 +98,7 @@ Notation: $x_1, \dots, x_n$ are observations, $n$ is the sample size, $\bar x$ t
 | Quantity | Formula | Used in |
 | --- | --- | --- |
 | Logistic regression | $P(y = 1 \mid x) = \dfrac{1}{1 + e^{-(\beta_0 + \beta^\top x)}}$ | Ch. 7 |
+| Odds, log-odds, odds ratio | odds $= \dfrac{p}{1-p}$, $\quad \ln\dfrac{p}{1-p} = \beta_0 + \beta^\top x$; one unit more of $x_j$ multiplies the odds by $e^{\beta_j}$ | Ch. 7 |
 | Bernoulli likelihood | $L = \prod_i p_i^{\,y_i}(1 - p_i)^{1 - y_i}$ | Ch. 3, 7 |
 | Log-loss (cross-entropy, two classes) | $-\ln L = -\sum_i \big[y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\big]$ | Ch. 7 |
 | Softmax and cross-entropy ($K$ classes) | $p_k = \dfrac{e^{z_k}}{\sum_{j} e^{z_j}}$, $\quad -\sum_i \ln p_{i,\,\text{true class}}$ | Ch. 8 |
@@ -105,6 +106,7 @@ Notation: $x_1, \dots, x_n$ are observations, $n$ is the sample size, $\bar x$ t
 | Accuracy, precision, recall | $\dfrac{TP + TN}{\text{all}}$, $\quad \dfrac{TP}{TP + FP}$, $\quad \dfrac{TP}{TP + FN}$ | Ch. 7 |
 | F1 score | $F_1 = \dfrac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}$ | Ch. 7 |
 | Cost-optimal threshold (calibrated probabilities) | $\dfrac{c_{FP}}{c_{FP} + c_{FN}}$ | Ch. 7 |
+| Brier score | $\dfrac{1}{n}\sum_i (p_i - y_i)^2$; constant prediction $\bar y$: $\bar y\,(1 - \bar y)$ | Ch. 7 |
 | Balanced accuracy | mean of the recalls of all classes | Ch. 7, 8 |
 
 ## Ensembles and interpretation
@@ -124,6 +126,35 @@ Notation: $x_1, \dots, x_n$ are observations, $n$ is the sample size, $\bar x$ t
 | Hotelling's T² | $T^2 = \sum_{j=1}^k \dfrac{t_j^2}{\lambda_j}$ | Ch. 9 |
 | Squared prediction error | $\text{SPE} = \lVert z - V_k t \rVert^2$ | Ch. 9 |
 | k-means | minimise $\sum_{c=1}^{k} \sum_{i \in c} \lVert x_i - \mu_c \rVert^2$, $\quad \mu_c$: centre (mean) of cluster $c$ | Ch. 9 |
+| Silhouette of point $i$ | $s_i = \dfrac{b_i - a_i}{\max(a_i, b_i)}$, $\quad a_i$: mean distance to its own cluster, $b_i$: to the nearest other cluster | Ch. 9 |
+
+## Signals
+
+| Quantity | Formula | Used in |
+| --- | --- | --- |
+| Nyquist frequency, aliasing | $f_N = f_s/2$; a component at $f_N < f < f_s$ appears at $\lvert f - f_s \rvert$ | Ch. 10 |
+| Discrete Fourier transform | $X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i\,kn/N}$, $\quad f_k = k\,f_s/N$ | Ch. 10 |
+| Amplitude spectrum | $A_k = 2\lvert X_k \rvert / N$ for $0 < k < N/2$ | Ch. 10 |
+| Frequency resolution | $\Delta f = f_s/N = 1/T$ | Ch. 10 |
+| Bearing fault frequencies | $\text{BPFO}, \text{BPFI} = \dfrac{n_b f_r}{2}\left(1 \mp \dfrac{d}{D}\cos\phi\right)$ | Ch. 10 |
+| RMS, crest factor | $\text{RMS} = \sqrt{\dfrac{1}{N}\sum_i x_i^2}$, $\quad \text{crest factor} = \dfrac{\max_i \lvert x_i \rvert}{\text{RMS}}$ | Ch. 10 |
+| Excess kurtosis | $\dfrac{m_4}{m_2^2} - 3$, $\quad m_r = \dfrac{1}{N}\sum_i (x_i - \bar x)^r$ | Ch. 10 |
+
+## Time series
+
+| Quantity | Formula | Used in |
+| --- | --- | --- |
+| Autocorrelation at lag $h$ | $\rho(h) = \dfrac{\text{Cov}(y_t, y_{t-h})}{\text{Var}(y_t)}$ | Ch. 11 |
+| Naive, seasonal naive forecast | $\hat y_t = y_{t-1}$, $\quad \hat y_t = y_{t-s}$ (season length $s$, e.g. 7 days) | Ch. 11 |
+| Mean absolute percentage error | $\text{MAPE} = \dfrac{1}{n}\sum_t \left\lvert \dfrac{y_t - \hat y_t}{y_t} \right\rvert$ | Ch. 11 |
+
+## Neural networks
+
+| Quantity | Formula | Used in |
+| --- | --- | --- |
+| Neuron | $a = \sigma(w^\top x + b)$; ReLU $\sigma(z) = \max(0, z)$, sigmoid $\sigma(z) = 1/(1 + e^{-z})$ | Ch. 12 |
+| Gradient descent | $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}(\theta)$, $\quad \eta$: learning rate | Ch. 12 |
+| Chain rule (backpropagation) | $\dfrac{\partial \mathcal{L}}{\partial w} = \dfrac{\partial \mathcal{L}}{\partial \hat y} \cdot \dfrac{\partial \hat y}{\partial w}$, applied layer by layer from the output back to the input | Ch. 12 |
 
 ## Quantile tables
 

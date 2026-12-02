@@ -6,7 +6,7 @@ Welcome to *Data Science in Engineering*, a master's course at Trier University 
 
 ## What this course is about
 
-Every method in this script is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.
+Every method in these lecture notes is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.
 
 The course has four parts:
 
@@ -27,12 +27,12 @@ Engineers increasingly face exactly such questions: Is a test result strong enou
 
 The course builds up this ability along the steps of such an analysis:
 
-1. **Translate the question** into a data science task: target, influencing variables, type of task, and the information available at the time of the decision.
+1. **Translate the question** into a data science task: target, influencing variables, type of task and the information available at the time of the decision – and choose a method, a validation scheme and a simple baseline.
 2. **Check and prepare the data:** judge whether a dataset is fit for the question, and clean it (Part A).
 3. **Quantify effects and uncertainty** with statistical models: how precisely is a value known, and is an effect statistically established and practically relevant? (Part B)
 4. **Build and validate prediction and monitoring models:** does a model meet the requirements of a specific use on new data? (Part C)
 5. **Respect the order in time** of signals, time series and sensor sequences (Part D).
-6. **Justify a recommendation** – with its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section *Back to the decision*.
+6. **Justify a recommendation** – check how robust it is, and state its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section *Back to the decision*.
 
 The first step runs through the whole course: choosing an approach requires the methods of Parts B to D, and Chapter 13 brings them together. The learning goals at the start of each chapter name the smaller steps.
 
@@ -40,9 +40,9 @@ The first step runs through the whole course: choosing an approach requires the 
 
 Basic Python programming and mathematics at bachelor level (linear algebra, calculus, introductory statistics). If you have not worked with the Python library pandas before, start with the short introduction [Getting Started with pandas](notebooks/00-pandas.ipynb) before Chapter 1.
 
-## How to work with this script
+## How to work with these lecture notes
 
-The script is meant to be read in the browser or as a PDF. Every result in it was computed with Python, and the code is part of the script: in the HTML version, click *Code* above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.
+These lecture notes are meant to be read in the browser or as a PDF. Every result in them was computed with Python, and the code is part of the text: in the HTML version, click *Code* above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.
 
 During the semester, the demo code from the lectures is provided as Jupyter notebooks.
 
@@ -90,13 +90,18 @@ Yellow boxes warn of typical mistakes – in data science, many of them lead to 
 Green boxes give practical advice for engineering projects.
 :::
 
-Each chapter ends with exercises (highlighted boxes) followed by **solutions**, which are collapsed in the HTML version – try the exercise first, then open the solution. The lab assignments of the course build on the exercises.
+Each chapter ends with exercises (highlighted boxes) followed by **solutions**, which are collapsed in the HTML version – try the exercise first, then open the solution. Two symbols show how to work on an exercise:
+
+- ✎ **Pen and paper:** reason, calculate by hand, interpret given code and output – no computer needed. These exercises are closest to the written exam.
+- ⌨ **Coding:** write and run your own code.
+
+All exercises belong to the course: some are worked on together in class, the others are homework. The lab assignments of the course build on them.
 
 Sections and exercises marked **Extension** go beyond the core of the course. They are optional and not required for the exam – use them to dig deeper into topics that matter for your own work.
 
 ### Notation
 
-The script uses the following conventions throughout:
+The lecture notes use the following conventions throughout:
 
 | Symbol | Meaning |
 | --- | --- |

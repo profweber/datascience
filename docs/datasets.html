@@ -120,9 +120,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="./Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -354,7 +359,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
-<p>All datasets used in this script are publicly available. Please cite the original sources when you use them.</p>
+<p>All datasets used in these lecture notes are publicly available. Please cite the original sources when you use them.</p>
 <table class="caption-top table">
 <thead>
 <tr class="header">
@@ -374,9 +379,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>1, 6</td>
 </tr>
 <tr class="even">
-<td><a href="https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction">Appliances Energy Prediction</a></td>
-<td>building services, sensor network</td>
-<td>19,735 rows, 10-min intervals</td>
+<td><a href="https://archive.ics.uci.edu/dataset/360/air+quality">Air Quality</a></td>
+<td>air quality monitoring, low-cost gas sensors</td>
+<td>9,357 hourly values, 5 sensors and a reference analyser</td>
 <td>CC BY 4.0</td>
 <td>2</td>
 </tr>
@@ -385,7 +390,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>semiconductor manufacturing</td>
 <td>1,567 rows, 590 features</td>
 <td>CC BY 4.0</td>
-<td>2, 9</td>
+<td>9</td>
 </tr>
 <tr class="even">
 <td><a href="https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data">NASA C-MAPSS</a></td>
@@ -395,10 +400,10 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>3, 12</td>
 </tr>
 <tr class="odd">
-<td><a href="https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set">Gas Turbine CO and NOx Emission</a></td>
-<td>gas turbine emissions</td>
-<td>36,733 rows, 2011–2015</td>
-<td>CC BY 4.0</td>
+<td><a href="https://itl.nist.gov/div898/handbook/eda/section4/eda42a.htm">Ceramic Strength (NIST/SEMATECH e-Handbook, case study 1.4.2.10)</a></td>
+<td>grinding of ceramics, designed experiment</td>
+<td>480 bars, 3 machining factors, 2 material batches</td>
+<td>freely available (NIST)</td>
 <td>4</td>
 </tr>
 <tr class="even">
@@ -406,7 +411,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>manufacturing (synthetic)</td>
 <td>10,000 rows, 5 failure modes</td>
 <td>CC BY 4.0</td>
-<td>4, 7</td>
+<td>7</td>
 </tr>
 <tr class="odd">
 <td><a href="https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength">Concrete Compressive Strength</a></td>
@@ -439,7 +444,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tr class="odd">
 <td><a href="https://engineering.case.edu/bearingdatacenter">CWRU Bearing Data Center</a></td>
 <td>rolling bearings, vibration</td>
-<td>normal and faulty bearings, 0–3 hp</td>
+<td>normal and faulty bearings, motor loads 0–3 hp (0–2.2 kW)</td>
 <td>freely available</td>
 <td>10</td>
 </tr>
@@ -457,16 +462,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <td>DWD open data</td>
 <td>2, 11</td>
 </tr>
-<tr class="even">
-<td><a href="https://www.mvtec.com/company/research/datasets/mvtec-ad">MVTec AD</a></td>
-<td>industrial visual inspection</td>
-<td>&gt; 5,000 images, 15 categories</td>
-<td>CC BY-NC-SA 4.0</td>
-<td>12</td>
-</tr>
 </tbody>
 </table>
-<p><strong>Loading.</strong> UCI datasets are loaded with the package <a href="https://pypi.org/project/ucimlrepo/"><code>ucimlrepo</code></a>. MVTec AD has to be downloaded manually after accepting its license (see Chapter 12). All other files are downloaded by the code of the respective chapter and cached in a local <code>data/</code> folder.</p>
+<p><strong>Loading.</strong> UCI datasets are loaded with the package <a href="https://pypi.org/project/ucimlrepo/"><code>ucimlrepo</code></a>. All other files are downloaded by the code of the respective chapter and cached in a local <code>data/</code> folder.</p>
 
 
 <!-- -->
@@ -1099,26 +1097,25 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Datasets {#sec-datasets}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>All datasets used in this script are publicly available. Please cite the original sources when you use them.</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>All datasets used in these lecture notes are publicly available. Please cite the original sources when you use them.</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>| Dataset | Domain | Size | License | Chapters |</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- | --- | --- |</span>
 <span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Combined Cycle Power Plant</span><span class="co">](https://archive.ics.uci.edu/dataset/294/combined+cycle+power+plant)</span> | power generation | 9,568 rows, 4 features | CC BY 4.0 | 1, 6 |</span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Appliances Energy Prediction</span><span class="co">](https://archive.ics.uci.edu/dataset/374/appliances+energy+prediction)</span> | building services, sensor network | 19,735 rows, 10-min intervals | CC BY 4.0 | 2 |</span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">SECOM</span><span class="co">](https://archive.ics.uci.edu/dataset/179/secom)</span> | semiconductor manufacturing | 1,567 rows, 590 features | CC BY 4.0 | 2, 9 |</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Air Quality</span><span class="co">](https://archive.ics.uci.edu/dataset/360/air+quality)</span> | air quality monitoring, low-cost gas sensors | 9,357 hourly values, 5 sensors and a reference analyser | CC BY 4.0 | 2 |</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">SECOM</span><span class="co">](https://archive.ics.uci.edu/dataset/179/secom)</span> | semiconductor manufacturing | 1,567 rows, 590 features | CC BY 4.0 | 9 |</span>
 <span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">NASA C-MAPSS</span><span class="co">](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data)</span> | turbofan degradation | 4 subsets, 21 sensors | NASA Open Data | 3, 12 |</span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Gas Turbine CO and NOx Emission</span><span class="co">](https://archive.ics.uci.edu/dataset/551/gas+turbine+co+and+nox+emission+data+set)</span> | gas turbine emissions | 36,733 rows, 2011–2015 | CC BY 4.0 | 4 |</span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">AI4I 2020 Predictive Maintenance</span><span class="co">](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)</span> | manufacturing (synthetic) | 10,000 rows, 5 failure modes | CC BY 4.0 | 4, 7 |</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Ceramic Strength (NIST/SEMATECH e-Handbook, case study 1.4.2.10)</span><span class="co">](https://itl.nist.gov/div898/handbook/eda/section4/eda42a.htm)</span> | grinding of ceramics, designed experiment | 480 bars, 3 machining factors, 2 material batches | freely available (NIST) | 4 |</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">AI4I 2020 Predictive Maintenance</span><span class="co">](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset)</span> | manufacturing (synthetic) | 10,000 rows, 5 failure modes | CC BY 4.0 | 7 |</span>
 <span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Concrete Compressive Strength</span><span class="co">](https://archive.ics.uci.edu/dataset/165/concrete+compressive+strength)</span> | materials, civil engineering | 1,030 rows, 8 features | CC BY 4.0 | 5 |</span>
 <span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Airfoil Self-Noise</span><span class="co">](https://archive.ics.uci.edu/dataset/291/airfoil+self+noise)</span> | aerodynamics, acoustics | 1,503 rows, 5 features | CC BY 4.0 | 6 |</span>
 <span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Steel Plates Faults</span><span class="co">](https://archive.ics.uci.edu/dataset/198/steel+plates+faults)</span> | quality inspection | 1,941 rows, 27 features, 7 classes | CC BY 4.0 | 8 |</span>
 <span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Condition Monitoring of Hydraulic Systems</span><span class="co">](https://archive.ics.uci.edu/dataset/447/condition+monitoring+of+hydraulic+systems)</span> | hydraulic test rig | 2,205 cycles, 17 sensors up to 100 Hz | CC BY 4.0 | 9, 10 |</span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">CWRU Bearing Data Center</span><span class="co">](https://engineering.case.edu/bearingdatacenter)</span> | rolling bearings, vibration | normal and faulty bearings, 0–3 hp | freely available | 10 |</span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">CWRU Bearing Data Center</span><span class="co">](https://engineering.case.edu/bearingdatacenter)</span> | rolling bearings, vibration | normal and faulty bearings, motor loads 0–3 hp (0–2.2 kW) | freely available | 10 |</span>
 <span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">Open Power System Data – Time Series</span><span class="co">](https://data.open-power-system-data.org/time_series/)</span> | European power grid | 32 countries, 2015–2020, hourly | open (sources: ENTSO-E and others) | 11 |</span>
 <span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">DWD Climate Data Center</span><span class="co">](https://opendata.dwd.de/climate_environment/CDC/)</span> | weather in Germany | station data | DWD open data | 2, 11 |</span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>| <span class="co">[</span><span class="ot">MVTec AD</span><span class="co">](https://www.mvtec.com/company/research/datasets/mvtec-ad)</span> | industrial visual inspection | &gt; 5,000 images, 15 categories | CC BY-NC-SA 4.0 | 12 |</span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>**Loading.** UCI datasets are loaded with the package <span class="co">[</span><span class="ot">`ucimlrepo`</span><span class="co">](https://pypi.org/project/ucimlrepo/)</span>. MVTec AD has to be downloaded manually after accepting its license (see Chapter 12). All other files are downloaded by the code of the respective chapter and cached in a local <span class="in">`data/`</span> folder.</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>**Loading.** UCI datasets are loaded with the package <span class="co">[</span><span class="ot">`ucimlrepo`</span><span class="co">](https://pypi.org/project/ucimlrepo/)</span>. All other files are downloaded by the code of the respective chapter and cached in a local <span class="in">`data/`</span> folder.</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

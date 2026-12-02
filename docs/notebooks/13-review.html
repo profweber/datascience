@@ -115,9 +115,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -369,6 +374,14 @@ window.Quarto = {
 
 
 <p>This chapter collects the methods of the course in one map, lists the most important pitfalls, names seven lessons that connect the chapters and offers practice questions in the style of the exam. The exam is written, without a computer: it tests understanding, interpretation, method choice, the design of an analysis and justified recommendations – not programming routine. Sections marked <em>Extension</em> in the chapters are not part of the exam; in the tables below they are marked (ext.).</p>
+<p><strong>Learning goals.</strong> After this chapter you can</p>
+<ul>
+<li>determine the task type for a new engineering question and choose a method, a validation scheme and a simple baseline without help,</li>
+<li>design a complete analysis plan, from the question to the decision criterion,</li>
+<li>judge how robust a recommendation is and state it as robust, conditional or not yet decidable,</li>
+<li>read given code and its output, explain what it computes and recognise unsuitable methods.</li>
+</ul>
+<p><strong>Course goal.</strong> This chapter brings the steps of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a> together – above all step 1, translating a question you have not seen before into a data science task, and step 6, justifying a recommendation.</p>
 <section id="which-method-when" class="level2" data-number="13.1">
 <h2 data-number="13.1" class="anchored" data-anchor-id="which-method-when"><span class="header-section-number">13.1</span> Which method when?</h2>
 <p>Every analysis starts by translating the engineering question into a data science task (Chapter 1) and by checking and preparing the data (Chapter 2). The tables then group typical questions by what the analysis has to deliver.</p>
@@ -376,16 +389,18 @@ window.Quarto = {
 <h3 data-number="13.1.1" class="anchored" data-anchor-id="quantify-effects-and-uncertainty"><span class="header-section-number">13.1.1</span> Quantify effects and uncertainty</h3>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Engineering question</th>
 <th>Data</th>
 <th>Method</th>
+<th>Watch out for</th>
 <th>Chapter</th>
 </tr>
 </thead>
@@ -394,30 +409,35 @@ window.Quarto = {
 <td>How reliable is a component?</td>
 <td>lifetimes</td>
 <td>Weibull fit, B10 life, bootstrap</td>
+<td>few failures – wide intervals for the B10 life</td>
 <td>3</td>
 </tr>
 <tr class="even">
 <td>Did a change improve the process?</td>
 <td>measurements of two or more groups</td>
 <td>t-test, ANOVA, effect size</td>
+<td>significant is not relevant; correct for many tests</td>
 <td>4</td>
 </tr>
 <tr class="odd">
 <td>How many samples do I need?</td>
 <td>assumed effect and noise</td>
 <td>power analysis</td>
+<td>needs a realistic effect and noise in advance</td>
 <td>4</td>
 </tr>
 <tr class="even">
 <td>How does an output depend on inputs?</td>
 <td>continuous, few inputs</td>
 <td>linear regression, designed experiments</td>
+<td>observational data show associations, not causes</td>
 <td>5</td>
 </tr>
 <tr class="odd">
 <td>Fit a physical or empirical law</td>
 <td>measured curve</td>
 <td>nonlinear least squares (<code>curve_fit</code>)</td>
+<td>starting values; extrapolation</td>
 <td>5</td>
 </tr>
 </tbody>
@@ -427,16 +447,18 @@ window.Quarto = {
 <h3 data-number="13.1.2" class="anchored" data-anchor-id="predict-classify-and-monitor"><span class="header-section-number">13.1.2</span> Predict, classify and monitor</h3>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Engineering question</th>
 <th>Data</th>
 <th>Method</th>
+<th>Watch out for</th>
 <th>Chapter</th>
 </tr>
 </thead>
@@ -445,49 +467,50 @@ window.Quarto = {
 <td>Predict a continuous quantity</td>
 <td>many inputs</td>
 <td>regularised regression, gradient boosting</td>
+<td>validation must match the use: groups, time</td>
 <td>6, 8</td>
 </tr>
 <tr class="even">
 <td>Expensive experiments or simulations</td>
 <td>few runs</td>
-<td>Gaussian process, Bayesian optimisation (ext.)</td>
+<td>Gaussian process</td>
+<td>uncertainty is reliable only near the data</td>
 <td>6</td>
 </tr>
 <tr class="odd">
 <td>OK / not OK, fault type</td>
 <td>labelled data</td>
 <td>logistic regression, trees, ensembles</td>
+<td>rare classes: precision, recall, calibration</td>
 <td>7, 8</td>
 </tr>
 <tr class="even">
 <td>How much can we trust an alarm?</td>
 <td>detection and false alarm rates, base rate</td>
 <td>Bayes’ theorem</td>
+<td>the base rate decides the share of false alarms</td>
 <td>3, 7</td>
 </tr>
 <tr class="odd">
 <td>Why does the model decide this way?</td>
 <td>trained model</td>
-<td>permutation importance, partial dependence, SHAP (ext.)</td>
+<td>permutation importance, partial dependence</td>
+<td>shows what the model uses, not what causes the effect</td>
 <td>8</td>
 </tr>
 <tr class="even">
 <td>Detect unknown deviations</td>
 <td>mostly normal data</td>
 <td>PCA (T², SPE), Isolation Forest</td>
+<td>needs normal data for fitting and a few faults for checking</td>
 <td>9</td>
 </tr>
 <tr class="odd">
 <td>Find operating modes or groups</td>
 <td>unlabelled data</td>
-<td>k-means, DBSCAN</td>
+<td>k-means, silhouette score</td>
+<td><span class="math inline">\(k\)</span> must be chosen; distant points distort the groups</td>
 <td>9</td>
-</tr>
-<tr class="even">
-<td>Inspect surfaces</td>
-<td>images</td>
-<td>pretrained CNN, anomaly detection (ext.)</td>
-<td>12</td>
 </tr>
 </tbody>
 </table>
@@ -496,16 +519,18 @@ window.Quarto = {
 <h3 data-number="13.1.3" class="anchored" data-anchor-id="time-ordered-data"><span class="header-section-number">13.1.3</span> Time-ordered data</h3>
 <table class="caption-top table">
 <colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
 </colgroup>
 <thead>
 <tr class="header">
 <th>Engineering question</th>
 <th>Data</th>
 <th>Method</th>
+<th>Watch out for</th>
 <th>Chapter</th>
 </tr>
 </thead>
@@ -514,18 +539,21 @@ window.Quarto = {
 <td>Diagnose rotating machinery</td>
 <td>vibration signals</td>
 <td>FFT, statistical features, envelope spectrum (ext.)</td>
+<td>sampling rate; split by recording</td>
 <td>10</td>
 </tr>
 <tr class="even">
 <td>Forecast demand or load</td>
 <td>time series</td>
-<td>baselines, lag features + boosting, SARIMA (ext.)</td>
+<td>baselines, lag features + boosting</td>
+<td>only information available at forecast time</td>
 <td>11</td>
 </tr>
 <tr class="odd">
 <td>Remaining useful life</td>
 <td>multivariate sequences</td>
 <td>neural networks, boosting baseline</td>
+<td>split by unit; errors near the end of life matter most</td>
 <td>12</td>
 </tr>
 </tbody>
@@ -599,14 +627,24 @@ window.Quarto = {
 <td>5</td>
 </tr>
 <tr class="odd">
+<td>Confounder</td>
+<td>A third quantity that drives both input and response and creates an association without a causal effect; randomised experiments protect against it.</td>
+<td>5</td>
+</tr>
+<tr class="even">
 <td>Bias–variance trade-off</td>
 <td>Too simple models underfit, too flexible models overfit; the test error is U-shaped.</td>
 <td>6</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Cross-validation</td>
 <td>Estimate of the test error by rotating held-out folds.</td>
 <td>6</td>
+</tr>
+<tr class="even">
+<td>Grouped cross-validation</td>
+<td>Hold out whole units (configurations, recordings, engines), so that the test data are really new.</td>
+<td>6, 10, 12</td>
 </tr>
 <tr class="odd">
 <td>Precision / recall</td>
@@ -614,13 +652,23 @@ window.Quarto = {
 <td>7</td>
 </tr>
 <tr class="even">
+<td>Calibration</td>
+<td>Probabilities can be taken literally: of all cases predicted with about 5 %, about 5 % occur; checked with a reliability diagram.</td>
+<td>7</td>
+</tr>
+<tr class="odd">
 <td>Bagging / boosting</td>
 <td>Averaging decorrelated deep trees / adding shallow trees that correct errors.</td>
 <td>8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>T² / SPE</td>
 <td>Unusual within the PCA model plane / distance from the plane.</td>
+<td>9</td>
+</tr>
+<tr class="odd">
+<td>Data / concept drift</td>
+<td>The inputs move away from the training data / the relation between inputs and target changes; models in operation must be monitored.</td>
 <td>9</td>
 </tr>
 <tr class="even">
@@ -655,11 +703,12 @@ Before you trust a result, check …
 <div class="callout-body-container callout-body">
 <ul>
 <li><strong>Data leakage:</strong> features that contain the answer, preprocessing fitted on all data, random splits of time series, windows or parts of the same unit in training and test.</li>
-<li><strong>Wrong metric:</strong> accuracy or ROC on imbalanced data; MAPE near zero values.</li>
+<li><strong>Wrong metric:</strong> accuracy or ROC on imbalanced data; MAPE near zero values; predicted probabilities used as risks without checking their calibration.</li>
 <li><strong>Significance without relevance:</strong> tiny effects with huge <span class="math inline">\(n\)</span>; dependent observations treated as independent.</li>
 <li><strong>Extrapolation:</strong> predictions outside the range (or the combinations) of the training data.</li>
 <li><strong>Missing baseline:</strong> no comparison with the mean, the seasonal naive forecast or a simple linear model.</li>
-<li><strong>Correlation vs.&nbsp;causation:</strong> importance and correlation do not prove that a factor causes the effect.</li>
+<li><strong>Correlation vs.&nbsp;causation:</strong> importance and correlation do not prove that a factor causes the effect; a confounder may be behind it.</li>
+<li><strong>Drift:</strong> a model that was good at go-live can become worse when operating conditions, sensors or products change.</li>
 </ul>
 </div>
 </div>
@@ -670,9 +719,9 @@ Before you trust a result, check …
 <li><strong>Method choice:</strong> given a scenario, choose and justify a method and an evaluation metric.</li>
 <li><strong>Interpretation:</strong> read a regression table, a confusion matrix, a scree plot, a probability plot or a residual plot.</li>
 <li><strong>Calculation by hand:</strong> confidence interval, test statistic, Bayes’ theorem, precision/recall from a confusion matrix, aliasing frequency.</li>
-<li><strong>Code reading:</strong> find the error in a short Python snippet.</li>
+<li><strong>Code reading:</strong> explain what a short Python snippet and its output show, and judge whether the method is suitable.</li>
 <li><strong>Analysis design:</strong> for a new scenario, sketch a complete analysis plan – from the engineering question to the decision criterion. There is usually more than one good plan; what counts is a consistent and justified one.</li>
-<li><strong>Recommendation:</strong> judge or improve a recommendation – does it state the uncertainty, the assumptions and the limits of data and model?</li>
+<li><strong>Recommendation:</strong> judge or improve a recommendation – is it robust, conditional or not yet decidable (Chapter 1), and does it state the uncertainty, the assumptions and the limits of data and model?</li>
 </ol>
 </section>
 <section id="sec-lessons" class="level2" data-number="13.5">
@@ -734,19 +783,25 @@ Before you trust a result, check …
 <section id="practice-questions" class="level2" data-number="13.6">
 <h2 data-number="13.6" class="anchored" data-anchor-id="practice-questions"><span class="header-section-number">13.6</span> Practice questions</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper</em></p>
 <ol type="1">
-<li>A confusion matrix shows TN = 950, FP = 30, FN = 5, TP = 15. Compute accuracy, precision and recall. Is the model useful for failure detection?</li>
-<li>A sensor detects 99 % of all leaks and raises a false alarm in 2 % of the leak-free tests; 0.5 % of all parts leak. What is the probability that a part with an alarm really leaks?</li>
-<li>Find the error: <code>X = StandardScaler().fit_transform(X); X_train, X_test, y_train, y_test = train_test_split(X, y)</code>.</li>
-<li>A t-test on 50,000 parts shows p &lt; 0.001 for a 0.2 µm difference in mean diameter, tolerance ±20 µm. What do you tell the production manager?</li>
-<li>Explain to a colleague, in five sentences, why a random train/test split is wrong for load forecasting.</li>
-<li>Ten measurements of a shaft diameter give <span class="math inline">\(\bar x = 25.012\)</span> mm and <span class="math inline">\(s = 0.004\)</span> mm. Compute a 95 % confidence interval for the mean diameter (<span class="math inline">\(t_{9,\,0.975} = 2.262\)</span>).</li>
-<li>A Weibull analysis of pump seals gives <span class="math inline">\(\beta = 0.8\)</span>. The maintenance manager wants to replace all seals preventively after 2,000 hours. What do you advise?</li>
-<li>A regression of tool wear on cutting speed gives <span class="math inline">\(R^2 = 0.95\)</span> on the training data. The CV error is three times the training error. What do you conclude, and what do you do?</li>
-<li>A vibration signal is sampled at 2 kHz. A gear mesh frequency of 1.6 kHz is present. Where does it appear in the spectrum?</li>
-<li>In a PCA monitoring chart, a new production run exceeds the SPE limit but not the T² limit. How do you interpret this?</li>
-<li><strong>Analysis design.</strong> An injection moulding plant inspects the warpage of every part by hand. The plant manager asks whether a prediction from the machine data could replace most of this inspection. For every shot of the last six months, the machine logged temperatures, pressures and times (120,000 shots). For 3,000 of these parts, the warpage was measured; about 2 % of them exceed the limit. Sketch an analysis plan: target and inputs, data checks, method, validation, metric and decision criterion. Name the main risks.</li>
-<li><strong>Recommendation.</strong> A colleague summarises an analysis for the plant manager: “Our new alarm model detected 9 of the 10 failures in the test month, i.e.&nbsp;90 %. We recommend installing it.” What is missing for a well-founded recommendation? Rewrite it.</li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A failure detector is tested on 2,000 operations: TN = 1,940, FP = 40, FN = 8, TP = 12. Compute accuracy, precision and recall, and compare the accuracy with that of a model that never raises an alarm. Is the detector useful?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A sensor detects 99 % of all leaks and raises a false alarm in 2 % of the leak-free tests; 0.5 % of all parts leak. What is the probability that a part with an alarm really leaks?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Find the error: <code>X = StandardScaler().fit_transform(X); X_train, X_test, y_train, y_test = train_test_split(X, y)</code>.</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A t-test on 50,000 parts shows p &lt; 0.001 for a 0.2 µm difference in mean diameter, tolerance ±20 µm. What do you tell the production manager?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Explain to a colleague, in five sentences, why a random train/test split is wrong for load forecasting.</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Ten measurements of a shaft diameter give <span class="math inline">\(\bar x = 25.012\)</span> mm and <span class="math inline">\(s = 0.004\)</span> mm. Compute a 95 % confidence interval for the mean diameter (<span class="math inline">\(t_{9,\,0.975} = 2.262\)</span>).</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A Weibull analysis of pump seals gives <span class="math inline">\(\beta = 0.8\)</span>. The maintenance manager wants to replace all seals preventively after 2,000 hours. What do you advise?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A regression of tool wear on cutting speed gives <span class="math inline">\(R^2 = 0.95\)</span> on the training data. The CV error is three times the training error. What do you conclude, and what do you do?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A vibration signal is sampled at 2 kHz. A gear mesh frequency of 1.6 kHz is present. Where does it appear in the spectrum?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> In a PCA monitoring chart, a new production run exceeds the SPE limit but not the T² limit. How do you interpret this?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <strong>Analysis design.</strong> An injection moulding plant inspects the warpage of every part by hand. The plant manager asks whether a prediction from the machine data could replace most of this inspection. For every shot of the last six months, the machine logged temperatures, pressures and times (120,000 shots). For 3,000 of these parts, the warpage was measured; about 2 % of them exceed the limit. Sketch an analysis plan: target and inputs, data checks, method, validation, metric and decision criterion. Name the main risks.</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <strong>Recommendation.</strong> A colleague summarises an analysis for the plant manager: “Our new alarm model detected 9 of the 10 failures in the test month, i.e.&nbsp;90 %. We recommend installing it.” What is missing for a well-founded recommendation? Rewrite it.</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <strong>Method choice revisited.</strong> The questions of Chapter 1, Exercise 6 return with changed details. For each, choose task type, method, validation scheme and simple baseline again – now without the method card – and add the decision criterion. Then compare with your answer from Chapter 1: what changed, and why?</p>
+<p>(a) The test rig for the seals runs only at room temperature; in the plant, the seals will operate at 120 °C.</p>
+<p>(b) All 40 tool breakages occurred on one of twelve machines. The warning system is to be installed on all twelve.</p>
+<p>(c) The wind forecast is needed for maintenance planning: on which day of the coming week will the output be lowest?</p>
+<p>(d) The paint shop has now documented 25 defective bodies, with their defect type.</p></li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="13.6.1">
@@ -763,7 +818,7 @@ Solution to Question 1
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Accuracy = 965/1000 = 96.5 %, precision = 15/45 = 33 %, recall = 15/20 = 75 %. The trivial model “always OK” would reach 98 % accuracy, so accuracy is misleading here. The model detects three out of four failures with two false alarms per real alarm. Whether it is useful depends on the cost ratio of missed failures and false alarms – often yes.</p>
+<p>Accuracy = 1,952/2,000 = 97.6 %, precision = 12/52 ≈ 23 %, recall = 12/20 = 60 %. A model that never raises an alarm reaches 1,980/2,000 = 99.0 % – a higher accuracy, although it detects nothing. With rare failures, accuracy is misleading. The detector finds three out of five failures, but only about one alarm in four is real. Whether it is useful depends on the costs: compared with no alarm, it prevents 12 failures and causes 52 inspections, so it pays off if a missed failure costs more than about four inspections (52/12 ≈ 4.3) – in most plants, it does.</p>
 </div>
 </div>
 </div>
@@ -907,7 +962,7 @@ Solution to Question 10
 </div>
 <div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>A high SPE with normal T² means that the run shows a pattern of variation that the PCA model of normal operation does not contain – a new kind of deviation, e.g.&nbsp;a sensor fault, a broken correlation between variables or a new fault type. The contribution plot of the SPE shows which variables cause the deviation and is the starting point for the root-cause analysis.</p>
+<p>A high SPE with normal T² means that the run shows a pattern of variation that the PCA model of normal operation does not contain – a new kind of deviation, e.g.&nbsp;a sensor fault, a broken correlation between variables or a new fault type. The variables with the largest residuals – the largest terms of the SPE sum – show where the deviation comes from and are the starting point for the root-cause analysis.</p>
 </div>
 </div>
 </div>
@@ -958,6 +1013,28 @@ Solution to Question 12
 <li><strong>Limits:</strong> new failure types or changed operating conditions are not covered by the test.</li>
 </ul>
 <p>A better version: “In the test month, the model detected 9 of 10 failures. With so few failures, the true detection rate could be as low as about 55 %; in addition, we have to check how many of its alarms are false. We recommend a pilot phase of three months in which the model runs alongside the current procedure, so that detection and false alarm rate can be confirmed before the plant relies on it.”</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Question 13
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>(a)</strong> The task is still inference, but the data no longer fit the question: the range of the test does not cover the use. A comparison at room temperature does not settle the decision. New tests are needed at 120 °C – best a designed experiment with material and temperature as factors (Chapter 5), with the number of seals from a power analysis (Chapter 4). Decision criterion: e.g.&nbsp;the lower confidence bound of the new material’s B10 life at 120 °C reaches the required life. Until then the recommendation is <em>not yet decidable</em>.</li>
+<li><strong>(b)</strong> Still classification, but the model must work on machines it has never seen, so the validation must hold out whole machines. With labels from one machine this is impossible: the data cannot show whether the warning transfers. Options: features relative to each machine’s own normal level, and a pilot phase on further machines that collects breakages. Decision criterion: recall at an accepted number of false alarms per shift. The recommendation is at best <em>conditional</em>.</li>
+<li><strong>(c)</strong> Now a forecast up to seven days ahead: only the weather forecasts available a week in advance may be used, and their error grows with the horizon. Validation: in time, with the same horizon. Baseline: the seasonal average (climatology). Decision criterion: how often the forecast picks the day with the lowest output, compared with the baseline.</li>
+<li><strong>(d)</strong> Still detection: 25 defects are too few to train a classifier on 300 sensors, but enough to <em>evaluate</em> a detector – detection rate at an accepted false alarm rate, as in Chapter 9. The threshold is set on normal production, the defects only check it.</li>
+</ul>
+<p>Compared with Chapter 1, the method family often stays the same, while the validation, the data needed and the kind of recommendation change – these details decide whether an analysis can be trusted.</p>
 </div>
 </div>
 </div>

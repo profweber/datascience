@@ -149,9 +149,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -412,9 +417,9 @@ window.Quarto = {
 <p>In this chapter we model the lifetimes of jet engines with a probability distribution, derive reliability figures such as the B10 life, and quantify the uncertainty of our estimates with confidence intervals – computed both with a classical formula and with the bootstrap. Finally, Bayes’ theorem shows how a probability changes when new information arrives.</p>
 <div class="scenario">
 <p><strong>Scenario: the replacement interval</strong></p>
-<p>You are the reliability engineer of an airline that operates a fleet of turbofan engines of one type. The airworthiness authority requires a maintenance programme in which, with 95 % confidence, at most 10 % of the engines reach a critical degradation state before they are taken off wing for overhaul. Your data: the complete run-to-failure histories of 100 engines of the same type. Their lifetimes range from 128 to 362 flight cycles, with a mean of 206. The fleet manager wants the interval as long as possible – every additional cycle on wing saves money.</p>
+<p>You are the reliability engineer of an airline that operates a fleet of turbofan engines of one type. With every flight, an engine wears a little, and its <em>performance margin</em> shrinks – the reserve by which it can still deliver the required thrust within its operating limits, for example for the exhaust gas temperature. When this margin is used up, the engine has to be removed from the aircraft at short notice – an unscheduled removal that disrupts the flight plan and forces the airline to rent an expensive replacement engine. The airline therefore plans preventive overhauls and accepts unscheduled removals for at most 10 % of the engines, with 95 % confidence. Your data: the complete histories of 100 engines of the same type, each up to the end of its performance margin. Their lifetimes range from 128 to 362 flight cycles (one cycle is one flight), with a mean of 206. The fleet manager wants the interval as long as possible – every additional flight before the overhaul saves money.</p>
 <p><strong>Your decision:</strong> After how many flight cycles should engines be overhauled preventively?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
@@ -612,7 +617,7 @@ Theorem: Central limit theorem
 </div>
 </div>
 <p><strong>Discussion.</strong> Although every single effect is flat, the sum of ten of them is practically normal: the diameter scatters symmetrically by a few micrometres around 25 mm. The same effects, applied as factors, give a right-skewed fatigue life: half of the components reach between about 64,000 and 125,000 cycles, a few far more, and the mean lies clearly above the median. On a logarithmic scale, the product becomes a sum again, <span class="math inline">\(\ln X = \ln Z_1 + \dots + \ln Z_n\)</span>, and the histogram is normal: the life is <strong>lognormally distributed</strong>.</p>
-<p>In practice, the question is therefore whether the effects shift a quantity by a fixed <em>amount</em> or change it by a <em>percentage</em>. Machining errors add micrometres; surface quality or stress level shorten a fatigue life by a factor, and each grinding step breaks a particle into a random fraction of its size. Multiplicative quantities are always positive and right-skewed, and their spread is relative (“±30 %”): large values scatter more than small ones. On a logarithmic scale they become normal – this is why the log transformation helped for the skewed energy data in Chapter 2.</p>
+<p>In practice, the question is therefore whether the effects shift a quantity by a fixed <em>amount</em> or change it by a <em>percentage</em>. Machining errors add micrometres; surface quality or stress level shorten a fatigue life by a factor, and each grinding step breaks a particle into a random fraction of its size. Multiplicative quantities are always positive and right-skewed, and their spread is relative (“±30 %”): large values scatter more than small ones. On a logarithmic scale they become normal – this is why the log transformation helps for skewed concentrations such as CO in Chapter 2 (Exercise 8).</p>
 </section>
 </section>
 <section id="the-weibull-distribution-for-lifetimes" class="level2" data-number="3.2">
@@ -716,8 +721,8 @@ Figure&nbsp;3.3: Idealised Q–Q plots for typical deviations between data and a
 </section>
 <section id="live-coding-lifetimes-of-turbofan-engines" class="level2" data-number="3.3">
 <h2 data-number="3.3" class="anchored" data-anchor-id="live-coding-lifetimes-of-turbofan-engines"><span class="header-section-number">3.3</span> Live coding: lifetimes of turbofan engines</h2>
-<p>C-MAPSS (<em>Commercial Modular Aero-Propulsion System Simulation</em>) is a NASA simulation of a large turbofan engine. The dataset contains run-to-failure trajectories of a fleet of engines with different initial wear and manufacturing variation. In the training file <code>train_FD001.txt</code>, every one of the 100 engines runs until failure, so the last recorded cycle of each engine is its lifetime (in flight cycles). We will use the sensor data of the same file in Chapter 12.</p>
-<p><strong>Data access.</strong> The cell below downloads <code>CMAPSSData.zip</code> (about 12 MB) from the NASA Open Data Portal once and reads <code>train_FD001.txt</code> directly from the archive. The file has one row per engine and flight cycle, with the columns separated by blanks and no header line. The helper function <code>download()</code> – the same as in the solution to Exercise 1 of Chapter 2 – fetches the file on the first run and keeps a copy in the folder <code>data</code>; every later run reads this copy, and the other chapters use the same helper.</p>
+<p>C-MAPSS (<em>Commercial Modular Aero-Propulsion System Simulation</em>) is a NASA simulation of a large turbofan engine. The dataset contains run-to-failure trajectories of a fleet of engines with different initial wear and manufacturing variation. Time is counted in <strong>flight cycles</strong>: one cycle is one flight from engine start to shutdown – take-off, climb, cruise, descent and landing. Each cycle loads the hot, fast-rotating parts mechanically and thermally, which is why engine lives are counted in cycles rather than hours. An engine “fails” in C-MAPSS when its performance margin is used up: the simulation stops at a defined health limit. In practice, this means an unscheduled removal, not a failure in flight. In the training file <code>train_FD001.txt</code>, every one of the 100 engines runs until this failure, so the last recorded cycle of each engine is its lifetime. We will use the sensor data of the same file in Chapter 12.</p>
+<p><strong>Data access.</strong> The cell below downloads <code>CMAPSSData.zip</code> (about 12 MB) from the NASA Open Data Portal once and reads <code>train_FD001.txt</code> directly from the archive. The file has one row per engine and flight cycle, with the columns separated by blanks and no header line. The helper function <code>download()</code> – the same as in Chapter 2 – fetches the file on the first run and keeps a copy in the folder <code>data</code>; every later run reads this copy, and the other chapters use the same helper.</p>
 <div id="d27f5eea" class="cell" data-execution_count="3">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download helper: fetch a file once and keep a copy in the folder ./data</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
@@ -872,7 +877,7 @@ normal                  B10 = 147 cycles   AIC = 1054.0</code></pre>
 <p><strong>Discussion.</strong> Three criteria lead to a decision:</p>
 <ul>
 <li><strong>Fit where it matters.</strong> The B10 life is decided in the lower tail. There, the two-parameter Weibull and, to a lesser extent, the normal distribution deviate from the diagonal. The three-parameter Weibull and the lognormal distribution follow the data closely, and their B10 lives (152 and 154 cycles) agree with the empirical 10 % quantile (155 cycles). The AIC confirms the picture: the three-parameter Weibull and the lognormal distribution are practically tied (1039.0 and 1038.9), the normal distribution (1054.0) and the two-parameter Weibull distribution (1065.5) are far behind. Between the two good candidates, statistics cannot decide.</li>
-<li><strong>Physics.</strong> In C-MAPSS, the engines degrade gradually from a small initial wear; a failure needs time to develop. A failure-free time is therefore plausible: the three-parameter Weibull distribution estimates <span class="math inline">\(t_0 \approx 125\)</span> cycles, and indeed no engine failed before cycle 128. Its shape parameter, <span class="math inline">\(\beta \approx 1.8\)</span>, still indicates wear-out after <span class="math inline">\(t_0\)</span>.</li>
+<li><strong>Physics.</strong> In C-MAPSS, the engines degrade gradually from a small initial wear; a failure needs time to develop. A failure-free time is therefore plausible: the three-parameter Weibull distribution estimates <span class="math inline">\(t_0 \approx 125\)</span> cycles, and indeed no engine failed before cycle 128. Its shape parameter, <span class="math inline">\(\beta \approx 1.8\)</span>, is much smaller than the 4.4 of the two-parameter model. Without <span class="math inline">\(t_0\)</span>, the model can describe the absence of early failures only by a very steep rise of the failure probability; with <span class="math inline">\(t_0\)</span>, time is counted from the end of the failure-free period, and the rise after it is moderate. With <span class="math inline">\(\beta &gt; 1\)</span>, it still indicates wear-out after <span class="math inline">\(t_0\)</span>.</li>
 <li><strong>Consequences.</strong> The choice is worth about 17 cycles of B10 – more than 10 % of the overhaul interval. That two well-fitting models agree gives confidence; the poorly fitting two-parameter model would be needlessly conservative.</li>
 </ul>
 <p>We therefore use the three-parameter Weibull distribution from now on. A model with one more parameter always fits at least as well. Here the extra parameter is justified: the gain in likelihood is far larger than the AIC penalty, the parameter has a physical meaning, and it changes the result substantially.</p>
@@ -894,7 +899,7 @@ Definition: Confidence interval
 <p>A 95 % <strong>confidence interval</strong> is computed from the data by a procedure that, if the experiment were repeated many times, would contain the true parameter in 95 % of the repetitions.</p>
 </div>
 </div>
-<p>For the mean, the central limit theorem provides such a procedure. The sample mean <span class="math inline">\(\bar X\)</span> is approximately normal around the true mean <span class="math inline">\(\mu\)</span>, with standard deviation <span class="math inline">\(\sigma/\sqrt n\)</span> – the <strong>standard error</strong> of the mean. In general, the standard error of an estimate is the standard deviation with which the estimate would vary from sample to sample if the experiment were repeated with new data. For a normal distribution, 95 % of the values lie within <span class="math inline">\(\pm 1.96\)</span> standard deviations of the mean (1.96 is the 97.5 % quantile computed above). So in 95 % of all samples, <span class="math inline">\(\bar x\)</span> lies within <span class="math inline">\(\pm 1.96\,\sigma/\sqrt n\)</span> of <span class="math inline">\(\mu\)</span>. Turned around: in 95 % of all samples, the interval <span class="math inline">\(\bar x \pm 1.96\,\sigma/\sqrt n\)</span> contains <span class="math inline">\(\mu\)</span>.</p>
+<p>For the mean, the central limit theorem provides such a procedure. The sample mean <span class="math inline">\(\bar X\)</span> is approximately normal around the true mean <span class="math inline">\(\mu\)</span>, with standard deviation <span class="math inline">\(\sigma/\sqrt n\)</span> – the <strong>standard error</strong> of the mean. In general, the standard error of an estimate is the standard deviation with which the estimate would vary from sample to sample if the experiment were repeated with new data. For a normal distribution, 95 % of the values lie within <span class="math inline">\(\pm 1.96\)</span> standard deviations of the mean (1.96 is the 97.5 % quantile of the standard normal distribution, see the SciPy table above). So in 95 % of all samples, <span class="math inline">\(\bar x\)</span> lies within <span class="math inline">\(\pm 1.96\,\sigma/\sqrt n\)</span> of <span class="math inline">\(\mu\)</span>. Turned around: in 95 % of all samples, the interval <span class="math inline">\(\bar x \pm 1.96\,\sigma/\sqrt n\)</span> contains <span class="math inline">\(\mu\)</span>.</p>
 <p>In practice, <span class="math inline">\(\sigma\)</span> is unknown and replaced by the sample standard deviation <span class="math inline">\(s\)</span>. This adds uncertainty: in a small sample, <span class="math inline">\(s\)</span> may by chance come out too small, and the interval would be too narrow. The <strong>t-distribution</strong> accounts for this. It was published in 1908 by W. S. Gosset, a chemist at the Guinness brewery, under the pseudonym “Student”. For normal data, the standardised mean <span class="math inline">\((\bar X - \mu)/(s/\sqrt n)\)</span> follows a t-distribution: bell-shaped like the standard normal distribution, but with heavier tails. Its shape is controlled by the <strong>degrees of freedom</strong> <span class="math inline">\(n - 1\)</span> – one less than <span class="math inline">\(n\)</span>, because <span class="math inline">\(s\)</span> measures the spread around the mean estimated from the same data (the reason why pandas’ <code>std()</code> divides by <span class="math inline">\(n - 1\)</span>). With growing <span class="math inline">\(n\)</span>, the t-distribution approaches the standard normal distribution:</p>
 <table class="caption-top table">
 <thead>
@@ -965,7 +970,7 @@ Definition: Bootstrap
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Draw <span class="math inline">\(B\)</span> (e.g.&nbsp;10,000) samples of size <span class="math inline">\(n\)</span> <strong>with replacement</strong> from the observed data and compute the statistic of interest for each. The distribution of these bootstrap replicates approximates the sampling distribution of the statistic – the bootstrap simulates the repetitions that define the standard error, and the standard deviation of the replicates estimates it; its 2.5 % and 97.5 % quantiles give an approximate 95 % confidence interval (percentile method; by default, SciPy uses a refined variant that corrects the limits slightly for skewness).</p>
+<p>Draw <span class="math inline">\(B\)</span> (e.g.&nbsp;10,000) samples of size <span class="math inline">\(n\)</span> <strong>with replacement</strong> from the observed data and compute the statistic of interest for each. These <em>bootstrap replicates</em> show how the statistic would vary if the experiment were repeated: their distribution approximates the sampling distribution of the statistic. Their standard deviation estimates the standard error, and their 2.5 % and 97.5 % quantiles give an approximate 95 % confidence interval (<em>percentile method</em>). By default, SciPy uses a refined variant that corrects the limits slightly for skewness.</p>
 </div>
 </div>
 <div id="53d5eb38" class="cell" data-execution_count="8">
@@ -988,7 +993,7 @@ t-interval:         [197.1 215.5]
 bootstrap interval: [198.  216.3]</code></pre>
 </div>
 </div>
-<p><strong>Discussion.</strong> For the mean of 100 observations both methods give almost the same interval – the central limit theorem makes the t-interval reliable here. The bootstrap becomes valuable for statistics without a known formula (Exercise 2) and for small or strongly skewed samples.</p>
+<p><strong>Discussion.</strong> For the mean of 100 observations both methods give almost the same interval – the central limit theorem makes the t-interval reliable here. The bootstrap becomes valuable for statistics without a known formula (Exercise 6) and for small or strongly skewed samples.</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -1055,7 +1060,7 @@ Theorem: Bayes’ theorem
 </section>
 <section id="back-to-the-decision" class="level2" data-number="3.6">
 <h2 data-number="3.6" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">3.6</span> Back to the decision</h2>
-<p>The requirement “at most 10 % failures with 95 % confidence” has two parts. The 10 % defines the B10 life. The 95 % confidence means that we must not use the point estimate of B10 but a value that is, with 95 % confidence, <em>below</em> the true B10 – the lower bound of a one-sided 95 % confidence interval, which we obtain with the bootstrap, using the three-parameter Weibull model chosen above. And preventive overhaul only makes sense if the failure rate increases with age, i.e.&nbsp;<span class="math inline">\(\beta &gt; 1\)</span>.</p>
+<p>The requirement “at most 10 % failures with 95 % confidence” has two parts. The 10 % defines the B10 life. The 95 % confidence means that we must not use the point estimate of B10 but a value that is, with 95 % confidence, <em>below</em> the true B10 – the lower bound of a one-sided 95 % confidence interval, which we obtain with the bootstrap, using the three-parameter Weibull model chosen above. <em>One-sided</em> means that only one end matters: the bound is chosen such that it lies below the true B10 in 95 % of all samples. The whole 5 % error probability therefore sits on one side – the bound is the 5 % quantile of the bootstrap replicates, i.e.&nbsp;the lower end of a two-sided 90 % interval, not the 2.5 % quantile of a two-sided 95 % interval. And preventive overhaul only makes sense if the failure rate increases with age, i.e.&nbsp;<span class="math inline">\(\beta &gt; 1\)</span>.</p>
 <div id="76374339" class="cell" data-execution_count="10">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> b10_of(x):</span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""B10 life of a three-parameter Weibull distribution fitted to the lifetimes x."""</span></span>
@@ -1083,7 +1088,7 @@ B10 point estimate: 152 cycles, 95 % lower confidence bound: 147.7 cycles
 Decision: overhaul after 147 flight cycles at the latest.</code></pre>
 </div>
 </div>
-<p>The difference between the point estimate (152 cycles) and the lower bound (147.7 cycles) is the price of having data from only 100 engines. More data would make the confidence interval narrower, move the lower bound closer to the point estimate and thus allow a longer overhaul interval. The model decision was worth even more: with the two-parameter Weibull model, the same procedure gives a bound of only about 128 cycles. In the real world, the decision would also consider that C-MAPSS is a <em>simulation</em>: before an interval is approved, the model would have to be validated against field data of real engines.</p>
+<p>The difference between the point estimate (152 cycles) and the lower bound (147.7 cycles) is the price of having data from only 100 engines. More data would make the confidence interval narrower, move the lower bound closer to the point estimate and thus allow a longer overhaul interval. The model decision was worth even more: with the two-parameter Weibull model, the same procedure gives a bound of only about 128 cycles. In the real world, the decision would also consider that C-MAPSS is a <em>simulation</em>: before an interval is approved, the model would have to be validated against field data of real engines. Note also what the 10 % stands for: unscheduled removals, an economic risk. For failures that endanger safety, aviation requires probabilities of 1 in 1,000 and far less – quantiles so far out in the tail that 100 engines cannot estimate them at all (compare Exercise 6).</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1097,7 +1102,7 @@ Recommendation to the fleet manager
 <ul>
 <li><strong>Recommendation:</strong> overhaul the engines preventively after 147 flight cycles at the latest.</li>
 <li><strong>Uncertainty:</strong> the B10 life is estimated at 152 cycles; 147.7 cycles is its 95 % lower confidence bound from 100 engines.</li>
-<li><strong>Assumptions:</strong> the three-parameter Weibull distribution describes the lifetimes, and the 100 engines are representative of the fleet. The lognormal model, which fits equally well, gives practically the same bound (Exercise 1).</li>
+<li><strong>Assumptions:</strong> the three-parameter Weibull distribution describes the lifetimes, and the 100 engines are representative of the fleet. The lognormal model, which fits equally well, gives practically the same bound (Exercise 5).</li>
 <li><strong>Limits:</strong> C-MAPSS is a simulation – the model must be validated against field data before the interval is approved.</li>
 </ul>
 </div>
@@ -1127,12 +1132,16 @@ Key takeaways
 <section id="exercises" class="level2" data-number="3.8">
 <h2 data-number="3.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">3.8</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Repeat the decision of <em>Back to the decision</em> with the lognormal model: compute its B10 life and the 95 % lower confidence bound. How much does the overhaul interval depend on the choice between the two well-fitting models? <em>Useful:</em> <code>stats.lognorm.fit(x, floc=0)</code> returns shape, location and scale; <code>stats.lognorm.ppf(0.10, ...)</code> gives the 10 % quantile; bootstrap settings as in <em>Back to the decision</em>.</li>
-<li>Use the bootstrap to compute a 95 % confidence interval for the B10 life. Why is it wider (relative to the estimate) than the interval for the mean? <em>Useful:</em> <code>stats.bootstrap</code> with the function <code>b10_of</code> from <em>Back to the decision</em>.</li>
-<li>How does the width of the confidence interval of the mean change if only 20 engines are available? Simulate it by drawing many random subsamples of 20 engines. <em>Useful:</em> <code>rng.choice(x, size=20, replace=False)</code> draws 20 different engines; <code>stats.t.interval(0.95, df=19, loc=x_bar, scale=se)</code> returns the limits of the t-interval; <code>stats.sem(x)</code> computes the standard error <span class="math inline">\(s/\sqrt n\)</span>.</li>
-<li>Interpret the shape parameter for the maintenance strategy: does preventive replacement make sense? At which age would you replace an engine if at most 5 % of the engines may fail before replacement? <em>Useful:</em> <code>stats.weibull_min.ppf(0.05, beta3, loc=t0, scale=eta3)</code> with the parameters of the three-parameter model.</li>
-<li>An ultrasonic test detects 90 % of the cracked parts and flags 2 % of the intact parts by mistake; 5 % of the parts are cracked. What is the probability that a flagged part is cracked – and that a part that was <em>not</em> flagged is cracked? What do the two results mean for the handling of flagged and unflagged parts?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Which distribution do you expect, and why? (a) The diameter of turned shafts, which deviates from the nominal value through many small, independent effects such as tool wear, temperature and clamping. (b) The size of particles after grinding, where each impact breaks a particle into a random fraction of its size. (c) The time to failure of an electronic component that does not age and fails only through random voltage peaks. (d) The life of a rolling bearing that fails by material fatigue.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> The life of a bearing type follows a Weibull distribution with <span class="math inline">\(\beta = 2.5\)</span> and <span class="math inline">\(\eta = 300\)</span> h. (a) What share of the bearings survives 200 h? (b) Compute the B10 life. (c) What does <span class="math inline">\(\beta = 2.5\)</span> say about preventive replacement?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> 25 engines have a mean life of 200 cycles with a standard deviation of 50 cycles. (a) Compute the 95 % confidence interval for the mean life (<span class="math inline">\(t_{24,\,0.975} = 2.06\)</span>). (b) Which statement is correct? (i) 95 % of the engines live between the two limits. (ii) Intervals computed in this way contain the true mean in 95 % of repeated studies. (c) How does the width change if 100 engines are available?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> An ultrasonic test detects 90 % of the cracked parts and flags 2 % of the intact parts by mistake; 5 % of the parts are cracked. What is the probability that a flagged part is cracked – and that a part that was <em>not</em> flagged is cracked? What do the two results mean for the handling of flagged and unflagged parts?</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Repeat the decision of <em>Back to the decision</em> with the lognormal model: compute its B10 life and the 95 % lower confidence bound. How much does the overhaul interval depend on the choice between the two well-fitting models? <em>Useful:</em> <code>stats.lognorm.fit(x, floc=0)</code> returns shape, location and scale; <code>stats.lognorm.ppf(0.10, ...)</code> gives the 10 % quantile; bootstrap settings as in <em>Back to the decision</em>.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Use the bootstrap to compute a 95 % confidence interval for the B10 life. Why is it wider (relative to the estimate) than the interval for the mean? <em>Useful:</em> <code>stats.bootstrap</code> with the function <code>b10_of</code> from <em>Back to the decision</em>.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> How does the width of the confidence interval of the mean change if only 20 engines are available? Simulate it by drawing many random subsamples of 20 engines. <em>Useful:</em> <code>rng.choice(x, size=20, replace=False)</code> draws 20 different engines; <code>stats.t.interval(0.95, df=19, loc=x_bar, scale=se)</code> returns the limits of the t-interval; <code>stats.sem(x)</code> computes the standard error <span class="math inline">\(s/\sqrt n\)</span>.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Interpret the shape parameter for the maintenance strategy: does preventive replacement make sense? At which age would you replace an engine if at most 5 % of the engines may fail before replacement? <em>Useful:</em> <code>stats.weibull_min.ppf(0.05, beta3, loc=t0, scale=eta3)</code> with the parameters of the three-parameter model.</li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="3.8.1">
@@ -1148,6 +1157,80 @@ Solution to Exercise 1
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
 <div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>(a) Normal distribution.</strong> The deviation is the <em>sum</em> of many small, independent effects; by the central limit theorem, such sums are approximately normal.</li>
+<li><strong>(b) Lognormal distribution.</strong> The final size is the <em>product</em> of many random factors. Its logarithm is a sum of many terms and therefore approximately normal – the size itself is lognormal: right-skewed and always positive.</li>
+<li><strong>(c) Exponential distribution.</strong> Without ageing, the failure rate is constant: an old component is as likely to fail in the next hour as a new one. This is the Weibull distribution with <span class="math inline">\(\beta = 1\)</span>.</li>
+<li><strong>(d) Weibull distribution with <span class="math inline">\(\beta &gt; 1\)</span>.</strong> Fatigue damage accumulates, so the failure rate increases with age (wear-out).</li>
+</ul>
+<p>In practice, the physical reasoning gives the candidates; the data – a probability plot, the AIC – decide between them, as in the live coding.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(R(200) = \exp\left[-(200/300)^{2.5}\right]\)</span> <span class="math inline">\(= \exp(-0.363) = 0.70\)</span>: about 70 % survive 200 h.</p>
+<p>(b) <span class="math inline">\(B_{10} = 300 \cdot (-\ln 0.9)^{1/2.5}\)</span> <span class="math inline">\(= 300 \cdot 0.1054^{0.4}\)</span> <span class="math inline">\(= 300 \cdot 0.406 \approx 122\)</span> h.</p>
+<p>(c) <span class="math inline">\(\beta &gt; 1\)</span> means wear-out: the failure rate increases with age. A bearing replaced preventively is replaced by one with a lower failure rate, so preventive replacement reduces failures. Whether it pays off depends on the costs of a planned replacement and of a failure.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) Standard error <span class="math inline">\(50/\sqrt{25} = 10\)</span> cycles; interval <span class="math inline">\(200 \pm 2.06 \cdot 10 = [179.4,\ 220.6]\)</span> cycles.</p>
+<p>(b) (ii) is correct. (i) confuses the uncertainty of the <em>mean</em> with the spread of <em>single</em> engines: individual lives scatter far more, about <span class="math inline">\(\pm 2s = \pm 100\)</span> cycles around the mean.</p>
+<p>(c) The standard error falls with <span class="math inline">\(1/\sqrt n\)</span>: with four times as many engines it halves to 5 cycles, and the interval becomes about half as wide (roughly <span class="math inline">\(\pm 10\)</span> cycles; the t-quantile also drops slightly, to 1.98).</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>With <span class="math inline">\(F\)</span> = “cracked” and <span class="math inline">\(A\)</span> = “flagged”: <span class="math inline">\(P(F) = 0.05\)</span>, <span class="math inline">\(P(A \mid F) = 0.90\)</span>, <span class="math inline">\(P(A \mid \bar F) = 0.02\)</span>. <span class="math display">\[P(F \mid A) = \frac{0.90 \cdot 0.05}{0.90 \cdot 0.05 + 0.02 \cdot 0.95} = \frac{0.045}{0.064} \approx 0.70.\]</span> For a part that was not flagged, the probabilities of <em>no</em> alarm enter: <span class="math inline">\(P(\bar A \mid F) = 0.10\)</span> and <span class="math inline">\(P(\bar A \mid \bar F) = 0.98\)</span>: <span class="math display">\[P(F \mid \bar A) = \frac{0.10 \cdot 0.05}{0.10 \cdot 0.05 + 0.98 \cdot 0.95} = \frac{0.005}{0.936} \approx 0.005.\]</span> A flagged part is cracked with a probability of about 70 % – it should be inspected again rather than scrapped automatically, because 3 of 10 flagged parts are intact. An unflagged part is cracked with only 0.5 %, ten times less than before the test, but not zero: about 5 of 1,000 unflagged parts are still cracked. Whether that is acceptable depends on the consequences of a crack.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="1ba7d7a2" class="cell" data-execution_count="11">
 <div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> b10_lognormal(x):</span>
@@ -1169,16 +1252,16 @@ Solution to Exercise 1
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 2
+Solution to Exercise 6
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="32d8491a" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># b10_of (three-parameter Weibull) is defined in "Back to the decision"</span></span>
@@ -1197,16 +1280,16 @@ Mean: relative width 9%</code></pre>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 3
+Solution to Exercise 7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="f6636af7" class="cell" data-execution_count="13">
 <div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)                      <span class="co"># random generator with fixed seed</span></span>
@@ -1227,16 +1310,16 @@ n = 20:  mean width 42.6 cycles (ratio 2.32)</code></pre>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 4
+Solution to Exercise 8
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="5eb7fd5c" class="cell" data-execution_count="14">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>t05 <span class="op">=</span> stats.weibull_min.ppf(<span class="fl">0.05</span>, beta3, loc<span class="op">=</span>t0, scale<span class="op">=</span>eta3)   <span class="co"># 5 % quantile of the chosen model</span></span>
@@ -1245,23 +1328,7 @@ Solution to Exercise 4
 <pre><code>beta = 1.83 &gt; 1 -&gt; wear-out; replacement age for 5 % failures: 143 cycles</code></pre>
 </div>
 </div>
-<p>Since <span class="math inline">\(\beta &gt; 1\)</span>, the failure rate increases with age after the failure-free time, so preventive replacement reduces failures. The replacement age for at most 5 % failures is the 5 % quantile of the chosen model, <span class="math inline">\(B_5 = t_0 + \eta(-\ln 0.95)^{1/\beta}\)</span>. Given the large uncertainty of tail estimates (Exercise 2), one would in practice use the lower confidence bound of <span class="math inline">\(B_5\)</span> rather than the point estimate. Whether replacement is economical depends additionally on the cost ratio of planned replacement and unplanned failure.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 5
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-18" class="callout-18-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>With <span class="math inline">\(F\)</span> = “cracked” and <span class="math inline">\(A\)</span> = “flagged”: <span class="math inline">\(P(F) = 0.05\)</span>, <span class="math inline">\(P(A \mid F) = 0.90\)</span>, <span class="math inline">\(P(A \mid \bar F) = 0.02\)</span>. <span class="math display">\[P(F \mid A) = \frac{0.90 \cdot 0.05}{0.90 \cdot 0.05 + 0.02 \cdot 0.95} = \frac{0.045}{0.064} \approx 0.70.\]</span> For a part that was not flagged, the probabilities of <em>no</em> alarm enter: <span class="math inline">\(P(\bar A \mid F) = 0.10\)</span> and <span class="math inline">\(P(\bar A \mid \bar F) = 0.98\)</span>: <span class="math display">\[P(F \mid \bar A) = \frac{0.10 \cdot 0.05}{0.10 \cdot 0.05 + 0.98 \cdot 0.95} = \frac{0.005}{0.936} \approx 0.005.\]</span> A flagged part is cracked with a probability of about 70 % – it should be inspected again rather than scrapped automatically, because 3 of 10 flagged parts are intact. An unflagged part is cracked with only 0.5 %, ten times less than before the test, but not zero: about 5 of 1,000 unflagged parts are still cracked. Whether that is acceptable depends on the consequences of a crack.</p>
+<p>Since <span class="math inline">\(\beta &gt; 1\)</span>, the failure rate increases with age after the failure-free time, so preventive replacement reduces failures. The replacement age for at most 5 % failures is the 5 % quantile of the chosen model, <span class="math inline">\(B_5 = t_0 + \eta(-\ln 0.95)^{1/\beta}\)</span>. Given the large uncertainty of tail estimates (Exercise 6), one would in practice use the lower confidence bound of <span class="math inline">\(B_5\)</span> rather than the point estimate. Whether replacement is economical depends additionally on the cost ratio of planned replacement and unplanned failure.</p>
 </div>
 </div>
 </div>

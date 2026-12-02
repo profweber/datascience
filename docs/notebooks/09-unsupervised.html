@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -371,8 +376,8 @@ window.Quarto = {
   <li><a href="#clustering" id="toc-clustering" class="nav-link" data-scroll-target="#clustering"><span class="header-section-number">9.3</span> Clustering</a></li>
   <li><a href="#anomaly-detection" id="toc-anomaly-detection" class="nav-link" data-scroll-target="#anomaly-detection"><span class="header-section-number">9.4</span> Anomaly detection</a></li>
   <li><a href="#live-coding-pca-monitoring-of-semiconductor-production" id="toc-live-coding-pca-monitoring-of-semiconductor-production" class="nav-link" data-scroll-target="#live-coding-pca-monitoring-of-semiconductor-production"><span class="header-section-number">9.5</span> Live coding: PCA monitoring of semiconductor production</a></li>
-  <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">9.6</span> Back to the decision</a></li>
-  <li><a href="#live-coding-operating-states-of-a-hydraulic-test-rig" id="toc-live-coding-operating-states-of-a-hydraulic-test-rig" class="nav-link" data-scroll-target="#live-coding-operating-states-of-a-hydraulic-test-rig"><span class="header-section-number">9.7</span> Live coding: operating states of a hydraulic test rig</a></li>
+  <li><a href="#live-coding-operating-states-of-a-hydraulic-test-rig" id="toc-live-coding-operating-states-of-a-hydraulic-test-rig" class="nav-link" data-scroll-target="#live-coding-operating-states-of-a-hydraulic-test-rig"><span class="header-section-number">9.6</span> Live coding: operating states of a hydraulic test rig</a></li>
+  <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">9.7</span> Back to the decision</a></li>
   <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">9.8</span> Summary</a></li>
   <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">9.9</span> Exercises</a>
   <ul class="collapse">
@@ -386,7 +391,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../notebooks/06-model-selection.html">Part C – Prediction and Monitoring</a></li><li class="breadcrumb-item"><a href="../notebooks/09-unsupervised.html"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Unsupervised Learning and Anomaly Detection</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Unsupervised Learning and Anomaly Detection</span></h1>
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">9</span>&nbsp; <span class="chapter-title">Unsupervised Learning and Anomaly Detection</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
 </div>
 
 
@@ -407,15 +412,16 @@ window.Quarto = {
 <p>Unsupervised learning finds structure in data without labels. In this chapter we use it for three purposes: to compress hundreds of correlated sensor signals into a few meaningful components (PCA), to monitor a process by detecting deviations from its normal behaviour, and to group operating states or products into clusters.</p>
 <div class="scenario">
 <p><strong>Scenario: an online alarm for the fab</strong></p>
-<p>After the analysis in Chapter 2, the semiconductor fab decided to try an unsupervised approach: a monitoring system that learns normal runs and raises an alarm for unusual ones, without needing labelled failures. Process engineering accepts an alarm only if it catches at least half of the failed runs while raising false alarms on at most 5 % of the good runs – otherwise operators will ignore it.</p>
+<p>A semiconductor fab – a factory for computer chips – records almost 600 process measurements for every production run, but only a few runs fail, and the failures are poorly understood. The fab therefore wants to try an unsupervised approach: a monitoring system that learns normal runs and raises an alarm for unusual ones, without needing labelled failures. Process engineering accepts an alarm only if it catches at least half of the failed runs while raising false alarms on at most 5 % of the good runs – otherwise operators will ignore it.</p>
 <p><strong>Your decision:</strong> Install the PCA-based alarm in the production line?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
 <li>distinguish supervised and unsupervised learning and name engineering uses of the latter,</li>
 <li>reduce high-dimensional process data with principal component analysis (PCA) and interpret scores, loadings and explained variance,</li>
 <li>monitor a process with PCA-based statistics (Hotelling’s T², SPE) and control limits,</li>
+<li>explain how data drift and concept drift threaten a model in operation and how to monitor it,</li>
 <li>group data with k-means and choose the number of clusters,</li>
 <li>detect anomalies with Isolation Forest and evaluate detectors when a few labels are available.</li>
 </ul>
@@ -438,10 +444,27 @@ Definition: Principal component analysis (PCA)
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Given standardised data <span class="math inline">\(Z \in \mathbb{R}^{n \times p}\)</span> (each column with mean 0 and standard deviation 1), PCA finds orthogonal directions <span class="math inline">\(v_1, v_2, \dots\)</span> (the <strong>loadings</strong>) such that the projection of the data onto <span class="math inline">\(v_1\)</span> has maximal variance, the projection onto <span class="math inline">\(v_2\)</span> has maximal variance among all directions orthogonal to <span class="math inline">\(v_1\)</span>, and so on. The projections <span class="math inline">\(Z v_j\)</span> of the data onto the loadings are the <strong>scores</strong> of component <span class="math inline">\(j\)</span>. The variance <span class="math inline">\(\lambda_j\)</span> of the scores is the variance <strong>explained</strong> by component <span class="math inline">\(j\)</span>. The <span class="math inline">\(\lambda_j\)</span> of all components add up to the total variance of the standardised data, <span class="math inline">\(p\)</span>, so <span class="math inline">\(\lambda_j / p\)</span> is the share of the variance explained by component <span class="math inline">\(j\)</span>.</p>
+<p>Given standardised data <span class="math inline">\(Z \in \mathbb{R}^{n \times p}\)</span> (each column with mean 0 and standard deviation 1), PCA finds orthogonal directions <span class="math inline">\(v_1, v_2, \dots\)</span> (the <strong>loadings</strong>) such that the projection of the data onto <span class="math inline">\(v_1\)</span> has maximal variance, the projection onto <span class="math inline">\(v_2\)</span> has maximal variance among all directions orthogonal to <span class="math inline">\(v_1\)</span>, and so on. The projections <span class="math inline">\(Z v_j\)</span> of the data onto the loadings are the <strong>scores</strong> of component <span class="math inline">\(j\)</span>. The variance <span class="math inline">\(\lambda_j\)</span> of the scores is the variance <strong>explained</strong> by component <span class="math inline">\(j\)</span>; in linear algebra terms, the <span class="math inline">\(\lambda_j\)</span> are the eigenvalues of the correlation matrix of the data. The <span class="math inline">\(\lambda_j\)</span> of all components add up to the total variance of the standardised data, <span class="math inline">\(p\)</span>, so <span class="math inline">\(\lambda_j / p\)</span> is the share of the variance explained by component <span class="math inline">\(j\)</span>.</p>
 </div>
 </div>
-<p>Keeping the first <span class="math inline">\(k\)</span> components gives the best possible approximation of the data by a <span class="math inline">\(k\)</span>-dimensional plane (in the least-squares sense). The <strong>scree plot</strong> (explained variance per component) and the cumulative explained variance help to choose <span class="math inline">\(k\)</span>.</p>
+<p><strong>A small example.</strong> Two thermocouples in the same furnace are standardised and correlated with <span class="math inline">\(r = 0.84\)</span> (<a href="#fig-pca-two" class="quarto-xref">Figure&nbsp;<span>9.1</span></a>). The data form an elongated cloud along the diagonal. PCA rotates the coordinate system so that the first axis points along this cloud:</p>
+<ul>
+<li>The <strong>loadings</strong> of PC 1 are <span class="math inline">\((0.71, 0.71)\)</span>, i.e.&nbsp;<span class="math inline">\(1/\sqrt 2\)</span> each: both sensors enter with the same weight, so PC 1 measures their <strong>common level</strong> – “the furnace is hot”. PC 2, with the loadings <span class="math inline">\((-0.71, 0.71)\)</span>, measures the <strong>difference</strong> between the two sensors.</li>
+<li>The <strong>scores</strong> of an observation are its coordinates in the new system – its projections onto the loadings. For <span class="math inline">\(z = (1.2, 0.8)\)</span>: <span class="math inline">\(t_1 = (1.2 + 0.8)/\sqrt 2 = 1.41\)</span> and <span class="math inline">\(t_2 = (-1.2 + 0.8)/\sqrt 2 = -0.28\)</span>.</li>
+<li>For two standardised variables, the explained variances are <span class="math inline">\(\lambda_1 = 1 + r = 1.84\)</span> and <span class="math inline">\(\lambda_2 = 1 - r = 0.16\)</span>: PC 1 explains 92 % of the total variance of 2. Keeping only PC 1 loses little – the two sensors carry practically one piece of information. A large score on PC 2, in contrast, is unusual: the sensors disagree, perhaps because one of them is faulty. This is the idea behind process monitoring with PCA below.</li>
+</ul>
+<div id="fig-pca-two" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-pca-two-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/pca-two-sensors.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pca-two-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.1: PCA of two correlated sensors. Left: the loadings are the directions of the new axes; the score of an observation on PC 1 is the length of its projection onto PC 1. Right: the same data in the new coordinates – almost all of the variation lies along PC 1.
+</figcaption>
+</figure>
+</div>
+<p>With many sensors, the same happens in many dimensions: a few components describe the common patterns, and their loadings show which sensors move together.</p>
+<p>Keeping the first <span class="math inline">\(k\)</span> components gives the best possible approximation of the data by a <span class="math inline">\(k\)</span>-dimensional plane (in the least-squares sense). The <strong>scree plot</strong> (explained variance per component) and the cumulative explained variance help to choose <span class="math inline">\(k\)</span>; the live coding shows both.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -465,7 +488,7 @@ Pitfall: standardise before PCA
 <img src="images/pca-monitoring.png" class="img-fluid figure-img" style="width:75.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-pcamon-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;9.1: Geometry of PCA monitoring, shown for two correlated sensors and a one-component model (in practice: many sensors and a model plane of several components). Hotelling’s T² measures how unusual an observation is <em>within</em> the model (an extreme value along the known pattern); the squared prediction error SPE measures its distance <em>from</em> the model (a new kind of variation the model has never seen).
+Figure&nbsp;9.2: Geometry of PCA monitoring, shown for two correlated sensors and a one-component model (in practice: many sensors and a model plane of several components). Hotelling’s T² measures how unusual an observation is <em>within</em> the model (an extreme value along the known pattern); the squared prediction error SPE measures its distance <em>from</em> the model (a new kind of variation the model has never seen).
 </figcaption>
 </figure>
 </div>
@@ -479,10 +502,9 @@ Definition: Hotelling’s T² and SPE
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Let <span class="math inline">\(V_k = [v_1, \dots, v_k]\)</span> contain the first <span class="math inline">\(k\)</span> loadings and <span class="math inline">\(\lambda_j\)</span> be the explained variance of component <span class="math inline">\(j\)</span> in the normal-operation data. For a new standardised observation <span class="math inline">\(z\)</span> with scores <span class="math inline">\(t = V_k^\top z = (t_1, \dots, t_k)^\top\)</span>: <span class="math display">\[T^2 = \sum_{j=1}^k \frac{t_j^2}{\lambda_j}, \qquad \text{SPE} = \|z - V_k t\|^2 .\]</span> Control limits are derived from the normal-operation data, e.g.&nbsp;as the 99 % quantile of each statistic.</p>
+<p>Let <span class="math inline">\(V_k = [v_1, \dots, v_k]\)</span> contain the first <span class="math inline">\(k\)</span> loadings and <span class="math inline">\(\lambda_j\)</span> be the explained variance of component <span class="math inline">\(j\)</span> in the normal-operation data. For a new standardised observation <span class="math inline">\(z\)</span> with scores <span class="math inline">\(t = V_k^\top z = (t_1, \dots, t_k)^\top\)</span>: <span class="math display">\[T^2 = \sum_{j=1}^k \frac{t_j^2}{\lambda_j}, \qquad \text{SPE} = \|z - V_k t\|^2 .\]</span> SPE stands for <em>squared prediction error</em>: the squared distance between <span class="math inline">\(z\)</span> and its reconstruction <span class="math inline">\(V_k t\)</span> in the model plane. Control limits are derived from the normal-operation data, e.g.&nbsp;as the 99 % quantile of each statistic.</p>
 </div>
 </div>
-<p>When an alarm occurs, <strong>contribution plots</strong> show which original variables contribute most to the large T² or SPE value – a first hint for the operator where to look.</p>
 </section>
 <section id="clustering" class="level2" data-number="9.3">
 <h2 data-number="9.3" class="anchored" data-anchor-id="clustering"><span class="header-section-number">9.3</span> Clustering</h2>
@@ -500,7 +522,17 @@ Definition: k-means
 <p>k-means partitions the data into <span class="math inline">\(k\)</span> clusters by minimising the within-cluster sum of squared distances to the cluster centres. The algorithm alternates two steps until convergence: (1) assign each point to the nearest centre, (2) move each centre to the mean of its points. The result depends on the starting centres, so the algorithm is run several times.</p>
 </div>
 </div>
-<p>k-means assumes roughly spherical clusters of similar size, and <span class="math inline">\(k\)</span> must be chosen: the <strong>elbow</strong> of the within-cluster sum of squares or the <strong>silhouette score</strong> (how much closer a point is to its own cluster than to the next one, between −1 and 1) help. <strong>DBSCAN</strong> instead defines clusters as dense regions: it finds clusters of arbitrary shape, determines their number itself and labels points in sparse regions as noise – a natural link to anomaly detection.</p>
+<div id="fig-kmeans" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-kmeans-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/kmeans-steps.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kmeans-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.3: The k-means algorithm on a small example with <span class="math inline">\(k = 3\)</span>. Starting from three random centres, it alternates the two steps until nothing changes any more. From this start, it converges to a poor grouping: one group is split, two are merged. Running the algorithm from several starts (<code>n_init=10</code>) and keeping the result with the smallest sum of squared distances avoids this.
+</figcaption>
+</figure>
+</div>
+<p>k-means assumes roughly spherical clusters of similar size, and <span class="math inline">\(k\)</span> must be chosen. The <strong>silhouette score</strong> helps: for each point <span class="math inline">\(i\)</span>, let <span class="math inline">\(a_i\)</span> be its mean distance to the other points of its own cluster and <span class="math inline">\(b_i\)</span> its mean distance to the points of the nearest other cluster. Then <span class="math inline">\(s_i = (b_i - a_i)/\max(a_i, b_i)\)</span> lies between −1 and 1, and values near 1 mean that the point lies clearly within its cluster. The silhouette score is the mean of all <span class="math inline">\(s_i\)</span>.</p>
 </section>
 <section id="anomaly-detection" class="level2" data-number="9.4">
 <h2 data-number="9.4" class="anchored" data-anchor-id="anomaly-detection"><span class="header-section-number">9.4</span> Anomaly detection</h2>
@@ -517,6 +549,17 @@ Definition: Isolation Forest
 <p>An Isolation Forest builds random trees that split the data at random features and random thresholds. Anomalies are “few and different”: they are isolated after few splits. The <strong>anomaly score</strong> is derived from the average path length needed to isolate a point – short paths mean anomalous.</p>
 </div>
 </div>
+<p><a href="#fig-iforest" class="quarto-xref">Figure&nbsp;<span>9.4</span></a> shows why this works. A random split rarely runs through the dense middle of the data, but it easily separates a point that lies apart. Averaged over 200 random trees, the unusual point in the figure is isolated after about 3 splits, the typical point only after about 12.</p>
+<div id="fig-iforest" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-iforest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/isolation-forest.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-iforest-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;9.4: The idea of the Isolation Forest. Random splits on random features isolate an unusual point (left) after few steps; a point in the dense middle (right) needs many. The shaded box is the region that finally contains only the chosen point.
+</figcaption>
+</figure>
+</div>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -528,6 +571,24 @@ Engineering practice: evaluating unsupervised detectors
 </div>
 <div class="callout-body-container callout-body">
 <p>Even if the detector is trained without labels, a few labelled faults are invaluable for <strong>evaluating</strong> it. Use them only for evaluation and threshold selection, never for training – and fit the model on normal data that is separate from the normal data used for evaluation.</p>
+</div>
+</div>
+<div class="callout callout-style-default callout-tip callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Engineering practice: monitoring a model in operation
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Every model is trained on data from the past. Once in operation, it must be monitored like the process itself, because two kinds of change threaten it:</p>
+<ul>
+<li><strong>Data drift:</strong> the inputs move away from the training data – a new raw material, a recalibrated sensor, a different operating range. It can be detected without labels by comparing new inputs with the training data, for example with T² and SPE of a PCA model of the training inputs, exactly as in process monitoring.</li>
+<li><strong>Concept drift:</strong> the relationship between inputs and target changes – a worn spindle fails at lower torque, a new product variant reacts differently. The inputs may look unchanged, so only the outcomes reveal it: keep recording them and track the model’s error over time.</li>
+</ul>
+<p>Decide in advance which deviation triggers a review or a retraining, retrain on recent data that reflect the current process, and evaluate every new version on data it has not seen.</p>
 </div>
 </div>
 <div id="15be774d" class="cell" data-execution_count="1">
@@ -550,7 +611,7 @@ Engineering practice: evaluating unsupervised detectors
 </section>
 <section id="live-coding-pca-monitoring-of-semiconductor-production" class="level2" data-number="9.5">
 <h2 data-number="9.5" class="anchored" data-anchor-id="live-coding-pca-monitoring-of-semiconductor-production"><span class="header-section-number">9.5</span> Live coding: PCA monitoring of semiconductor production</h2>
-<p>We use the SECOM data introduced in Chapter 2: 1,567 production runs, 590 process measurements, and a pass/fail label. Following the findings of Chapter 2, we remove sparse and constant features, impute the remaining gaps with the median and standardise. All preprocessing steps and the PCA model are fitted on <strong>passed runs only</strong> – this is our model of normal operation.</p>
+<p>We use the SECOM data of the fab: 1,567 production runs, 590 process measurements with anonymised names, a time stamp and a pass/fail label; about 7 % of the runs failed. We remove sparse features (more than 50 % missing) and constant features, impute the remaining gaps with the median and standardise. All preprocessing steps and the PCA model are fitted on <strong>passed runs only</strong> – this is our model of normal operation.</p>
 <div id="79d9bfb7" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ucimlrepo <span class="im">import</span> fetch_ucirepo</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
@@ -559,7 +620,7 @@ Engineering practice: evaluating unsupervised detectors
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> StandardScaler</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.decomposition <span class="im">import</span> PCA</span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>secom <span class="op">=</span> fetch_ucirepo(<span class="bu">id</span><span class="op">=</span><span class="dv">179</span>).data.original    <span class="co"># as in Chapter 2</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>secom <span class="op">=</span> fetch_ucirepo(<span class="bu">id</span><span class="op">=</span><span class="dv">179</span>).data.original    <span class="co"># all columns of the dataset</span></span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>y <span class="op">=</span> secom[<span class="st">"class"</span>].astype(<span class="bu">int</span>)                  <span class="co"># the label: -1 = pass, 1 = fail</span></span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> secom.drop(columns<span class="op">=</span>[<span class="st">"timestamp"</span>, <span class="st">"class"</span>])  <span class="co"># the 590 measurements</span></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>X <span class="op">=</span> X.loc[:, X.isna().mean() <span class="op">&lt;</span> <span class="fl">0.5</span>]             <span class="co"># drop features with &gt; 50 % missing</span></span>
@@ -584,24 +645,25 @@ Engineering practice: evaluating unsupervised detectors
 <pre><code>Components for 80 % variance: 87</code></pre>
 </div>
 </div>
-<p><strong>Discussion.</strong> The cumulative explained variance rises steeply for the first components and then slowly. For SECOM, many components are needed to reach 80 % – the process has many partly independent sources of variation, and much of the variance is noise. The choice of 80 % is a convention; in monitoring, the number of components is often chosen by cross-validation of the reconstruction error or by the scree plot’s elbow.</p>
+<p><strong>Discussion.</strong> The cumulative explained variance rises steeply for the first components and then slowly. For SECOM, 87 components are needed to reach 80 % – the process has many partly independent sources of variation, and much of the variance is noise. The choice of 80 % is a convention; in monitoring, the number of components is often chosen by cross-validation of the reconstruction error or at the elbow of the scree plot, where the curve flattens (hydraulic example below).</p>
 <div id="9c4e4fd9" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pca_k <span class="op">=</span> PCA(k).fit(Z)</span>
+<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pca_k <span class="op">=</span> PCA(k).fit(Z)                              <span class="co"># PCA model with the k components found above</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> t2_spe(Zx):</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> pca_k.transform(Zx)</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    t2 <span class="op">=</span> np.<span class="bu">sum</span>(scores<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> pca_k.explained_variance_, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    spe <span class="op">=</span> np.<span class="bu">sum</span>((Zx <span class="op">-</span> pca_k.inverse_transform(scores))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t2, spe</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>t2, spe <span class="op">=</span> t2_spe(prep.transform(X))</span>
-<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>t2_lim, spe_lim <span class="op">=</span> np.percentile(t2[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], <span class="dv">99</span>), np.percentile(spe[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], <span class="dv">99</span>)</span>
-<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>plt.scatter(t2, spe, c<span class="op">=</span>(y <span class="op">==</span> <span class="dv">1</span>), cmap<span class="op">=</span><span class="st">"coolwarm"</span>, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>plt.axvline(t2_lim, c<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>)<span class="op">;</span> plt.axhline(spe_lim, c<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
-<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.xscale(<span class="st">"log"</span>)<span class="op">;</span> plt.yscale(<span class="st">"log"</span>)<span class="op">;</span> plt.xlabel(<span class="st">"Hotelling T²"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"SPE"</span>)</span>
-<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Red: failed runs, dashed: 99 </span><span class="sc">% li</span><span class="st">mits of normal runs"</span>)</span>
-<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Hotelling's T² and SPE for every row of the standardised data Zx."""</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    scores <span class="op">=</span> pca_k.transform(Zx)                   <span class="co"># coordinates t in the model plane</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    t2 <span class="op">=</span> np.<span class="bu">sum</span>(scores<span class="op">**</span><span class="dv">2</span> <span class="op">/</span> pca_k.explained_variance_, axis<span class="op">=</span><span class="dv">1</span>)        <span class="co"># sum of t_j² / lambda_j</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    spe <span class="op">=</span> np.<span class="bu">sum</span>((Zx <span class="op">-</span> pca_k.inverse_transform(scores))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)  <span class="co"># squared distance from the plane</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> t2, spe</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>t2, spe <span class="op">=</span> t2_spe(prep.transform(X))                <span class="co"># all runs, passed and failed</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>t2_lim, spe_lim <span class="op">=</span> np.percentile(t2[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], <span class="dv">99</span>), np.percentile(spe[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], <span class="dv">99</span>)  <span class="co"># 99 % limits of passed runs</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a>plt.scatter(t2, spe, c<span class="op">=</span>(y <span class="op">==</span> <span class="dv">1</span>), cmap<span class="op">=</span><span class="st">"coolwarm"</span>, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)   <span class="co"># colour: red = failed run</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a>plt.axvline(t2_lim, c<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>)<span class="op">;</span> plt.axhline(spe_lim, c<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>)</span>
+<span id="cb4-15"><a href="#cb4-15" aria-hidden="true" tabindex="-1"></a>plt.xscale(<span class="st">"log"</span>)<span class="op">;</span> plt.yscale(<span class="st">"log"</span>)<span class="op">;</span> plt.xlabel(<span class="st">"Hotelling T²"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"SPE"</span>)</span>
+<span id="cb4-16"><a href="#cb4-16" aria-hidden="true" tabindex="-1"></a>plt.title(<span class="st">"Red: failed runs, dashed: 99 </span><span class="sc">% li</span><span class="st">mits of normal runs"</span>)</span>
+<span id="cb4-17"><a href="#cb4-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
@@ -610,20 +672,21 @@ Engineering practice: evaluating unsupervised detectors
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> The dashed lines are the 99 % limits of the normal runs, so about 1 % of normal runs exceed each limit by construction (false alarms). Failed runs that exceed a limit are detected; those inside the limits look normal to the model. If most failures lie inside the limits, the measured variables may not contain the cause of the failure, or the failure manifests itself in variables that were removed, or in a way that PCA does not capture.</p>
+<p><strong>Discussion.</strong> The dashed lines are the 99 % limits of the normal runs, so about 1 % of normal runs exceed each limit by construction (false alarms). Failed runs that exceed a limit are detected; those inside the limits look normal to the model. Here, almost all failed runs (red) lie inside both limits, in the middle of the good runs. Either the measured variables do not contain the cause of the failure, or the failure shows in variables that were removed, or in a way that PCA does not capture.</p>
 <div id="ea5d0743" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> IsolationForest</span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> roc_auc_score</span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>iso <span class="op">=</span> IsolationForest(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z)</span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> <span class="op">-</span>iso.score_samples(prep.transform(X))</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  Isolation Forest: </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, score)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  T²:               </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, t2)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  SPE:              </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, spe)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>iso <span class="op">=</span> IsolationForest(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z)   <span class="co"># 300 random trees, fitted on passed runs</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> <span class="op">-</span>iso.score_samples(prep.transform(X))      <span class="co"># sign reversed: the larger, the more unusual</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co"># ROC AUC of each statistic for separating failed runs (y == 1) from passed runs</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  Isolation Forest: </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, score)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  T²:               </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, t2)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC  SPE:              </span><span class="sc">{</span>roc_auc_score(y <span class="op">==</span> <span class="dv">1</span>, spe)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>ROC AUC  Isolation Forest: 0.571
-ROC AUC  T²:               0.541
-ROC AUC  SPE:              0.726</code></pre>
+ROC AUC  T²:               0.530
+ROC AUC  SPE:              0.737</code></pre>
 </div>
 </div>
 <div class="callout callout-style-default callout-warning callout-titled">
@@ -636,114 +699,99 @@ Pitfall: evaluating on the training data
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In this quick comparison, the normal runs used to fit the models are also part of the evaluation. They naturally look “very normal” to the models, which makes the result optimistic. Exercise 1 repeats the evaluation properly with separate normal runs.</p>
+<p>In this quick comparison, the normal runs used to fit the models are also part of the evaluation. They naturally look “very normal” to the models, which makes the result optimistic. Exercise 5 repeats the evaluation properly with separate normal runs.</p>
 </div>
 </div>
-<p>For SECOM, expect modest AUC values: fault detection in semiconductor manufacturing from summary process data is known to be hard. This is a realistic lesson – many sensors do not guarantee that the relevant information is in the data.</p>
+<p>Even this optimistic evaluation gives modest AUC values: 0.74 for SPE, 0.57 for the Isolation Forest and 0.53 for T² – hardly better than guessing (0.5). Fault detection in semiconductor manufacturing from summary process data is known to be hard. This is a realistic lesson – many sensors do not guarantee that the relevant information is in the data.</p>
 </section>
-<section id="back-to-the-decision" class="level2" data-number="9.6">
-<h2 data-number="9.6" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">9.6</span> Back to the decision</h2>
-<p>The requirement fixes the false alarm rate at 5 %, so we set the alarm limit at the 95 % quantile of the statistic on <em>good</em> runs and then measure which share of the failed runs exceeds it. To avoid the optimism discussed above, we fit preprocessing and PCA on 70 % of the good runs and evaluate on the remaining good runs plus all failed runs.</p>
-<div id="f5f2aa89" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>X_good_fit, X_good_eval <span class="op">=</span> train_test_split(X[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], test_size<span class="op">=</span><span class="fl">0.3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>prep_d <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), VarianceThreshold(<span class="fl">1e-8</span>), StandardScaler())</span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>Z_fit <span class="op">=</span> prep_d.fit_transform(X_good_fit)</span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>pca_d <span class="op">=</span> PCA(k).fit(Z_fit)</span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spe_of(Zx):</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((Zx <span class="op">-</span> pca_d.inverse_transform(pca_d.transform(Zx)))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> np.percentile(spe_of(prep_d.transform(X_good_eval)), <span class="dv">95</span>)</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>detection <span class="op">=</span> (spe_of(prep_d.transform(X[y <span class="op">==</span> <span class="dv">1</span>])) <span class="op">&gt;</span> limit).mean()</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"False alarm rate on good runs: 5 % (by construction), detection rate of failed runs: </span><span class="sc">{</span>detection<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Decision:"</span>, <span class="st">"install the alarm."</span> <span class="cf">if</span> detection <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="cf">else</span> <span class="st">"do not install – the alarm would miss too many failures."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>False alarm rate on good runs: 5 % (by construction), detection rate of failed runs: 11%
-Decision: do not install – the alarm would miss too many failures.</code></pre>
-</div>
-</div>
-<p>(Strictly, the limit should be set on one part of the held-out good runs and the false alarm rate checked on another; with a few hundred good runs we accept this simplification.) If the detection rate falls short, the result is still valuable: it tells the fab that the summary data do not contain enough information about the failures – and that investing in different measurements is more promising than tuning the algorithm.</p>
-</section>
-<section id="live-coding-operating-states-of-a-hydraulic-test-rig" class="level2" data-number="9.7">
-<h2 data-number="9.7" class="anchored" data-anchor-id="live-coding-operating-states-of-a-hydraulic-test-rig"><span class="header-section-number">9.7</span> Live coding: operating states of a hydraulic test rig</h2>
+<section id="live-coding-operating-states-of-a-hydraulic-test-rig" class="level2" data-number="9.6">
+<h2 data-number="9.6" class="anchored" data-anchor-id="live-coding-operating-states-of-a-hydraulic-test-rig"><span class="header-section-number">9.6</span> Live coding: operating states of a hydraulic test rig</h2>
 <p>The hydraulic dataset was recorded on a test rig in which the condition of four components – cooler, valve, pump and accumulator – was varied deliberately. Each of the 2,205 load cycles lasts 60 seconds; 17 sensors were recorded at up to 100 Hz. The file <code>profile.txt</code> contains the component conditions, e.g.&nbsp;the cooler efficiency (3 %, 20 % or 100 %). The archive contains one text file per sensor, with one row per load cycle and the values of the cycle separated by tabs. We compute simple features per cycle from the temperature sensors and the cooling efficiency and see whether PCA and k-means recover the cooler condition <strong>without</strong> using the labels.</p>
-<div id="cbef0fba" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download helper, as in Chapter 3</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> zipfile</span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>DATA <span class="op">=</span> Path(<span class="st">"data"</span>)</span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>DATA.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)                         <span class="co"># create the folder ./data if it does not exist</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> download(url, fname<span class="op">=</span><span class="va">None</span>):</span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Download a file once and cache it in ./data."""</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fname <span class="kw">is</span> <span class="va">None</span>:                             <span class="co"># no file name given:</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        fname <span class="op">=</span> url.split(<span class="st">"/"</span>)[<span class="op">-</span><span class="dv">1</span>]                <span class="co"># use the last part of the URL</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> DATA <span class="op">/</span> fname                           <span class="co"># "/" joins folder and file name</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> path.exists():                         <span class="co"># download only if not cached yet</span></span>
-<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> requests.get(url, timeout<span class="op">=</span><span class="dv">300</span>)        <span class="co"># give up after 300 s without response</span></span>
-<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        r.raise_for_status()                      <span class="co"># stop with an error if the download failed</span></span>
-<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        path.write_bytes(r.content)               <span class="co"># open, write and close the file in one step</span></span>
-<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span>
-<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>hz <span class="op">=</span> download(<span class="st">"https://archive.ics.uci.edu/static/public/447/condition+monitoring+of+hydraulic+systems.zip"</span>,</span>
-<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>              <span class="st">"hydraulic.zip"</span>)</span>
-<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_sensor(z, name):</span>
-<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Read one file of the archive: one row per load cycle."""</span></span>
-<span id="cb9-25"><a href="#cb9-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.read_csv(z.<span class="bu">open</span>(name), sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, header<span class="op">=</span><span class="va">None</span>).values</span>
-<span id="cb9-26"><a href="#cb9-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-27"><a href="#cb9-27" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> zipfile.ZipFile(hz) <span class="im">as</span> z:</span>
-<span id="cb9-28"><a href="#cb9-28" aria-hidden="true" tabindex="-1"></a>    sensors <span class="op">=</span> {s: read_sensor(z, <span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">.txt"</span>) <span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"TS1"</span>, <span class="st">"TS2"</span>, <span class="st">"TS3"</span>, <span class="st">"TS4"</span>, <span class="st">"CE"</span>, <span class="st">"CP"</span>]}</span>
-<span id="cb9-29"><a href="#cb9-29" aria-hidden="true" tabindex="-1"></a>    profile <span class="op">=</span> pd.DataFrame(read_sensor(z, <span class="st">"profile.txt"</span>),</span>
-<span id="cb9-30"><a href="#cb9-30" aria-hidden="true" tabindex="-1"></a>                           columns<span class="op">=</span>[<span class="st">"cooler"</span>, <span class="st">"valve"</span>, <span class="st">"pump_leak"</span>, <span class="st">"accumulator"</span>, <span class="st">"stable"</span>])</span>
-<span id="cb9-31"><a href="#cb9-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-32"><a href="#cb9-32" aria-hidden="true" tabindex="-1"></a>feat <span class="op">=</span> pd.DataFrame()</span>
-<span id="cb9-33"><a href="#cb9-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, v <span class="kw">in</span> sensors.items():                     <span class="co"># v: one row per cycle, one column per time step</span></span>
-<span id="cb9-34"><a href="#cb9-34" aria-hidden="true" tabindex="-1"></a>    feat[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_mean"</span>] <span class="op">=</span> v.mean(axis<span class="op">=</span><span class="dv">1</span>)           <span class="co"># mean of each cycle</span></span>
-<span id="cb9-35"><a href="#cb9-35" aria-hidden="true" tabindex="-1"></a>    feat[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_std"</span>] <span class="op">=</span> v.std(axis<span class="op">=</span><span class="dv">1</span>)             <span class="co"># standard deviation of each cycle</span></span>
-<span id="cb9-36"><a href="#cb9-36" aria-hidden="true" tabindex="-1"></a>feat.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="6">
+<div id="cbef0fba" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Download helper, as in Chapter 3</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> zipfile</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> requests</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>DATA <span class="op">=</span> Path(<span class="st">"data"</span>)</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>DATA.mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)                         <span class="co"># create the folder ./data if it does not exist</span></span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> download(url, fname<span class="op">=</span><span class="va">None</span>):</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Download a file once and cache it in ./data."""</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> fname <span class="kw">is</span> <span class="va">None</span>:                             <span class="co"># no file name given:</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        fname <span class="op">=</span> url.split(<span class="st">"/"</span>)[<span class="op">-</span><span class="dv">1</span>]                <span class="co"># use the last part of the URL</span></span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    path <span class="op">=</span> DATA <span class="op">/</span> fname                           <span class="co"># "/" joins folder and file name</span></span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="kw">not</span> path.exists():                         <span class="co"># download only if not cached yet</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        r <span class="op">=</span> requests.get(url, timeout<span class="op">=</span><span class="dv">300</span>)        <span class="co"># give up after 300 s without response</span></span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>        r.raise_for_status()                      <span class="co"># stop with an error if the download failed</span></span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        path.write_bytes(r.content)               <span class="co"># open, write and close the file in one step</span></span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> path</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>hz <span class="op">=</span> download(<span class="st">"https://archive.ics.uci.edu/static/public/447/condition+monitoring+of+hydraulic+systems.zip"</span>,</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>              <span class="st">"hydraulic.zip"</span>)</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read_sensor(z, name):</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""Read one file of the archive: one row per load cycle."""</span></span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> pd.read_csv(z.<span class="bu">open</span>(name), sep<span class="op">=</span><span class="st">"</span><span class="ch">\t</span><span class="st">"</span>, header<span class="op">=</span><span class="va">None</span>).values</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> zipfile.ZipFile(hz) <span class="im">as</span> z:</span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>    sensors <span class="op">=</span> {s: read_sensor(z, <span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">.txt"</span>) <span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"TS1"</span>, <span class="st">"TS2"</span>, <span class="st">"TS3"</span>, <span class="st">"TS4"</span>, <span class="st">"CE"</span>, <span class="st">"CP"</span>]}</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>    profile <span class="op">=</span> pd.DataFrame(read_sensor(z, <span class="st">"profile.txt"</span>),</span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>                           columns<span class="op">=</span>[<span class="st">"cooler"</span>, <span class="st">"valve"</span>, <span class="st">"pump_leak"</span>, <span class="st">"accumulator"</span>, <span class="st">"stable"</span>])</span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>feat <span class="op">=</span> pd.DataFrame()</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, v <span class="kw">in</span> sensors.items():                     <span class="co"># v: one row per cycle, one column per time step</span></span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    feat[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_mean"</span>] <span class="op">=</span> v.mean(axis<span class="op">=</span><span class="dv">1</span>)           <span class="co"># mean of each cycle</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>    feat[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_std"</span>] <span class="op">=</span> v.std(axis<span class="op">=</span><span class="dv">1</span>)             <span class="co"># standard deviation of each cycle</span></span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>feat.shape</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="5">
 <pre><code>(2205, 12)</code></pre>
 </div>
 </div>
-<div id="67341fba" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> silhouette_score</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>Zh <span class="op">=</span> StandardScaler().fit_transform(feat)</span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>scores_h <span class="op">=</span> PCA(<span class="dv">2</span>).fit_transform(Zh)</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k_ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>):                           <span class="co"># silhouette score for 2 to 6 clusters</span></span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    labels_k <span class="op">=</span> KMeans(k_, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zh)</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k_<span class="sc">}</span><span class="ss">: silhouette score </span><span class="sc">{</span>silhouette_score(Zh, labels_k)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>clusters <span class="op">=</span> KMeans(<span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zh)</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.5</span>))</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span>scores_h[:, <span class="dv">0</span>], y<span class="op">=</span>scores_h[:, <span class="dv">1</span>], hue<span class="op">=</span>profile[<span class="st">"cooler"</span>].astype(<span class="bu">int</span>).astype(<span class="bu">str</span>),</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>                ax<span class="op">=</span>axes[<span class="dv">0</span>], s<span class="op">=</span><span class="dv">12</span>).<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Coloured by true cooler condition (%)"</span>, xlabel<span class="op">=</span><span class="st">"PC 1"</span>, ylabel<span class="op">=</span><span class="st">"PC 2"</span>)</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span>scores_h[:, <span class="dv">0</span>], y<span class="op">=</span>scores_h[:, <span class="dv">1</span>], hue<span class="op">=</span>clusters.astype(<span class="bu">str</span>), ax<span class="op">=</span>axes[<span class="dv">1</span>], s<span class="op">=</span><span class="dv">12</span>,</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>                palette<span class="op">=</span><span class="st">"Set2"</span>).<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Coloured by k-means cluster"</span>, xlabel<span class="op">=</span><span class="st">"PC 1"</span>, ylabel<span class="op">=</span><span class="st">"PC 2"</span>)</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>pd.crosstab(profile[<span class="st">"cooler"</span>], clusters, rownames<span class="op">=</span>[<span class="st">"cooler %"</span>], colnames<span class="op">=</span>[<span class="st">"cluster"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="67341fba" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb9"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.cluster <span class="im">import</span> KMeans</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> silhouette_score</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>Zh <span class="op">=</span> StandardScaler().fit_transform(feat)</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>pca_h <span class="op">=</span> PCA().fit(Zh)                            <span class="co"># all components, for the scree plot below</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>scores_h <span class="op">=</span> pca_h.transform(Zh)[:, :<span class="dv">2</span>]            <span class="co"># scores on the first two components</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>far <span class="op">=</span> np.<span class="bu">abs</span>(scores_h[:, <span class="dv">1</span>]) <span class="op">&gt;</span> <span class="dv">10</span>                <span class="co"># a few cycles far outside the main groups</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Cycles far outside the groups:"</span>, np.where(far)[<span class="dv">0</span>])</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>Zc <span class="op">=</span> Zh[<span class="op">~</span>far]                                    <span class="co"># cluster the remaining cycles</span></span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k_ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>):                           <span class="co"># silhouette score for 2 to 6 clusters</span></span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>    labels_k <span class="op">=</span> KMeans(k_, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zc)</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k_<span class="sc">}</span><span class="ss">: silhouette score </span><span class="sc">{</span>silhouette_score(Zc, labels_k)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>clusters <span class="op">=</span> KMeans(<span class="dv">3</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zc)</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">12</span>, <span class="fl">4.5</span>))</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span>scores_h[:, <span class="dv">0</span>], y<span class="op">=</span>scores_h[:, <span class="dv">1</span>], hue<span class="op">=</span>profile[<span class="st">"cooler"</span>].astype(<span class="bu">int</span>).astype(<span class="bu">str</span>),</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>                ax<span class="op">=</span>axes[<span class="dv">0</span>], s<span class="op">=</span><span class="dv">12</span>).<span class="bu">set</span>(title<span class="op">=</span><span class="st">"All cycles, coloured by true cooler condition (%)"</span>,</span>
+<span id="cb9-19"><a href="#cb9-19" aria-hidden="true" tabindex="-1"></a>                                      xlabel<span class="op">=</span><span class="st">"PC 1"</span>, ylabel<span class="op">=</span><span class="st">"PC 2"</span>)</span>
+<span id="cb9-20"><a href="#cb9-20" aria-hidden="true" tabindex="-1"></a>sns.scatterplot(x<span class="op">=</span>scores_h[<span class="op">~</span>far, <span class="dv">0</span>], y<span class="op">=</span>scores_h[<span class="op">~</span>far, <span class="dv">1</span>], hue<span class="op">=</span>clusters.astype(<span class="bu">str</span>), ax<span class="op">=</span>axes[<span class="dv">1</span>], s<span class="op">=</span><span class="dv">12</span>,</span>
+<span id="cb9-21"><a href="#cb9-21" aria-hidden="true" tabindex="-1"></a>                palette<span class="op">=</span><span class="st">"Set2"</span>).<span class="bu">set</span>(title<span class="op">=</span><span class="st">"Without the far cycles, coloured by k-means cluster"</span>,</span>
+<span id="cb9-22"><a href="#cb9-22" aria-hidden="true" tabindex="-1"></a>                                    xlabel<span class="op">=</span><span class="st">"PC 1"</span>, ylabel<span class="op">=</span><span class="st">"PC 2"</span>)</span>
+<span id="cb9-23"><a href="#cb9-23" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span>
+<span id="cb9-24"><a href="#cb9-24" aria-hidden="true" tabindex="-1"></a>pd.crosstab(profile[<span class="st">"cooler"</span>][<span class="op">~</span>far], clusters, rownames<span class="op">=</span>[<span class="st">"cooler %"</span>], colnames<span class="op">=</span>[<span class="st">"cluster"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
 <div class="cell-output cell-output-stdout">
-<pre><code>k = 2: silhouette score 0.543
-k = 3: silhouette score 0.551
-k = 4: silhouette score 0.542
-k = 5: silhouette score 0.558
-k = 6: silhouette score 0.563</code></pre>
+<pre><code>Cycles far outside the groups: [   0    1  732 1464]
+k = 2: silhouette score 0.554
+k = 3: silhouette score 0.546
+k = 4: silhouette score 0.560
+k = 5: silhouette score 0.552
+k = 6: silhouette score 0.561</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="09-unsupervised_files/figure-html/cell-8-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="09-unsupervised_files/figure-html/cell-7-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="7">
+<div class="cell-output cell-output-display" data-execution_count="6">
 <div>
 
 
@@ -765,21 +813,21 @@ k = 6: silhouette score 0.563</code></pre>
 <tbody>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">3</td>
-<td>731</td>
 <td>0</td>
-<td>1</td>
+<td>0</td>
+<td>730</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">20</td>
-<td>732</td>
 <td>0</td>
-<td>0</td>
+<td>730</td>
+<td>1</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">100</td>
-<td>2</td>
-<td>738</td>
-<td>1</td>
+<td>737</td>
+<td>3</td>
+<td>0</td>
 </tr>
 </tbody>
 </table>
@@ -787,8 +835,86 @@ k = 6: silhouette score 0.563</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> Temperatures and cooling efficiency depend directly on the cooler condition, so the operating states form well-separated groups in the score plot, and k-means finds them without ever seeing the labels. The cross-table compares clusters and true conditions. This is the ideal case for unsupervised learning: the dominant source of variation in the chosen features <em>is</em> the condition of interest. With features dominated by other influences, clusters would reflect those instead – feature choice is decisive.</p>
-<p>The silhouette scores, however, hardly differ between 2 and 6 clusters (0.54 to 0.56): here they give no clear answer to the question of how many clusters there are. We used <span class="math inline">\(k = 3\)</span> because the test rig was run with three cooler conditions. Without such knowledge, a flat silhouette curve is a warning that the data do not determine the number of clusters – the choice then has to be justified by the purpose of the analysis.</p>
+<p><strong>Discussion.</strong> In the score plot, the three cooler conditions form well-separated groups along PC 1. Four cycles lie far outside, at large values of PC 2: cycles 0 and 1 at the start of the experiment and cycles 732 and 1464, the first cycles after each change of the cooler condition. The column <code>stable</code> of <code>profile.txt</code> marks them as not yet in a steady state. Such cycles matter for k-means: the algorithm minimises squared distances, so a few distant points can claim a cluster of their own. With all cycles, k-means with <span class="math inline">\(k = 3\)</span> indeed spends one cluster on two of them and merges the 3 % and 20 % conditions. Without the four transient cycles, it recovers the three conditions almost perfectly – without ever seeing the labels (cross-table). This is the ideal case for unsupervised learning: the dominant source of variation in the chosen features <em>is</em> the condition of interest. With features dominated by other influences, clusters would reflect those instead – feature choice is decisive.</p>
+<p>The silhouette scores, however, hardly differ between 2 and 6 clusters (0.55 to 0.56): here they give no clear answer to the question of how many clusters there are. We used <span class="math inline">\(k = 3\)</span> because the test rig was run with three cooler conditions. Without such knowledge, a flat silhouette curve is a warning that the data do not determine the number of clusters – the choice then has to be justified by the purpose of the analysis.</p>
+<p>What do the two components stand for? The scree plot shows how much of the variance each component explains, the loadings show how strongly each feature enters the first two components:</p>
+<div id="7b6d6dba" class="cell" data-execution_count="7">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb11"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>share <span class="op">=</span> pca_h.explained_variance_ratio_                       <span class="co"># share of the variance per component</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>loadings <span class="op">=</span> pd.DataFrame(pca_h.components_[:<span class="dv">2</span>].T, index<span class="op">=</span>feat.columns, columns<span class="op">=</span>[<span class="st">"PC 1"</span>, <span class="st">"PC 2"</span>])</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="fl">4.5</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].bar(np.arange(<span class="dv">1</span>, <span class="bu">len</span>(share) <span class="op">+</span> <span class="dv">1</span>), share)              <span class="co"># scree plot: one bar per component</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Component"</span>, ylabel<span class="op">=</span><span class="st">"Share of explained variance"</span>, title<span class="op">=</span><span class="st">"Scree plot"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>loadings.plot.barh(ax<span class="op">=</span>axes[<span class="dv">1</span>])                                 <span class="co"># one bar per feature and component</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].axvline(<span class="dv">0</span>, color<span class="op">=</span><span class="st">"k"</span>, lw<span class="op">=</span><span class="fl">0.8</span>)</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Loading"</span>, title<span class="op">=</span><span class="st">"Loadings of PC 1 and PC 2"</span>)</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"PC 1 and PC 2 together explain </span><span class="sc">{</span>share[:<span class="dv">2</span>]<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">:.0%}</span><span class="ss"> of the variance"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="09-unsupervised_files/figure-html/cell-8-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>PC 1 and PC 2 together explain 83% of the variance</code></pre>
+</div>
+</div>
+<p>The scree plot drops after the second component – an elbow: PC 1 explains 60 % of the variance, PC 2 23 %, every further component less than 10 %. The loadings show what the two components stand for:</p>
+<ul>
+<li><strong>PC 1</strong> has positive loadings of about 0.36 for the mean temperatures <code>TS1</code>–<code>TS4</code> and negative loadings of the same size for the mean cooling efficiency <code>CE</code> and cooling power <code>CP</code>. A high score on PC 1 therefore means a warm system with a weak cooler – the cooler condition. This is why the three groups line up along PC 1.</li>
+<li><strong>PC 2</strong> consists mainly of the standard deviations of <code>CE</code>, <code>CP</code> and <code>TS4</code> within a cycle: it measures how unsteady a cycle is. This is why the transient cycles stand out on PC 2.</li>
+</ul>
+<p>Reading the loadings in this way turns the abstract components into physical quantities – the first step before using them for monitoring or as features.</p>
+</section>
+<section id="back-to-the-decision" class="level2" data-number="9.7">
+<h2 data-number="9.7" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">9.7</span> Back to the decision</h2>
+<p>The requirement fixes the false alarm rate at 5 %, so we set the alarm limit at the 95 % quantile of the statistic on <em>good</em> runs and then measure which share of the failed runs exceeds it. To avoid the optimism discussed above, we fit preprocessing and PCA on 70 % of the good runs and evaluate on the remaining good runs plus all failed runs.</p>
+<div id="f5f2aa89" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 70 % of the good runs to fit the model, 30 % to set the alarm limit</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>X_good_fit, X_good_eval <span class="op">=</span> train_test_split(X[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], test_size<span class="op">=</span><span class="fl">0.3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>prep_d <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), VarianceThreshold(<span class="fl">1e-8</span>), StandardScaler())</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>Z_fit <span class="op">=</span> prep_d.fit_transform(X_good_fit)           <span class="co"># preprocessing fitted on the 70 % only</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>pca_d <span class="op">=</span> PCA(k).fit(Z_fit)</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> spe_of(Zx):</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>    <span class="co">"""SPE: squared distance of every row from the PCA model plane."""</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.<span class="bu">sum</span>((Zx <span class="op">-</span> pca_d.inverse_transform(pca_d.transform(Zx)))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>limit <span class="op">=</span> np.percentile(spe_of(prep_d.transform(X_good_eval)), <span class="dv">95</span>)      <span class="co"># 5 % false alarms on held-out good runs</span></span>
+<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>detection <span class="op">=</span> (spe_of(prep_d.transform(X[y <span class="op">==</span> <span class="dv">1</span>])) <span class="op">&gt;</span> limit).mean()     <span class="co"># share of failed runs above the limit</span></span>
+<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"False alarm rate on good runs: 5 % (by construction), detection rate of failed runs: </span><span class="sc">{</span>detection<span class="sc">:.0%}</span><span class="ss">"</span>)</span>
+<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Decision:"</span>, <span class="st">"install the alarm."</span> <span class="cf">if</span> detection <span class="op">&gt;=</span> <span class="fl">0.5</span> <span class="cf">else</span> <span class="st">"do not install – the alarm would miss too many failures."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>False alarm rate on good runs: 5 % (by construction), detection rate of failed runs: 11%
+Decision: do not install – the alarm would miss too many failures.</code></pre>
+</div>
+</div>
+<p>The alarm detects only 11 % of the failed runs – far below the required 50 %. (Strictly, the limit should be set on one part of the held-out good runs and the false alarm rate checked on another; with a few hundred good runs we accept this simplification.) The result is still valuable: it tells the fab that the summary data do not contain enough information about the failures – and that investing in different measurements is more promising than tuning the algorithm.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Recommendation to process engineering
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommendation:</strong> do not install the PCA-based alarm. With 5 % false alarms on good runs, it detects only 11 % of the failed runs instead of the required 50 %. The recommendation is robust: the gap is far larger than the uncertainty of a detection rate estimated from 104 failed runs, and the other detectors of the live coding are not better.</li>
+<li><strong>Assumptions:</strong> the failed runs in the data are typical of future failures.</li>
+<li><strong>Limits:</strong> the evaluation uses the summary measurements of each run only; time-resolved signals of the process steps are not available.</li>
+<li><strong>Next step:</strong> find out with the process experts which measurements could carry information about the failures, instead of tuning the algorithm.</li>
+</ul>
+</div>
+</div>
 </section>
 <section id="summary" class="level2" data-number="9.8">
 <h2 data-number="9.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">9.8</span> Summary</h2>
@@ -805,8 +931,9 @@ Key takeaways
 <ul>
 <li>Unsupervised learning finds structure without labels: compression (PCA), grouping (clustering), deviations (anomaly detection).</li>
 <li>PCA on standardised data summarises correlated sensors; T² and SPE monitor a process against its normal behaviour.</li>
-<li>k-means needs a chosen <span class="math inline">\(k\)</span> and assumes roughly spherical clusters; the silhouette score can help to choose <span class="math inline">\(k\)</span>, but often the purpose of the analysis decides.</li>
+<li>k-means needs a chosen <span class="math inline">\(k\)</span>, assumes roughly spherical clusters and can be pulled away by a few distant points; the silhouette score can help to choose <span class="math inline">\(k\)</span>, but often the purpose of the analysis decides.</li>
 <li>Test honestly: fit detectors on normal data, evaluate them with held-out normal data and a few labelled faults.</li>
+<li>A model in operation needs monitoring: data drift shows in the inputs (e.g.&nbsp;T², SPE), concept drift only in the error on new labelled outcomes.</li>
 </ul>
 </div>
 </div>
@@ -814,17 +941,21 @@ Key takeaways
 <section id="exercises" class="level2" data-number="9.9">
 <h2 data-number="9.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">9.9</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Split the passed SECOM runs into a training part (70 %) and a test part (30 %). Fit preprocessing, PCA and Isolation Forest on the training part only and evaluate on the test part plus all failed runs. How much does the AUC change compared with the optimistic evaluation? <em>Useful:</em> <code>train_test_split(X[y == -1], test_size=0.3, random_state=0)</code> splits the passed runs; <code>pd.concat([a, b])</code> stacks two tables; <code>roc_auc_score</code> as in the live coding.</li>
-<li>Plot the first two principal component scores of SECOM coloured by pass/fail. Then run k-means with 2–6 clusters. Do clusters correspond to failures? <em>Useful:</em> <code>pca_k.transform(prep.transform(X))[:, :2]</code> gives the first two scores; <code>KMeans(k, n_init=10, random_state=0).fit_predict(Z)</code> the cluster of every run.</li>
-<li>Hydraulic system: repeat the analysis with the pressure sensors <code>PS1</code>–<code>PS6</code> instead of the temperatures. Which component condition (cooler, valve, pump, accumulator) do the clusters now reflect best? <em>Useful:</em> <code>read_sensor</code> and the feature loop of the live coding; <code>adjusted_rand_score(a, b)</code> (<code>sklearn.metrics</code>) measures the agreement of two groupings – 1 for identical groupings, about 0 for random agreement.</li>
-<li>Discuss: why is failure detection in SECOM so hard, even though there are almost 600 sensors?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A PCA of five standardised process variables gives the variances of the scores (eigenvalues) 2.9, 1.2, 0.5, 0.3 and 0.1. (a) Which share of the variance does each component explain? How many components do you need for 80 %? (b) A new run has the scores <span class="math inline">\(t_1 = 2.0\)</span> and <span class="math inline">\(t_2 = -1.5\)</span>. Compute Hotelling’s T² for the model with two components. (c) Can the run still be unusual if its T² is small?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Six points on a line are 1, 2, 3, 8, 9 and 13. (a) Run k-means with <span class="math inline">\(k = 2\)</span> by hand, starting with the centres 3 and 8: assign each point to the nearest centre, move each centre to the mean of its points, and repeat until nothing changes. (b) Add a seventh point at 40 and repeat from the same start. What happens, and why?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Discuss: why is failure detection in SECOM so hard, even though there are almost 600 sensors?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A model predicts the surface roughness of turned parts from the cutting data and the spindle signals. For each of the following changes, decide whether it is data drift or concept drift, how you would notice it in operation and what you would do. (a) A force sensor is recalibrated and now reports values about 5 % higher. (b) The plant starts machining a new product with larger diameters than any in the training data. (c) Tool holders from a new supplier damp vibrations less: for the same cutting data and spindle signals, the parts become rougher than predicted.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Split the passed SECOM runs into a training part (70 %) and a test part (30 %). Fit preprocessing, PCA and Isolation Forest on the training part only and evaluate on the test part plus all failed runs. How much does the AUC change compared with the optimistic evaluation? <em>Useful:</em> <code>train_test_split(X[y == -1], test_size=0.3, random_state=0)</code> splits the passed runs; <code>pd.concat([a, b])</code> stacks two tables; <code>roc_auc_score</code> as in the live coding.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Plot the first two principal component scores of SECOM coloured by pass/fail. Then run k-means with 2–6 clusters. Do clusters correspond to failures? <em>Useful:</em> <code>pca_k.transform(prep.transform(X))[:, :2]</code> gives the first two scores; <code>KMeans(k, n_init=10, random_state=0).fit_predict(Z)</code> the cluster of every run.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Hydraulic system: repeat the analysis with the pressure sensors <code>PS1</code>–<code>PS6</code> instead of the temperatures. Which component condition (cooler, valve, pump, accumulator) do the clusters now reflect best? <em>Useful:</em> <code>read_sensor</code> and the feature loop of the live coding; <code>adjusted_rand_score(a, b)</code> (<code>sklearn.metrics</code>) measures the agreement of two groupings – 1 for identical groupings, about 0 for random agreement.</li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="9.9.1">
 <h3 data-number="9.9.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">9.9.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -833,36 +964,16 @@ Solution to Exercise 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="87245c3c" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>X_pass, X_fail <span class="op">=</span> X[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], X[y <span class="op">==</span> <span class="dv">1</span>]</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>X_pass_tr, X_pass_te <span class="op">=</span> train_test_split(X_pass, test_size<span class="op">=</span><span class="fl">0.3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>prep2 <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), VarianceThreshold(<span class="fl">1e-8</span>), StandardScaler())</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>Z_tr <span class="op">=</span> prep2.fit_transform(X_pass_tr)</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>X_eval <span class="op">=</span> pd.concat([X_pass_te, X_fail])</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>y_eval <span class="op">=</span> np.r_[np.zeros(<span class="bu">len</span>(X_pass_te)), np.ones(<span class="bu">len</span>(X_fail))]</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a>Z_eval <span class="op">=</span> prep2.transform(X_eval)</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>iso2 <span class="op">=</span> IsolationForest(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z_tr)</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>pca2 <span class="op">=</span> PCA(k).fit(Z_tr)</span>
-<span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>spe2 <span class="op">=</span> np.<span class="bu">sum</span>((Z_eval <span class="op">-</span> pca2.inverse_transform(pca2.transform(Z_eval)))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC Isolation Forest (proper): </span><span class="sc">{</span>roc_auc_score(y_eval, <span class="op">-</span>iso2.score_samples(Z_eval))<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb13-16"><a href="#cb13-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC SPE (proper):              </span><span class="sc">{</span>roc_auc_score(y_eval, spe2)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>ROC AUC Isolation Forest (proper): 0.577
-ROC AUC SPE (proper):              0.594</code></pre>
-</div>
-</div>
-<p>The SPE in particular drops when evaluated properly: the PCA model reconstructs its own training runs better than new runs, so in the optimistic evaluation the normal runs looked “too normal” compared with the failed ones. Proper separation of training and evaluation data is just as important in unsupervised as in supervised learning.</p>
+<p>(a) For standardised data the eigenvalues add up to the number of variables, 5. The shares are 58 %, 24 %, 10 %, 6 % and 2 %; two components explain 82 %.</p>
+<p>(b) <span class="math inline">\(T^2 = 2.0^2/2.9 + (-1.5)^2/1.2\)</span> <span class="math inline">\(= 1.38 + 1.88 = 3.25\)</span>.</p>
+<p>(c) Yes. T² only measures how unusual the run is <em>within</em> the plane of the two components. A run that leaves the plane – a pattern the model of normal operation does not contain – shows up in the SPE.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -871,25 +982,118 @@ Solution to Exercise 2
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="10eeb31d" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>scores_s <span class="op">=</span> pca_k.transform(prep.transform(X))[:, :<span class="dv">2</span>]</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>plt.scatter(scores_s[:, <span class="dv">0</span>], scores_s[:, <span class="dv">1</span>], c<span class="op">=</span>(y <span class="op">==</span> <span class="dv">1</span>), cmap<span class="op">=</span><span class="st">"coolwarm"</span>, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"PC 1"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"PC 2"</span>)<span class="op">;</span> plt.title(<span class="st">"SECOM scores, red = fail"</span>)</span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<p>(a) Assignment: {1, 2, 3} and {8, 9, 13}; new centres 2 and 10. The next assignment is the same – converged after one step.</p>
+<p>(b) Step 1: {1, 2, 3} and {8, 9, 13, 40}, centres 2 and 17.5. Step 2: 8 and 9 are now closer to 2 than to 17.5 → {1, 2, 3, 8, 9} and {13, 40}, centres 4.6 and 26.5. Step 3: 13 moves too → {1, 2, 3, 8, 9, 13} and {40}, centres 6 and 40; nothing changes any more.</p>
+<p>The single distant point gets a cluster of its own, and the two natural groups are merged. k-means minimises squared distances, and the squared distance of 40 to any centre near the other points would dominate the sum. Distant points should therefore be examined – and possibly set aside – before clustering, as in the hydraulic example.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Possible reasons: (1) the measurements are summary values per run and may not capture the physical cause of the failure; (2) the failures may have several different causes, so there is no single “failure direction”; (3) many features are noise, and in high dimensions the distance to normal data grows for <em>every</em> point, which dilutes anomaly scores; (4) only about 100 failures are available, and labels may be noisy; (5) part of the failures may originate in later process steps that are not measured at all. More sensors do not help if they do not measure the right thing.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>(a) Data drift.</strong> The inputs change, although the process does not. It shows without any measured roughness: the force values leave the range of the training data, and the T² of a PCA model of the training inputs rises. Action: correct the sensor values or retrain with recalibrated data – and document sensor changes so that the model is checked after each one.</li>
+<li><strong>(b) Data drift.</strong> The new inputs lie outside the training range, so the model extrapolates. It shows in the inputs as well, for instance in a high SPE or simply in the diameter range. Action: measure the roughness of the new product, and use the model there only after retraining with these data.</li>
+<li><strong>(c) Concept drift.</strong> The inputs look unchanged; only the relationship between inputs and roughness has changed. It shows only in the outcomes: the measured roughness of regularly inspected parts deviates systematically from the prediction. Action: track the prediction error over time, retrain on recent data, and decide in advance which deviation triggers it.</li>
+</ul>
+<p>This is why monitoring needs both: checks of the inputs, which work without labels, and a regular comparison with measured outcomes.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="87245c3c" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> train_test_split</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>X_pass, X_fail <span class="op">=</span> X[y <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>], X[y <span class="op">==</span> <span class="dv">1</span>]</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>X_pass_tr, X_pass_te <span class="op">=</span> train_test_split(X_pass, test_size<span class="op">=</span><span class="fl">0.3</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
 <span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>Zall <span class="op">=</span> prep.transform(X)</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k_ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>):</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    lab <span class="op">=</span> KMeans(k_, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zall)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> pd.DataFrame({<span class="st">"cluster"</span>: lab, <span class="st">"fail"</span>: (y <span class="op">==</span> <span class="dv">1</span>).values})</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    per_cluster <span class="op">=</span> runs.groupby(<span class="st">"cluster"</span>)[<span class="st">"fail"</span>].agg([<span class="st">"size"</span>, <span class="st">"mean"</span>])   <span class="co"># runs and failure rate</span></span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k_<span class="sc">}</span><span class="ss">: runs per cluster </span><span class="sc">{</span>per_cluster[<span class="st">'size'</span>]<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">, "</span></span>
-<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"failure rate </span><span class="sc">{</span>per_cluster[<span class="st">'mean'</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">3</span>)<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>prep2 <span class="op">=</span> make_pipeline(SimpleImputer(strategy<span class="op">=</span><span class="st">"median"</span>), VarianceThreshold(<span class="fl">1e-8</span>), StandardScaler())</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>Z_tr <span class="op">=</span> prep2.fit_transform(X_pass_tr)</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>X_eval <span class="op">=</span> pd.concat([X_pass_te, X_fail])</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>y_eval <span class="op">=</span> np.r_[np.zeros(<span class="bu">len</span>(X_pass_te)), np.ones(<span class="bu">len</span>(X_fail))]</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>Z_eval <span class="op">=</span> prep2.transform(X_eval)</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>iso2 <span class="op">=</span> IsolationForest(n_estimators<span class="op">=</span><span class="dv">300</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(Z_tr)</span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a>pca2 <span class="op">=</span> PCA(k).fit(Z_tr)</span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>spe2 <span class="op">=</span> np.<span class="bu">sum</span>((Z_eval <span class="op">-</span> pca2.inverse_transform(pca2.transform(Z_eval)))<span class="op">**</span><span class="dv">2</span>, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC Isolation Forest (proper): </span><span class="sc">{</span>roc_auc_score(y_eval, <span class="op">-</span>iso2.score_samples(Z_eval))<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"ROC AUC SPE (proper):              </span><span class="sc">{</span>roc_auc_score(y_eval, spe2)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>ROC AUC Isolation Forest (proper): 0.577
+ROC AUC SPE (proper):              0.595</code></pre>
+</div>
+</div>
+<p>The SPE in particular drops when evaluated properly: the PCA model reconstructs its own training runs better than new runs, so in the optimistic evaluation the normal runs looked “too normal” compared with the failed ones. Proper separation of training and evaluation data is just as important in unsupervised as in supervised learning.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="10eeb31d" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>scores_s <span class="op">=</span> pca_k.transform(prep.transform(X))[:, :<span class="dv">2</span>]</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>plt.scatter(scores_s[:, <span class="dv">0</span>], scores_s[:, <span class="dv">1</span>], c<span class="op">=</span>(y <span class="op">==</span> <span class="dv">1</span>), cmap<span class="op">=</span><span class="st">"coolwarm"</span>, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.6</span>)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"PC 1"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"PC 2"</span>)<span class="op">;</span> plt.title(<span class="st">"SECOM scores, red = fail"</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>Zall <span class="op">=</span> prep.transform(X)</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k_ <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">2</span>, <span class="dv">7</span>):</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    lab <span class="op">=</span> KMeans(k_, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zall)</span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>    runs <span class="op">=</span> pd.DataFrame({<span class="st">"cluster"</span>: lab, <span class="st">"fail"</span>: (y <span class="op">==</span> <span class="dv">1</span>).values})</span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>    per_cluster <span class="op">=</span> runs.groupby(<span class="st">"cluster"</span>)[<span class="st">"fail"</span>].agg([<span class="st">"size"</span>, <span class="st">"mean"</span>])   <span class="co"># runs and failure rate</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"k = </span><span class="sc">{</span>k_<span class="sc">}</span><span class="ss">: runs per cluster </span><span class="sc">{</span>per_cluster[<span class="st">'size'</span>]<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">, "</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>          <span class="ss">f"failure rate </span><span class="sc">{</span>per_cluster[<span class="st">'mean'</span>]<span class="sc">.</span><span class="bu">round</span>(<span class="dv">3</span>)<span class="sc">.</span>tolist()<span class="sc">}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="09-unsupervised_files/figure-html/cell-10-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="09-unsupervised_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -901,36 +1105,36 @@ k = 5: runs per cluster [467, 664, 400, 4, 32], failure rate [0.06, 0.072, 0.05,
 k = 6: runs per cluster [241, 459, 439, 32, 392, 4], failure rate [0.137, 0.041, 0.055, 0.219, 0.051, 0.25]</code></pre>
 </div>
 </div>
-<p>The failed runs are scattered among the passed ones in the first two components. Most clusters have failure rates close to the overall rate of about 7 %. Always check the number of runs before interpreting a higher rate: the clusters of four or five unusual runs reach 20–25 % with a single failure. More interesting is a group of about 32 runs that appears from <span class="math inline">\(k = 4\)</span> on, with 7 failures (22 %), and for <span class="math inline">\(k = 6\)</span> a cluster of 241 runs with 14 %. Such groups are worth a closer look with the process engineers – for example, whether they belong to one period of production (Chapter 2: the failure rate fell from September on). Still, most failed runs lie in clusters with ordinary failure rates: the clustering does not separate failed from passed runs. The dominant sources of variation in SECOM (e.g.&nbsp;tool or recipe changes) are largely unrelated to the pass/fail outcome. Clustering finds the largest structure in the data – which need not be the structure we are interested in.</p>
+<p>The failed runs are scattered among the passed ones in the first two components. Most clusters have failure rates close to the overall rate of about 7 %. Always check the number of runs before interpreting a higher rate: the clusters of four or five unusual runs reach 20–25 % with a single failure. More interesting is a group of about 32 runs that appears from <span class="math inline">\(k = 4\)</span> on, with 7 failures (22 %), and for <span class="math inline">\(k = 6\)</span> a cluster of 241 runs with 14 %. Such groups are worth a closer look with the process engineers – for example, whether they belong to one period of production. Still, most failed runs lie in clusters with ordinary failure rates: the clustering does not separate failed from passed runs. The dominant sources of variation in SECOM (e.g.&nbsp;tool or recipe changes) are largely unrelated to the pass/fail outcome. Clustering finds the largest structure in the data – which need not be the structure we are interested in.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 3
+Solution to Exercise 7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="8847b8bf" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> zipfile.ZipFile(hz) <span class="im">as</span> z:</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>    ps <span class="op">=</span> {s: read_sensor(z, <span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">.txt"</span>) <span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"PS1"</span>, <span class="st">"PS2"</span>, <span class="st">"PS3"</span>, <span class="st">"PS4"</span>, <span class="st">"PS5"</span>, <span class="st">"PS6"</span>]}</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>feat_ps <span class="op">=</span> pd.DataFrame()</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, v <span class="kw">in</span> ps.items():</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_mean"</span>] <span class="op">=</span> v.mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_std"</span>] <span class="op">=</span> v.std(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_max"</span>] <span class="op">=</span> v.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>Zp <span class="op">=</span> StandardScaler().fit_transform(feat_ps)</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>lab_ps <span class="op">=</span> KMeans(<span class="dv">4</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zp)</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> adjusted_rand_score</span>
-<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"cooler"</span>, <span class="st">"valve"</span>, <span class="st">"pump_leak"</span>, <span class="st">"accumulator"</span>]:</span>
-<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>c<span class="sc">:12s}</span><span class="ss">: adjusted Rand index </span><span class="sc">{</span>adjusted_rand_score(profile[c], lab_ps)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="8847b8bf" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> zipfile.ZipFile(hz) <span class="im">as</span> z:</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    ps <span class="op">=</span> {s: read_sensor(z, <span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">.txt"</span>) <span class="cf">for</span> s <span class="kw">in</span> [<span class="st">"PS1"</span>, <span class="st">"PS2"</span>, <span class="st">"PS3"</span>, <span class="st">"PS4"</span>, <span class="st">"PS5"</span>, <span class="st">"PS6"</span>]}</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>feat_ps <span class="op">=</span> pd.DataFrame()</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> s, v <span class="kw">in</span> ps.items():</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_mean"</span>] <span class="op">=</span> v.mean(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_std"</span>] <span class="op">=</span> v.std(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    feat_ps[<span class="ss">f"</span><span class="sc">{</span>s<span class="sc">}</span><span class="ss">_max"</span>] <span class="op">=</span> v.<span class="bu">max</span>(axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>Zp <span class="op">=</span> StandardScaler().fit_transform(feat_ps)</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>lab_ps <span class="op">=</span> KMeans(<span class="dv">4</span>, n_init<span class="op">=</span><span class="dv">10</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit_predict(Zp)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> adjusted_rand_score</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> c <span class="kw">in</span> [<span class="st">"cooler"</span>, <span class="st">"valve"</span>, <span class="st">"pump_leak"</span>, <span class="st">"accumulator"</span>]:</span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>c<span class="sc">:12s}</span><span class="ss">: adjusted Rand index </span><span class="sc">{</span>adjusted_rand_score(profile[c], lab_ps)<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>cooler      : adjusted Rand index 0.584
 valve       : adjusted Rand index 0.033
@@ -938,23 +1142,7 @@ pump_leak   : adjusted Rand index 0.094
 accumulator : adjusted Rand index 0.039</code></pre>
 </div>
 </div>
-<p>The adjusted Rand index (0 = random agreement, 1 = identical grouping) shows which component condition the clusters reflect. Perhaps surprisingly, the clusters of the pressure features again reflect mainly the cooler and hardly the valve, pump or accumulator. The cooler condition changes the oil temperature and thus, probably through the viscosity of the oil, the pressures in the whole system – it is the dominant source of variation in these features. The valve condition is nevertheless contained in the pressure features: a supervised model predicts it with about 99 % accuracy (Chapter 10, Exercise 4). Clustering, however, finds only the largest structure in the data – as in Exercise 2. For a weaker effect, labels and a supervised model are needed.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 4
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Possible reasons: (1) the measurements are summary values per run and may not capture the physical cause of the failure; (2) the failures may have several different causes, so there is no single “failure direction”; (3) many features are noise, and in high dimensions the distance to normal data grows for <em>every</em> point, which dilutes anomaly scores; (4) only about 100 failures are available, and labels may be noisy; (5) part of the failures may originate in later process steps that are not measured at all. More sensors do not help if they do not measure the right thing.</p>
+<p>The adjusted Rand index (0 = random agreement, 1 = identical grouping) shows which component condition the clusters reflect. Perhaps surprisingly, the clusters of the pressure features again reflect mainly the cooler and hardly the valve, pump or accumulator. The cooler condition changes the oil temperature and thus, probably through the viscosity of the oil, the pressures in the whole system – it is the dominant source of variation in these features. The valve condition is nevertheless contained in the pressure features: a supervised model predicts it with about 99 % accuracy (Chapter 10, Exercise 6). Clustering, however, finds only the largest structure in the data – as in Exercise 6. For a weaker effect, labels and a supervised model are needed.</p>
 </div>
 </div>
 </div>

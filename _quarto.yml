@@ -8,6 +8,7 @@ book:
   author: "Prof. Dr. Maik Weber"
   date: today
   search: true
+  reader-mode: true        # Schalter in der Kopfleiste: blendet Inhaltsverzeichnisse links und rechts aus
   downloads: [pdf]          # PDF-Download-Button in der Seitenleiste
   # repo-url: https://github.com/<user>/<repo>   # sobald ein Repository existiert
   sidebar:
@@ -45,6 +46,10 @@ book:
     - datasets.qmd
     - references.qmd
 
+# Symbole der Übungen (✎ Pen and paper, ⌨ Coding): ersetzt die Unicode-Zeichen im Buch durch Icons
+filters:
+  - exercise-icons.lua
+
 # Dokument-Metadaten (auf oberster Ebene, damit {{< meta ... >}} sie findet)
 lang: en
 version: "0.2"
@@ -80,6 +85,8 @@ format:
     documentclass: scrreprt   # KOMA-Script
     include-in-header:
       text: |
+        % Bleistift-Symbol der Übungen (exercise-icons.lua)
+        \usepackage{pifont}
         % lange Codezeilen umbrechen statt über den Rand laufen lassen
         \usepackage{fvextra}
         \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,commandchars=\\\{\}}

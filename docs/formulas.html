@@ -149,9 +149,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="./Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -373,7 +378,10 @@ window.Quarto = {
   <li><a href="#classification" id="toc-classification" class="nav-link" data-scroll-target="#classification"><span class="header-section-number">B.8</span> Classification</a></li>
   <li><a href="#ensembles-and-interpretation" id="toc-ensembles-and-interpretation" class="nav-link" data-scroll-target="#ensembles-and-interpretation"><span class="header-section-number">B.9</span> Ensembles and interpretation</a></li>
   <li><a href="#unsupervised-learning" id="toc-unsupervised-learning" class="nav-link" data-scroll-target="#unsupervised-learning"><span class="header-section-number">B.10</span> Unsupervised learning</a></li>
-  <li><a href="#quantile-tables" id="toc-quantile-tables" class="nav-link" data-scroll-target="#quantile-tables"><span class="header-section-number">B.11</span> Quantile tables</a></li>
+  <li><a href="#signals" id="toc-signals" class="nav-link" data-scroll-target="#signals"><span class="header-section-number">B.11</span> Signals</a></li>
+  <li><a href="#time-series" id="toc-time-series" class="nav-link" data-scroll-target="#time-series"><span class="header-section-number">B.12</span> Time series</a></li>
+  <li><a href="#neural-networks" id="toc-neural-networks" class="nav-link" data-scroll-target="#neural-networks"><span class="header-section-number">B.13</span> Neural networks</a></li>
+  <li><a href="#quantile-tables" id="toc-quantile-tables" class="nav-link" data-scroll-target="#quantile-tables"><span class="header-section-number">B.14</span> Quantile tables</a></li>
   </ul>
 </nav>
     </div>
@@ -399,7 +407,7 @@ window.Quarto = {
 </header>
 
 
-<p>This appendix collects the formulas of the script, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.</p>
+<p>This appendix collects the formulas of the lecture notes, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.</p>
 <p>Notation: <span class="math inline">\(x_1, \dots, x_n\)</span> are observations, <span class="math inline">\(n\)</span> is the sample size, <span class="math inline">\(\bar x\)</span> the mean, <span class="math inline">\(\tilde x\)</span> the median and <span class="math inline">\(s\)</span> the sample standard deviation. <span class="math inline">\(\sum_i\)</span> runs over all observations.</p>
 <section id="describing-data" class="level2" data-number="B.1">
 <h2 data-number="B.1" class="anchored" data-anchor-id="describing-data"><span class="header-section-number">B.1</span> Describing data</h2>
@@ -826,38 +834,48 @@ window.Quarto = {
 <td>Ch. 7</td>
 </tr>
 <tr class="even">
+<td>Odds, log-odds, odds ratio</td>
+<td>odds <span class="math inline">\(= \dfrac{p}{1-p}\)</span>, <span class="math inline">\(\quad \ln\dfrac{p}{1-p} = \beta_0 + \beta^\top x\)</span>; one unit more of <span class="math inline">\(x_j\)</span> multiplies the odds by <span class="math inline">\(e^{\beta_j}\)</span></td>
+<td>Ch. 7</td>
+</tr>
+<tr class="odd">
 <td>Bernoulli likelihood</td>
 <td><span class="math inline">\(L = \prod_i p_i^{\,y_i}(1 - p_i)^{1 - y_i}\)</span></td>
 <td>Ch. 3, 7</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Log-loss (cross-entropy, two classes)</td>
 <td><span class="math inline">\(-\ln L = -\sum_i \big[y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\big]\)</span></td>
 <td>Ch. 7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Softmax and cross-entropy (<span class="math inline">\(K\)</span> classes)</td>
 <td><span class="math inline">\(p_k = \dfrac{e^{z_k}}{\sum_{j} e^{z_j}}\)</span>, <span class="math inline">\(\quad -\sum_i \ln p_{i,\,\text{true class}}\)</span></td>
 <td>Ch. 8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Gini impurity</td>
 <td><span class="math inline">\(G = 1 - \sum_k p_k^2\)</span>, <span class="math inline">\(\quad p_k\)</span>: share of class <span class="math inline">\(k\)</span> in a node</td>
 <td>Ch. 7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Accuracy, precision, recall</td>
 <td><span class="math inline">\(\dfrac{TP + TN}{\text{all}}\)</span>, <span class="math inline">\(\quad \dfrac{TP}{TP + FP}\)</span>, <span class="math inline">\(\quad \dfrac{TP}{TP + FN}\)</span></td>
 <td>Ch. 7</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>F1 score</td>
 <td><span class="math inline">\(F_1 = \dfrac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}\)</span></td>
 <td>Ch. 7</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Cost-optimal threshold (calibrated probabilities)</td>
 <td><span class="math inline">\(\dfrac{c_{FP}}{c_{FP} + c_{FN}}\)</span></td>
+<td>Ch. 7</td>
+</tr>
+<tr class="even">
+<td>Brier score</td>
+<td><span class="math inline">\(\dfrac{1}{n}\sum_i (p_i - y_i)^2\)</span>; constant prediction <span class="math inline">\(\bar y\)</span>: <span class="math inline">\(\bar y\,(1 - \bar y)\)</span></td>
 <td>Ch. 7</td>
 </tr>
 <tr class="odd">
@@ -943,11 +961,138 @@ window.Quarto = {
 <td>minimise <span class="math inline">\(\sum_{c=1}^{k} \sum_{i \in c} \lVert x_i - \mu_c \rVert^2\)</span>, <span class="math inline">\(\quad \mu_c\)</span>: centre (mean) of cluster <span class="math inline">\(c\)</span></td>
 <td>Ch. 9</td>
 </tr>
+<tr class="even">
+<td>Silhouette of point <span class="math inline">\(i\)</span></td>
+<td><span class="math inline">\(s_i = \dfrac{b_i - a_i}{\max(a_i, b_i)}\)</span>, <span class="math inline">\(\quad a_i\)</span>: mean distance to its own cluster, <span class="math inline">\(b_i\)</span>: to the nearest other cluster</td>
+<td>Ch. 9</td>
+</tr>
 </tbody>
 </table>
 </section>
-<section id="quantile-tables" class="level2" data-number="B.11">
-<h2 data-number="B.11" class="anchored" data-anchor-id="quantile-tables"><span class="header-section-number">B.11</span> Quantile tables</h2>
+<section id="signals" class="level2" data-number="B.11">
+<h2 data-number="B.11" class="anchored" data-anchor-id="signals"><span class="header-section-number">B.11</span> Signals</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Formula</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Nyquist frequency, aliasing</td>
+<td><span class="math inline">\(f_N = f_s/2\)</span>; a component at <span class="math inline">\(f_N &lt; f &lt; f_s\)</span> appears at <span class="math inline">\(\lvert f - f_s \rvert\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="even">
+<td>Discrete Fourier transform</td>
+<td><span class="math inline">\(X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i\,kn/N}\)</span>, <span class="math inline">\(\quad f_k = k\,f_s/N\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="odd">
+<td>Amplitude spectrum</td>
+<td><span class="math inline">\(A_k = 2\lvert X_k \rvert / N\)</span> for <span class="math inline">\(0 &lt; k &lt; N/2\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="even">
+<td>Frequency resolution</td>
+<td><span class="math inline">\(\Delta f = f_s/N = 1/T\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="odd">
+<td>Bearing fault frequencies</td>
+<td><span class="math inline">\(\text{BPFO}, \text{BPFI} = \dfrac{n_b f_r}{2}\left(1 \mp \dfrac{d}{D}\cos\phi\right)\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="even">
+<td>RMS, crest factor</td>
+<td><span class="math inline">\(\text{RMS} = \sqrt{\dfrac{1}{N}\sum_i x_i^2}\)</span>, <span class="math inline">\(\quad \text{crest factor} = \dfrac{\max_i \lvert x_i \rvert}{\text{RMS}}\)</span></td>
+<td>Ch. 10</td>
+</tr>
+<tr class="odd">
+<td>Excess kurtosis</td>
+<td><span class="math inline">\(\dfrac{m_4}{m_2^2} - 3\)</span>, <span class="math inline">\(\quad m_r = \dfrac{1}{N}\sum_i (x_i - \bar x)^r\)</span></td>
+<td>Ch. 10</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="time-series" class="level2" data-number="B.12">
+<h2 data-number="B.12" class="anchored" data-anchor-id="time-series"><span class="header-section-number">B.12</span> Time series</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Formula</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Autocorrelation at lag <span class="math inline">\(h\)</span></td>
+<td><span class="math inline">\(\rho(h) = \dfrac{\text{Cov}(y_t, y_{t-h})}{\text{Var}(y_t)}\)</span></td>
+<td>Ch. 11</td>
+</tr>
+<tr class="even">
+<td>Naive, seasonal naive forecast</td>
+<td><span class="math inline">\(\hat y_t = y_{t-1}\)</span>, <span class="math inline">\(\quad \hat y_t = y_{t-s}\)</span> (season length <span class="math inline">\(s\)</span>, e.g.&nbsp;7 days)</td>
+<td>Ch. 11</td>
+</tr>
+<tr class="odd">
+<td>Mean absolute percentage error</td>
+<td><span class="math inline">\(\text{MAPE} = \dfrac{1}{n}\sum_t \left\lvert \dfrac{y_t - \hat y_t}{y_t} \right\rvert\)</span></td>
+<td>Ch. 11</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="neural-networks" class="level2" data-number="B.13">
+<h2 data-number="B.13" class="anchored" data-anchor-id="neural-networks"><span class="header-section-number">B.13</span> Neural networks</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Quantity</th>
+<th>Formula</th>
+<th>Used in</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Neuron</td>
+<td><span class="math inline">\(a = \sigma(w^\top x + b)\)</span>; ReLU <span class="math inline">\(\sigma(z) = \max(0, z)\)</span>, sigmoid <span class="math inline">\(\sigma(z) = 1/(1 + e^{-z})\)</span></td>
+<td>Ch. 12</td>
+</tr>
+<tr class="even">
+<td>Gradient descent</td>
+<td><span class="math inline">\(\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}(\theta)\)</span>, <span class="math inline">\(\quad \eta\)</span>: learning rate</td>
+<td>Ch. 12</td>
+</tr>
+<tr class="odd">
+<td>Chain rule (backpropagation)</td>
+<td><span class="math inline">\(\dfrac{\partial \mathcal{L}}{\partial w} = \dfrac{\partial \mathcal{L}}{\partial \hat y} \cdot \dfrac{\partial \hat y}{\partial w}\)</span>, applied layer by layer from the output back to the input</td>
+<td>Ch. 12</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="quantile-tables" class="level2" data-number="B.14">
+<h2 data-number="B.14" class="anchored" data-anchor-id="quantile-tables"><span class="header-section-number">B.14</span> Quantile tables</h2>
 <p>Quantiles <span class="math inline">\(z_q\)</span> of the standard normal distribution:</p>
 <table class="caption-top table">
 <thead>
@@ -1698,7 +1843,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 </nav><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Source Code</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class="">
 <div class="sourceCode" id="cb1" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu"># Formula Collection {#sec-formulas}</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>This appendix collects the formulas of the script, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>This appendix collects the formulas of the lecture notes, ordered by task. It contains no explanations: what a formula means and when it applies is explained in the chapter named in the last column.</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Notation: $x_1, \dots, x_n$ are observations, $n$ is the sample size, $\bar x$ the mean, $\tilde x$ the median and $s$ the sample standard deviation. $\sum_i$ runs over all observations.</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -1796,61 +1941,92 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb1-98"><a href="#cb1-98" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
 <span id="cb1-99"><a href="#cb1-99" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
 <span id="cb1-100"><a href="#cb1-100" aria-hidden="true" tabindex="-1"></a>| Logistic regression | $P(y = 1 \mid x) = \dfrac{1}{1 + e^{-(\beta_0 + \beta^\top x)}}$ | Ch. 7 |</span>
-<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>| Bernoulli likelihood | $L = \prod_i p_i^{\,y_i}(1 - p_i)^{1 - y_i}$ | Ch. 3, 7 |</span>
-<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>| Log-loss (cross-entropy, two classes) | $-\ln L = -\sum_i \big<span class="co">[</span><span class="ot">y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\big</span><span class="co">]</span>$ | Ch. 7 |</span>
-<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>| Softmax and cross-entropy ($K$ classes) | $p_k = \dfrac{e^{z_k}}{\sum_{j} e^{z_j}}$, $\quad -\sum_i \ln p_{i,\,\text{true class}}$ | Ch. 8 |</span>
-<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>| Gini impurity | $G = 1 - \sum_k p_k^2$, $\quad p_k$: share of class $k$ in a node | Ch. 7 |</span>
-<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>| Accuracy, precision, recall | $\dfrac{TP + TN}{\text{all}}$, $\quad \dfrac{TP}{TP + FP}$, $\quad \dfrac{TP}{TP + FN}$ | Ch. 7 |</span>
-<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>| F1 score | $F_1 = \dfrac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}$ | Ch. 7 |</span>
-<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>| Cost-optimal threshold (calibrated probabilities) | $\dfrac{c_{FP}}{c_{FP} + c_{FN}}$ | Ch. 7 |</span>
-<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>| Balanced accuracy | mean of the recalls of all classes | Ch. 7, 8 |</span>
-<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a><span class="fu">## Ensembles and interpretation</span></span>
+<span id="cb1-101"><a href="#cb1-101" aria-hidden="true" tabindex="-1"></a>| Odds, log-odds, odds ratio | odds $= \dfrac{p}{1-p}$, $\quad \ln\dfrac{p}{1-p} = \beta_0 + \beta^\top x$; one unit more of $x_j$ multiplies the odds by $e^{\beta_j}$ | Ch. 7 |</span>
+<span id="cb1-102"><a href="#cb1-102" aria-hidden="true" tabindex="-1"></a>| Bernoulli likelihood | $L = \prod_i p_i^{\,y_i}(1 - p_i)^{1 - y_i}$ | Ch. 3, 7 |</span>
+<span id="cb1-103"><a href="#cb1-103" aria-hidden="true" tabindex="-1"></a>| Log-loss (cross-entropy, two classes) | $-\ln L = -\sum_i \big<span class="co">[</span><span class="ot">y_i \ln p_i + (1 - y_i)\ln(1 - p_i)\big</span><span class="co">]</span>$ | Ch. 7 |</span>
+<span id="cb1-104"><a href="#cb1-104" aria-hidden="true" tabindex="-1"></a>| Softmax and cross-entropy ($K$ classes) | $p_k = \dfrac{e^{z_k}}{\sum_{j} e^{z_j}}$, $\quad -\sum_i \ln p_{i,\,\text{true class}}$ | Ch. 8 |</span>
+<span id="cb1-105"><a href="#cb1-105" aria-hidden="true" tabindex="-1"></a>| Gini impurity | $G = 1 - \sum_k p_k^2$, $\quad p_k$: share of class $k$ in a node | Ch. 7 |</span>
+<span id="cb1-106"><a href="#cb1-106" aria-hidden="true" tabindex="-1"></a>| Accuracy, precision, recall | $\dfrac{TP + TN}{\text{all}}$, $\quad \dfrac{TP}{TP + FP}$, $\quad \dfrac{TP}{TP + FN}$ | Ch. 7 |</span>
+<span id="cb1-107"><a href="#cb1-107" aria-hidden="true" tabindex="-1"></a>| F1 score | $F_1 = \dfrac{2 \cdot \text{precision} \cdot \text{recall}}{\text{precision} + \text{recall}}$ | Ch. 7 |</span>
+<span id="cb1-108"><a href="#cb1-108" aria-hidden="true" tabindex="-1"></a>| Cost-optimal threshold (calibrated probabilities) | $\dfrac{c_{FP}}{c_{FP} + c_{FN}}$ | Ch. 7 |</span>
+<span id="cb1-109"><a href="#cb1-109" aria-hidden="true" tabindex="-1"></a>| Brier score | $\dfrac{1}{n}\sum_i (p_i - y_i)^2$; constant prediction $\bar y$: $\bar y\,(1 - \bar y)$ | Ch. 7 |</span>
+<span id="cb1-110"><a href="#cb1-110" aria-hidden="true" tabindex="-1"></a>| Balanced accuracy | mean of the recalls of all classes | Ch. 7, 8 |</span>
 <span id="cb1-111"><a href="#cb1-111" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
-<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
-<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>| Average of $B$ predictions (variance $\sigma^2$, pairwise correlation $\rho$) | $\text{Var} = \rho\,\sigma^2 + \dfrac{1 - \rho}{B}\,\sigma^2$ | Ch. 8 |</span>
-<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>| Gradient boosting | $F_m(x) = F_{m-1}(x) + \nu\,h_m(x)$, $\quad h_m$ fitted to the negative gradient of the loss; squared error: to the residuals $y_i - F_{m-1}(x_i)$ | Ch. 8 |</span>
-<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>| Permutation importance of feature $j$ | score on test data minus score after randomly shuffling feature $j$ | Ch. 8 |</span>
-<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a><span class="fu">## Unsupervised learning</span></span>
+<span id="cb1-112"><a href="#cb1-112" aria-hidden="true" tabindex="-1"></a><span class="fu">## Ensembles and interpretation</span></span>
+<span id="cb1-113"><a href="#cb1-113" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-114"><a href="#cb1-114" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
+<span id="cb1-115"><a href="#cb1-115" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-116"><a href="#cb1-116" aria-hidden="true" tabindex="-1"></a>| Average of $B$ predictions (variance $\sigma^2$, pairwise correlation $\rho$) | $\text{Var} = \rho\,\sigma^2 + \dfrac{1 - \rho}{B}\,\sigma^2$ | Ch. 8 |</span>
+<span id="cb1-117"><a href="#cb1-117" aria-hidden="true" tabindex="-1"></a>| Gradient boosting | $F_m(x) = F_{m-1}(x) + \nu\,h_m(x)$, $\quad h_m$ fitted to the negative gradient of the loss; squared error: to the residuals $y_i - F_{m-1}(x_i)$ | Ch. 8 |</span>
+<span id="cb1-118"><a href="#cb1-118" aria-hidden="true" tabindex="-1"></a>| Permutation importance of feature $j$ | score on test data minus score after randomly shuffling feature $j$ | Ch. 8 |</span>
 <span id="cb1-119"><a href="#cb1-119" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
-<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
-<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>| PCA scores of a standardised observation $z$ | $t = V_k^\top z$, $\quad V_k = <span class="co">[</span><span class="ot">v_1, \dots, v_k</span><span class="co">]</span>$: the first $k$ loadings | Ch. 9 |</span>
-<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>| Share of variance explained by component $j$ | $\lambda_j / p$, $\quad \lambda_j$: variance of the scores of component $j$, $p$: number of standardised variables | Ch. 9 |</span>
-<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>| Hotelling's T² | $T^2 = \sum_{j=1}^k \dfrac{t_j^2}{\lambda_j}$ | Ch. 9 |</span>
-<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>| Squared prediction error | $\text{SPE} = \lVert z - V_k t \rVert^2$ | Ch. 9 |</span>
-<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>| k-means | minimise $\sum_{c=1}^{k} \sum_{i \in c} \lVert x_i - \mu_c \rVert^2$, $\quad \mu_c$: centre (mean) of cluster $c$ | Ch. 9 |</span>
-<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a><span class="fu">## Quantile tables</span></span>
-<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a>Quantiles $z_q$ of the standard normal distribution:</span>
-<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a>| $q$ | 0.80 | 0.90 | 0.95 | 0.975 | 0.99 | 0.995 |</span>
-<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- | --- | --- | --- | --- |</span>
-<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>| $z_q$ | 0.84 | 1.28 | 1.64 | 1.96 | 2.33 | 2.58 |</span>
-<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>Quantiles $t_{\nu,\,q}$ of the t-distribution with $\nu$ degrees of freedom:</span>
-<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>| $\nu$ | $t_{\nu,\,0.95}$ | $t_{\nu,\,0.975}$ |</span>
-<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
-<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>| 1 | 6.31 | 12.71 |</span>
-<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a>| 2 | 2.92 | 4.30 |</span>
-<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a>| 3 | 2.35 | 3.18 |</span>
-<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a>| 4 | 2.13 | 2.78 |</span>
-<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a>| 5 | 2.02 | 2.57 |</span>
-<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a>| 6 | 1.94 | 2.45 |</span>
-<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a>| 7 | 1.89 | 2.36 |</span>
-<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>| 8 | 1.86 | 2.31 |</span>
-<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>| 9 | 1.83 | 2.26 |</span>
-<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a>| 10 | 1.81 | 2.23 |</span>
-<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a>| 15 | 1.75 | 2.13 |</span>
-<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a>| 20 | 1.72 | 2.09 |</span>
-<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a>| 30 | 1.70 | 2.04 |</span>
-<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a>| 50 | 1.68 | 2.01 |</span>
-<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a>| 100 | 1.66 | 1.98 |</span>
-<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a>| $\infty$ | 1.64 | 1.96 |</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
+<span id="cb1-120"><a href="#cb1-120" aria-hidden="true" tabindex="-1"></a><span class="fu">## Unsupervised learning</span></span>
+<span id="cb1-121"><a href="#cb1-121" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-122"><a href="#cb1-122" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
+<span id="cb1-123"><a href="#cb1-123" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-124"><a href="#cb1-124" aria-hidden="true" tabindex="-1"></a>| PCA scores of a standardised observation $z$ | $t = V_k^\top z$, $\quad V_k = <span class="co">[</span><span class="ot">v_1, \dots, v_k</span><span class="co">]</span>$: the first $k$ loadings | Ch. 9 |</span>
+<span id="cb1-125"><a href="#cb1-125" aria-hidden="true" tabindex="-1"></a>| Share of variance explained by component $j$ | $\lambda_j / p$, $\quad \lambda_j$: variance of the scores of component $j$, $p$: number of standardised variables | Ch. 9 |</span>
+<span id="cb1-126"><a href="#cb1-126" aria-hidden="true" tabindex="-1"></a>| Hotelling's T² | $T^2 = \sum_{j=1}^k \dfrac{t_j^2}{\lambda_j}$ | Ch. 9 |</span>
+<span id="cb1-127"><a href="#cb1-127" aria-hidden="true" tabindex="-1"></a>| Squared prediction error | $\text{SPE} = \lVert z - V_k t \rVert^2$ | Ch. 9 |</span>
+<span id="cb1-128"><a href="#cb1-128" aria-hidden="true" tabindex="-1"></a>| k-means | minimise $\sum_{c=1}^{k} \sum_{i \in c} \lVert x_i - \mu_c \rVert^2$, $\quad \mu_c$: centre (mean) of cluster $c$ | Ch. 9 |</span>
+<span id="cb1-129"><a href="#cb1-129" aria-hidden="true" tabindex="-1"></a>| Silhouette of point $i$ | $s_i = \dfrac{b_i - a_i}{\max(a_i, b_i)}$, $\quad a_i$: mean distance to its own cluster, $b_i$: to the nearest other cluster | Ch. 9 |</span>
+<span id="cb1-130"><a href="#cb1-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-131"><a href="#cb1-131" aria-hidden="true" tabindex="-1"></a><span class="fu">## Signals</span></span>
+<span id="cb1-132"><a href="#cb1-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-133"><a href="#cb1-133" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
+<span id="cb1-134"><a href="#cb1-134" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-135"><a href="#cb1-135" aria-hidden="true" tabindex="-1"></a>| Nyquist frequency, aliasing | $f_N = f_s/2$; a component at $f_N &lt; f &lt; f_s$ appears at $\lvert f - f_s \rvert$ | Ch. 10 |</span>
+<span id="cb1-136"><a href="#cb1-136" aria-hidden="true" tabindex="-1"></a>| Discrete Fourier transform | $X_k = \sum_{n=0}^{N-1} x_n\, e^{-2\pi i\,kn/N}$, $\quad f_k = k\,f_s/N$ | Ch. 10 |</span>
+<span id="cb1-137"><a href="#cb1-137" aria-hidden="true" tabindex="-1"></a>| Amplitude spectrum | $A_k = 2\lvert X_k \rvert / N$ for $0 &lt; k &lt; N/2$ | Ch. 10 |</span>
+<span id="cb1-138"><a href="#cb1-138" aria-hidden="true" tabindex="-1"></a>| Frequency resolution | $\Delta f = f_s/N = 1/T$ | Ch. 10 |</span>
+<span id="cb1-139"><a href="#cb1-139" aria-hidden="true" tabindex="-1"></a>| Bearing fault frequencies | $\text{BPFO}, \text{BPFI} = \dfrac{n_b f_r}{2}\left(1 \mp \dfrac{d}{D}\cos\phi\right)$ | Ch. 10 |</span>
+<span id="cb1-140"><a href="#cb1-140" aria-hidden="true" tabindex="-1"></a>| RMS, crest factor | $\text{RMS} = \sqrt{\dfrac{1}{N}\sum_i x_i^2}$, $\quad \text{crest factor} = \dfrac{\max_i \lvert x_i \rvert}{\text{RMS}}$ | Ch. 10 |</span>
+<span id="cb1-141"><a href="#cb1-141" aria-hidden="true" tabindex="-1"></a>| Excess kurtosis | $\dfrac{m_4}{m_2^2} - 3$, $\quad m_r = \dfrac{1}{N}\sum_i (x_i - \bar x)^r$ | Ch. 10 |</span>
+<span id="cb1-142"><a href="#cb1-142" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-143"><a href="#cb1-143" aria-hidden="true" tabindex="-1"></a><span class="fu">## Time series</span></span>
+<span id="cb1-144"><a href="#cb1-144" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-145"><a href="#cb1-145" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
+<span id="cb1-146"><a href="#cb1-146" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-147"><a href="#cb1-147" aria-hidden="true" tabindex="-1"></a>| Autocorrelation at lag $h$ | $\rho(h) = \dfrac{\text{Cov}(y_t, y_{t-h})}{\text{Var}(y_t)}$ | Ch. 11 |</span>
+<span id="cb1-148"><a href="#cb1-148" aria-hidden="true" tabindex="-1"></a>| Naive, seasonal naive forecast | $\hat y_t = y_{t-1}$, $\quad \hat y_t = y_{t-s}$ (season length $s$, e.g. 7 days) | Ch. 11 |</span>
+<span id="cb1-149"><a href="#cb1-149" aria-hidden="true" tabindex="-1"></a>| Mean absolute percentage error | $\text{MAPE} = \dfrac{1}{n}\sum_t \left\lvert \dfrac{y_t - \hat y_t}{y_t} \right\rvert$ | Ch. 11 |</span>
+<span id="cb1-150"><a href="#cb1-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-151"><a href="#cb1-151" aria-hidden="true" tabindex="-1"></a><span class="fu">## Neural networks</span></span>
+<span id="cb1-152"><a href="#cb1-152" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-153"><a href="#cb1-153" aria-hidden="true" tabindex="-1"></a>| Quantity | Formula | Used in |</span>
+<span id="cb1-154"><a href="#cb1-154" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-155"><a href="#cb1-155" aria-hidden="true" tabindex="-1"></a>| Neuron | $a = \sigma(w^\top x + b)$; ReLU $\sigma(z) = \max(0, z)$, sigmoid $\sigma(z) = 1/(1 + e^{-z})$ | Ch. 12 |</span>
+<span id="cb1-156"><a href="#cb1-156" aria-hidden="true" tabindex="-1"></a>| Gradient descent | $\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}(\theta)$, $\quad \eta$: learning rate | Ch. 12 |</span>
+<span id="cb1-157"><a href="#cb1-157" aria-hidden="true" tabindex="-1"></a>| Chain rule (backpropagation) | $\dfrac{\partial \mathcal{L}}{\partial w} = \dfrac{\partial \mathcal{L}}{\partial \hat y} \cdot \dfrac{\partial \hat y}{\partial w}$, applied layer by layer from the output back to the input | Ch. 12 |</span>
+<span id="cb1-158"><a href="#cb1-158" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-159"><a href="#cb1-159" aria-hidden="true" tabindex="-1"></a><span class="fu">## Quantile tables</span></span>
+<span id="cb1-160"><a href="#cb1-160" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-161"><a href="#cb1-161" aria-hidden="true" tabindex="-1"></a>Quantiles $z_q$ of the standard normal distribution:</span>
+<span id="cb1-162"><a href="#cb1-162" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-163"><a href="#cb1-163" aria-hidden="true" tabindex="-1"></a>| $q$ | 0.80 | 0.90 | 0.95 | 0.975 | 0.99 | 0.995 |</span>
+<span id="cb1-164"><a href="#cb1-164" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- | --- | --- | --- | --- |</span>
+<span id="cb1-165"><a href="#cb1-165" aria-hidden="true" tabindex="-1"></a>| $z_q$ | 0.84 | 1.28 | 1.64 | 1.96 | 2.33 | 2.58 |</span>
+<span id="cb1-166"><a href="#cb1-166" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-167"><a href="#cb1-167" aria-hidden="true" tabindex="-1"></a>Quantiles $t_{\nu,\,q}$ of the t-distribution with $\nu$ degrees of freedom:</span>
+<span id="cb1-168"><a href="#cb1-168" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-169"><a href="#cb1-169" aria-hidden="true" tabindex="-1"></a>| $\nu$ | $t_{\nu,\,0.95}$ | $t_{\nu,\,0.975}$ |</span>
+<span id="cb1-170"><a href="#cb1-170" aria-hidden="true" tabindex="-1"></a>| --- | --- | --- |</span>
+<span id="cb1-171"><a href="#cb1-171" aria-hidden="true" tabindex="-1"></a>| 1 | 6.31 | 12.71 |</span>
+<span id="cb1-172"><a href="#cb1-172" aria-hidden="true" tabindex="-1"></a>| 2 | 2.92 | 4.30 |</span>
+<span id="cb1-173"><a href="#cb1-173" aria-hidden="true" tabindex="-1"></a>| 3 | 2.35 | 3.18 |</span>
+<span id="cb1-174"><a href="#cb1-174" aria-hidden="true" tabindex="-1"></a>| 4 | 2.13 | 2.78 |</span>
+<span id="cb1-175"><a href="#cb1-175" aria-hidden="true" tabindex="-1"></a>| 5 | 2.02 | 2.57 |</span>
+<span id="cb1-176"><a href="#cb1-176" aria-hidden="true" tabindex="-1"></a>| 6 | 1.94 | 2.45 |</span>
+<span id="cb1-177"><a href="#cb1-177" aria-hidden="true" tabindex="-1"></a>| 7 | 1.89 | 2.36 |</span>
+<span id="cb1-178"><a href="#cb1-178" aria-hidden="true" tabindex="-1"></a>| 8 | 1.86 | 2.31 |</span>
+<span id="cb1-179"><a href="#cb1-179" aria-hidden="true" tabindex="-1"></a>| 9 | 1.83 | 2.26 |</span>
+<span id="cb1-180"><a href="#cb1-180" aria-hidden="true" tabindex="-1"></a>| 10 | 1.81 | 2.23 |</span>
+<span id="cb1-181"><a href="#cb1-181" aria-hidden="true" tabindex="-1"></a>| 15 | 1.75 | 2.13 |</span>
+<span id="cb1-182"><a href="#cb1-182" aria-hidden="true" tabindex="-1"></a>| 20 | 1.72 | 2.09 |</span>
+<span id="cb1-183"><a href="#cb1-183" aria-hidden="true" tabindex="-1"></a>| 30 | 1.70 | 2.04 |</span>
+<span id="cb1-184"><a href="#cb1-184" aria-hidden="true" tabindex="-1"></a>| 50 | 1.68 | 2.01 |</span>
+<span id="cb1-185"><a href="#cb1-185" aria-hidden="true" tabindex="-1"></a>| 100 | 1.66 | 1.98 |</span>
+<span id="cb1-186"><a href="#cb1-186" aria-hidden="true" tabindex="-1"></a>| $\infty$ | 1.64 | 1.96 |</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -370,16 +375,16 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#bagging-and-random-forests" id="toc-bagging-and-random-forests" class="nav-link" data-scroll-target="#bagging-and-random-forests"><span class="header-section-number">8.1.1</span> Bagging and random forests</a></li>
   <li><a href="#boosting" id="toc-boosting" class="nav-link" data-scroll-target="#boosting"><span class="header-section-number">8.1.2</span> Boosting</a></li>
+  <li><a href="#tuning-hyperparameters" id="toc-tuning-hyperparameters" class="nav-link" data-scroll-target="#tuning-hyperparameters"><span class="header-section-number">8.1.3</span> Tuning hyperparameters</a></li>
   </ul></li>
   <li><a href="#multi-class-problems" id="toc-multi-class-problems" class="nav-link" data-scroll-target="#multi-class-problems"><span class="header-section-number">8.2</span> Multi-class problems</a></li>
   <li><a href="#interpreting-models" id="toc-interpreting-models" class="nav-link" data-scroll-target="#interpreting-models"><span class="header-section-number">8.3</span> Interpreting models</a></li>
   <li><a href="#live-coding-steel-plate-faults" id="toc-live-coding-steel-plate-faults" class="nav-link" data-scroll-target="#live-coding-steel-plate-faults"><span class="header-section-number">8.4</span> Live coding: steel plate faults</a></li>
   <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">8.5</span> Back to the decision</a></li>
-  <li><a href="#extension-shap-values" id="toc-extension-shap-values" class="nav-link" data-scroll-target="#extension-shap-values"><span class="header-section-number">8.6</span> Extension: SHAP values</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.7</span> Summary</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">8.8</span> Exercises</a>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">8.6</span> Summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">8.7</span> Exercises</a>
   <ul class="collapse">
-  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">8.8.1</span> Solutions</a></li>
+  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">8.7.1</span> Solutions</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -389,7 +394,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../notebooks/06-model-selection.html">Part C – Prediction and Monitoring</a></li><li class="breadcrumb-item"><a href="../notebooks/08-ensembles.html"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Ensembles and Interpretability</span></a></li></ol></nav>
 <div class="quarto-title">
-<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Ensembles and Interpretability</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
+<h1 class="title"><span class="chapter-number">8</span>&nbsp; <span class="chapter-title">Ensembles and Interpretability</span></h1>
 </div>
 
 
@@ -412,15 +417,14 @@ window.Quarto = {
 <p><strong>Scenario: which defects can be classified automatically?</strong></p>
 <p>The automatic inspection line of a steel mill detects surface defects reliably, but a human inspector still has to assign every defect to a defect class – the class decides whether a plate is reworked, downgraded or scrapped. The inspectors are overloaded. The quality manager proposes to let a model classify those defect classes it recognises reliably and to send only the rest to the inspectors. “Reliable” means: precision and recall of at least 90 % for that class.</p>
 <p><strong>Your decision:</strong> Which defect classes may be classified automatically, and how much inspector workload does that save?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
 <li>explain bagging and boosting and why they improve on a single tree,</li>
 <li>train random forests and gradient boosting models and tune their hyperparameters with cross-validated search,</li>
 <li>solve and evaluate multi-class problems,</li>
-<li>interpret models with permutation importance and partial dependence plots, knowing their limitations,</li>
-<li>(extension) explain individual predictions with SHAP values.</li>
+<li>interpret models with permutation importance and partial dependence plots, knowing their limitations.</li>
 </ul>
 <p><strong>Course goal.</strong> This chapter contributes to step 4 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: build and validate prediction and monitoring models.</p>
 <p><strong>Datasets in this chapter</strong></p>
@@ -455,7 +459,7 @@ Definition: Bagging and random forest
 <p><strong>Bagging</strong> (bootstrap aggregating) trains <span class="math inline">\(B\)</span> models on <span class="math inline">\(B\)</span> bootstrap samples of the training data and averages their predictions (regression) or takes a majority vote (classification). A <strong>random forest</strong> is bagging with decision trees plus one additional trick: at each split, only a random subset of the features (e.g.&nbsp;<span class="math inline">\(\sqrt{p}\)</span> of <span class="math inline">\(p\)</span> features) is considered. This decorrelates the trees and makes the averaging more effective.</p>
 </div>
 </div>
-<p>Why the extra randomness helps: averaging <span class="math inline">\(B\)</span> predictions with variance <span class="math inline">\(\sigma^2\)</span> and pairwise correlation <span class="math inline">\(\rho\)</span> gives a variance of <span class="math inline">\(\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2\)</span>. More trees reduce only the second term; reducing the correlation <span class="math inline">\(\rho\)</span> between the trees reduces the first. Random forests have few critical hyperparameters, rarely overfit when more trees are added, and provide a free validation estimate: each tree did not see about a third of the data (<em>out-of-bag</em> samples), on which it can be evaluated.</p>
+<p>Why the extra randomness helps: averaging <span class="math inline">\(B\)</span> predictions with variance <span class="math inline">\(\sigma^2\)</span> and pairwise correlation <span class="math inline">\(\rho\)</span> gives a variance of <span class="math inline">\(\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2\)</span>. More trees reduce only the second term; reducing the correlation <span class="math inline">\(\rho\)</span> between the trees reduces the first. Random forests have few critical hyperparameters and rarely overfit when more trees are added.</p>
 </section>
 <section id="boosting" class="level3" data-number="8.1.2">
 <h3 data-number="8.1.2" class="anchored" data-anchor-id="boosting"><span class="header-section-number">8.1.2</span> Boosting</h3>
@@ -469,10 +473,21 @@ Definition: Gradient boosting
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Gradient boosting builds the model step by step: <span class="math display">\[F_m(x) = F_{m-1}(x) + \nu\, h_m(x),\]</span> where each new tree <span class="math inline">\(h_m\)</span> is fitted to the <strong>negative gradient</strong> of the loss with respect to the current predictions <span class="math inline">\(F_{m-1}(x_i)\)</span>: for each training point, it states in which direction and how strongly the prediction must change to reduce the loss. For the squared error <span class="math inline">\(\frac12 (y_i - F)^2\)</span>, the negative gradient is simply the <strong>residual</strong> <span class="math inline">\(y_i - F_{m-1}(x_i)\)</span>. The <strong>learning rate</strong> <span class="math inline">\(0 &lt; \nu \le 1\)</span> shrinks each step.</p>
+<p>Gradient boosting builds the model step by step. It starts with a constant <span class="math inline">\(F_0\)</span>, e.g.&nbsp;the mean of the target, and then adds one tree after another: <span class="math display">\[F_m(x) = F_{m-1}(x) + \nu\, h_m(x).\]</span> Each new tree <span class="math inline">\(h_m\)</span> is fitted to the <strong>residuals</strong> <span class="math inline">\(y_i - F_{m-1}(x_i)\)</span> of the current model – to what the model still gets wrong. The <strong>learning rate</strong> <span class="math inline">\(0 &lt; \nu \le 1\)</span> shrinks each step, so that no single tree dominates.</p>
 </div>
 </div>
-<p>Boosting uses shallow trees (depth 3–8) that individually are weak, and reduces mainly the bias. Unlike random forests, boosting <em>can</em> overfit if too many trees are added; the number of trees, the learning rate and the tree depth must be tuned together, typically with <strong>early stopping</strong>: part of the training data is held out as validation data, and no more trees are added once the validation score stops improving. Modern implementations (scikit-learn’s <code>HistGradientBoostingClassifier</code>, XGBoost, LightGBM) are very fast and handle missing values natively.</p>
+<p><a href="#fig-boosting" class="quarto-xref">Figure&nbsp;<span>8.2</span></a> shows the first steps for one input. The first tree only roughly separates high and low values; each further tree corrects the remaining residuals a little. For other losses, such as the log-loss in classification, the tree is fitted to the <em>negative gradient</em> of the loss with respect to the current prediction – hence the name; for the squared error, the negative gradient is exactly the residual.</p>
+<div id="fig-boosting" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-boosting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/boosting-steps.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-boosting-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;8.2: Gradient boosting step by step: trees of depth 2, learning rate 0.5. Orange lines are the residuals that the next tree is fitted to. After a few trees, the model follows the trend; after 50 trees, it also follows the noise of single points – the training error keeps falling, but the model overfits.
+</figcaption>
+</figure>
+</div>
+<p>Boosting uses shallow trees (depth 3–8) that individually are weak, and reduces mainly the bias. Unlike random forests, boosting <em>can</em> overfit if too many trees are added (<a href="#fig-boosting" class="quarto-xref">Figure&nbsp;<span>8.2</span></a>, right); the number of trees, the learning rate and the tree depth must be tuned together, typically with <strong>early stopping</strong>: part of the training data is held out as validation data, and no more trees are added once the validation score stops improving. Modern implementations (scikit-learn’s <code>HistGradientBoostingClassifier</code>, XGBoost, LightGBM) are very fast and handle missing values natively.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -486,6 +501,10 @@ Engineering practice: which method first?
 <p>For a new tabular problem, a random forest with default settings is a robust first model that needs almost no tuning. Gradient boosting is often a few percent more accurate but requires tuning. A linear or logistic model remains the essential baseline – if the ensemble is only marginally better, the simpler model may be preferable for transparency.</p>
 </div>
 </div>
+</section>
+<section id="tuning-hyperparameters" class="level3" data-number="8.1.3">
+<h3 data-number="8.1.3" class="anchored" data-anchor-id="tuning-hyperparameters"><span class="header-section-number">8.1.3</span> Tuning hyperparameters</h3>
+<p>Settings such as the number of trees, the tree depth or the learning rate are <strong>hyperparameters</strong>: they are chosen before fitting, not estimated from the data. To tune them, we try candidate settings and compare their cross-validation scores (Chapter 6). <strong>Grid search</strong> (<code>GridSearchCV</code>) tries every combination of a few values per hyperparameter – with three hyperparameters and five values each, that is already 125 settings, each fitted <span class="math inline">\(k\)</span> times. <strong>Random search</strong> (<code>RandomizedSearchCV</code>) tries a fixed number of random combinations instead and usually finds an equally good setting, because only a few hyperparameters really matter. Two rules apply: the cross-validation score of the best setting is slightly optimistic, because it was selected among many – report the error of the chosen model on a separate test set; and compare a gain with the spread across folds before concluding that tuning was worthwhile (Exercise 4).</p>
 </section>
 </section>
 <section id="multi-class-problems" class="level2" data-number="8.2">
@@ -526,7 +545,7 @@ Pitfall: importance is not causality – and correlated features share importanc
 <div id="45c7b305" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Setup: works locally and in Google Colab</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> importlib.util, subprocess, sys</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pkg <span class="kw">in</span> [<span class="st">"ucimlrepo"</span>, <span class="st">"shap"</span>]:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pkg <span class="kw">in</span> [<span class="st">"ucimlrepo"</span>]:</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(pkg) <span class="kw">is</span> <span class="va">None</span>:</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, pkg], check<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -584,7 +603,7 @@ random forest                    balanced accuracy = 0.750 ± 0.019
 gradient boosting                balanced accuracy = 0.785 ± 0.022</code></pre>
 </div>
 </div>
-<p><strong>Discussion.</strong> Both ensembles clearly outperform the logistic regression baseline. The standard deviation across folds indicates how much of the difference between the ensembles is real – differences smaller than this spread should not be over-interpreted. With seven classes, guessing would reach a balanced accuracy of about 1/7 ≈ 0.14. Gradient boosting reaches the highest score, about 3.5 percentage points ahead of the random forest – more than the fold-to-fold spread, so probably a real but small advantage. We nevertheless continue with the random forest, the robust default that needs no tuning; Exercise 1 checks whether gradient boosting would change the decision.</p>
+<p><strong>Discussion.</strong> Both ensembles clearly outperform the logistic regression baseline. The standard deviation across folds indicates how much of the difference between the ensembles is real – differences smaller than this spread should not be over-interpreted. With seven classes, guessing would reach a balanced accuracy of about 1/7 ≈ 0.14. Gradient boosting reaches the highest score, about 3.5 percentage points ahead of the random forest – more than the fold-to-fold spread, so probably a real but small advantage. We nevertheless continue with the random forest, the robust default that needs no tuning; Exercise 4 checks whether gradient boosting would change the decision.</p>
 <div id="81f92554" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> classification_report, ConfusionMatrixDisplay</span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -657,7 +676,8 @@ weighted avg      0.800     0.792     0.793       486
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> The importance ranking tells us which measurements the model relies on – for steel defects typically luminosity and geometry features as well as the steel type and plate thickness. The partial dependence plot shows <em>how</em> the predicted probability of one class changes along the most important continuous feature. Look for thresholds: a steep step suggests a physical limit or a property of the inspection system worth discussing with the process engineers.</p>
+<p><strong>Discussion.</strong> One feature stands out: shuffling <code>Length_of_Conveyer</code> lowers the balanced accuracy by almost 0.1 – about three times as much as any other feature. Next come the plate thickness, the steel type (<code>TypeOfSteel_A300</code>, <code>TypeOfSteel_A400</code>), shape indices of the defect (<code>Edges_Y_Index</code>, <code>Square_Index</code>) and its position on the plate (<code>Y_Minimum</code>, <code>Y_Maximum</code>). The luminosity features, which describe how the defect looks in the image, are not among the ten most important ones.</p>
+<p>Should the plant shorten its conveyors, then? The partial dependence plot suggests a different explanation. It shows no smooth physical trend: the predicted probability of <em>Bumps</em> changes by only a few percentage points, in steps, and the marks at the bottom – the deciles of the data – cluster at a few conveyor lengths. The conveyor length probably identifies the production line, and the lines differ in products, steel grades and typical defects. The model uses the length as a label for the line, not as a cause (Exercise 3): importance shows what a model relies on, not why defects occur.</p>
 </section>
 <section id="back-to-the-decision" class="level2" data-number="8.5">
 <h2 data-number="8.5" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">8.5</span> Back to the decision</h2>
@@ -684,38 +704,29 @@ Z_Scratch          0.93    0.81          48     False
 Decision: automate ['K_Scratch', 'Stains'] – about 24% of the defects would no longer need an inspector.</code></pre>
 </div>
 </div>
-<p>With only a few dozen test cases per class, precision and recall are themselves uncertain – a class that just passes the 90 % mark should be monitored closely after go-live, for example by having inspectors check a random sample of automatically classified plates. Classes that fail the criterion are good candidates for better labels or additional features.</p>
+<p>Two classes pass the criterion: <em>K_Scratch</em> (precision 0.97, recall 0.91) and <em>Stains</em> (1.00 and 0.94). Together they make up about 24 % of the defects – roughly one in four defects would no longer need an inspector. <em>Z_Scratch</em> misses the criterion only because of its recall (0.81); all other classes clearly miss it.</p>
+<p>Both classes pass narrowly: the random forest detects 89 of the 98 <em>K_Scratch</em> and 17 of the 18 <em>Stains</em> defects in the test set, and one more missed defect would push the recall of either class below 90 %.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Recommendation to the quality manager
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommendation:</strong> classify <em>K_Scratch</em> and <em>Stains</em> automatically – about a quarter of the defects; all other classes stay with the inspectors. The recommendation is conditional: both classes pass the 90 % criterion only narrowly.</li>
+<li><strong>Uncertainty:</strong> the test set contains only 98 <em>K_Scratch</em> and 18 <em>Stains</em> defects, so precision and recall are uncertain themselves. In operation, inspectors should check a random sample of the automatically classified plates.</li>
+<li><strong>Assumptions:</strong> the defects of the test set represent future production, and the classes assigned by the inspectors are correct.</li>
+<li><strong>Next step:</strong> check whether tuned gradient boosting (Exercise 4) or better features lift <em>Z_Scratch</em> above the criterion.</li>
+</ul>
+</div>
+</div>
 </section>
-<section id="extension-shap-values" class="level2" data-number="8.6">
-<h2 data-number="8.6" class="anchored" data-anchor-id="extension-shap-values"><span class="header-section-number">8.6</span> Extension: SHAP values</h2>
-<p><em>Extension – optional material, not required for the exam.</em></p>
-<p>SHAP (<em>SHapley Additive exPlanations</em>) distributes a single prediction among the features, based on the Shapley value from cooperative game theory: each feature receives its average marginal contribution over all possible orders in which features could be added. The contributions add up exactly to the difference between the prediction and the average prediction. SHAP answers the question: <em>why</em> did the model classify <strong>this</strong> plate as K_Scratch?</p>
-<div id="2b6c5259" class="cell" data-execution_count="8">
-<details class="code-fold">
-<summary>Code</summary>
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> shap</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>explainer <span class="op">=</span> shap.TreeExplainer(rf)</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>sv <span class="op">=</span> explainer(X_test.iloc[:<span class="dv">200</span>])</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>cls <span class="op">=</span> <span class="bu">list</span>(rf.classes_).index(<span class="st">"K_Scratch"</span>)      <span class="co"># position of the class K_Scratch in the model</span></span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"SHAP values for class:"</span>, rf.classes_[cls])</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>shap.plots.beeswarm(sv[:, :, cls], max_display<span class="op">=</span><span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>SHAP values for class: K_Scratch</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="08-ensembles_files/figure-html/cell-9-output-2.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>Each dot is one plate; its horizontal position is the contribution of the feature to the K_Scratch score, its colour the feature value. Features at the top have the largest overall influence. Unlike permutation importance, the beeswarm plot also shows the <em>direction</em> of the effect.</p>
-</section>
-<section id="summary" class="level2" data-number="8.7">
-<h2 data-number="8.7" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.7</span> Summary</h2>
+<section id="summary" class="level2" data-number="8.6">
+<h2 data-number="8.6" class="anchored" data-anchor-id="summary"><span class="header-section-number">8.6</span> Summary</h2>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -735,21 +746,24 @@ Key takeaways
 </div>
 </div>
 </section>
-<section id="exercises" class="level2" data-number="8.8">
-<h2 data-number="8.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">8.8</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="8.7">
+<h2 data-number="8.7" class="anchored" data-anchor-id="exercises"><span class="header-section-number">8.7</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Tune <code>max_depth</code>, <code>learning_rate</code> and <code>max_iter</code> of the gradient boosting model with <code>RandomizedSearchCV</code>. How much does the tuning gain compared with the default? Then repeat the decision of the live coding with the tuned model: which classes could be automated now? <em>Useful:</em> <code>search.best_estimator_</code> is the tuned model, refitted on all training data; <code>precision_recall_fscore_support</code> from the live coding.</li>
-<li>Which fault classes are confused most often? Look at the row-normalised confusion matrix and discuss whether the confusions are plausible. <em>Useful:</em> the confusion matrix of the live coding.</li>
-<li>Compare impurity-based importance (<code>rf.feature_importances_</code>) with permutation importance. Why can they differ? <em>Useful:</em> <code>pd.DataFrame({...}).rank(ascending=False)</code> ranks both importances.</li>
-<li>Train the random forest with <code>class_weight="balanced"</code>. How do the recalls of the rare classes <em>Dirtiness</em> and <em>Stains</em> change? <em>Useful:</em> <code>recall_score(y_test, y_pred, average=None, labels=rf.classes_)</code> (<code>sklearn.metrics</code>) gives one recall per class.</li>
-<li>(Extension) Explain one single prediction with a SHAP waterfall plot, as you would to a quality engineer. <em>Useful:</em> <code>shap.plots.waterfall(sv[i, :, k])</code> for plate <code>i</code> and class number <code>k</code>, with <code>sv</code> from the extension.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Each tree of an ensemble has a prediction variance of <span class="math inline">\(\sigma^2 = 4\)</span>, and two trees are correlated with <span class="math inline">\(\rho = 0.25\)</span>. Compute the variance of the average of <span class="math inline">\(B\)</span> = 1, 10 and 100 trees. What is the limit for very many trees, and how does a random forest lower it?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Three training points have <span class="math inline">\(x\)</span> = 1, 2, 3 and <span class="math inline">\(y\)</span> = 2, 4, 9. Gradient boosting with squared error starts with the mean of <span class="math inline">\(y\)</span> as prediction. The first tree has one split, between <span class="math inline">\(x = 2\)</span> and <span class="math inline">\(x = 3\)</span>, and predicts the mean residual on each side. With the learning rate <span class="math inline">\(\nu = 0.5\)</span>, compute (a) the residuals of the start model, (b) the predictions of the first tree, (c) the model after the first tree and its residuals.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> In a model for surface defects, permutation importance ranks the length of the conveyor first. The production manager concludes: “Shorten the conveyor, and the defects will decrease.” What do you answer?</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Tune <code>max_depth</code>, <code>learning_rate</code> and <code>max_iter</code> of the gradient boosting model with <code>RandomizedSearchCV</code>. How much does the tuning gain compared with the default? Then repeat the decision of the live coding with the tuned model: which classes could be automated now? <em>Useful:</em> <code>search.best_estimator_</code> is the tuned model, refitted on all training data; <code>precision_recall_fscore_support</code> from the live coding.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Which fault classes are confused most often? Look at the row-normalised confusion matrix and discuss whether the confusions are plausible. <em>Useful:</em> the confusion matrix of the live coding.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compare impurity-based importance (<code>rf.feature_importances_</code>) with permutation importance. Why can they differ? <em>Useful:</em> <code>pd.DataFrame({...}).rank(ascending=False)</code> ranks both importances.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Train the random forest with <code>class_weight="balanced"</code>. How do the recalls of the rare classes <em>Dirtiness</em> and <em>Stains</em> change? <em>Useful:</em> <code>recall_score(y_test, y_pred, average=None, labels=rf.classes_)</code> (<code>sklearn.metrics</code>) gives one recall per class.</li>
 </ol>
 </div>
-<section id="solutions" class="level3" data-number="8.8.1">
-<h3 data-number="8.8.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">8.8.1</span> Solutions</h3>
+<section id="solutions" class="level3" data-number="8.7.1">
+<h3 data-number="8.7.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">8.7.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -758,32 +772,83 @@ Solution to Exercise 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a7267e33" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> RandomizedSearchCV</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> loguniform, randint</span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> RandomizedSearchCV(</span>
-<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>    HistGradientBoostingClassifier(random_state<span class="op">=</span><span class="dv">0</span>),</span>
-<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"learning_rate"</span>: loguniform(<span class="fl">0.01</span>, <span class="fl">0.3</span>), <span class="st">"max_depth"</span>: randint(<span class="dv">2</span>, <span class="dv">10</span>),</span>
-<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>     <span class="st">"max_iter"</span>: randint(<span class="dv">100</span>, <span class="dv">600</span>), <span class="st">"l2_regularization"</span>: loguniform(<span class="fl">1e-4</span>, <span class="dv">1</span>)},</span>
-<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    n_iter<span class="op">=</span><span class="dv">25</span>, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"balanced_accuracy"</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
-<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>search.fit(X_train, y_train)</span>
-<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"best parameters:"</span>, search.best_params_)</span>
-<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CV balanced accuracy: tuned </span><span class="sc">{</span>search<span class="sc">.</span>best_score_<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>With <span class="math inline">\(\text{Var} = \rho\,\sigma^2 + \frac{1-\rho}{B}\,\sigma^2\)</span>: <span class="math inline">\(B = 1\)</span>: 4; <span class="math inline">\(B = 10\)</span>: <span class="math inline">\(1 + 0.3 = 1.3\)</span>; <span class="math inline">\(B = 100\)</span>: <span class="math inline">\(1 + 0.03 = 1.03\)</span>.</p>
+<p>For very many trees, the second term vanishes and the variance approaches <span class="math inline">\(\rho\,\sigma^2 = 1\)</span>: more trees cannot remove the part that all trees share. A random forest lowers <span class="math inline">\(\rho\)</span> by training each tree on a bootstrap sample and by letting each split choose only from a random subset of the features (<code>max_features</code>).</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) Start model <span class="math inline">\(F_0 = (2 + 4 + 9)/3 = 5\)</span>; residuals <span class="math inline">\(-3,\ -1,\ 4\)</span>.</p>
+<p>(b) Left of the split, the mean residual is <span class="math inline">\((-3 - 1)/2 = -2\)</span>; right of it, 4. The tree predicts <span class="math inline">\(-2,\ -2,\ 4\)</span>.</p>
+<p>(c) <span class="math inline">\(F_1 = 5 + 0.5 \cdot (-2,\ -2,\ 4) = (4,\ 4,\ 7)\)</span>; residuals <span class="math inline">\(-2,\ 0,\ 2\)</span>. The sum of squared residuals falls from 26 to 8. The learning rate makes each tree correct only half of what it could – many small steps generalise better than a few large ones.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Permutation importance shows how much the <em>model</em> relies on a feature for its predictions, not what causes the defects. The conveyor length may stand for something else: for instance, longer conveyors may belong to a particular line, product or steel grade (a confounder). In addition, correlated features share or swap their importance. Whether a shorter conveyor reduces defects can only be shown by an experiment in which the length is changed deliberately – or by a physical explanation that is then tested.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="a7267e33" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> RandomizedSearchCV</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> loguniform, randint</span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>search <span class="op">=</span> RandomizedSearchCV(</span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    HistGradientBoostingClassifier(random_state<span class="op">=</span><span class="dv">0</span>),</span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    {<span class="st">"learning_rate"</span>: loguniform(<span class="fl">0.01</span>, <span class="fl">0.3</span>), <span class="st">"max_depth"</span>: randint(<span class="dv">2</span>, <span class="dv">10</span>),</span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>     <span class="st">"max_iter"</span>: randint(<span class="dv">100</span>, <span class="dv">600</span>), <span class="st">"l2_regularization"</span>: loguniform(<span class="fl">1e-4</span>, <span class="dv">1</span>)},</span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>    n_iter<span class="op">=</span><span class="dv">25</span>, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"balanced_accuracy"</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>search.fit(X_train, y_train)</span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"best parameters:"</span>, search.best_params_)</span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CV balanced accuracy: tuned </span><span class="sc">{</span>search<span class="sc">.</span>best_score_<span class="sc">:.3f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>best parameters: {'l2_regularization': np.float64(0.028079081078857277), 'learning_rate': np.float64(0.0815241575370242), 'max_depth': 9, 'max_iter': 488}
 CV balanced accuracy: tuned 0.783</code></pre>
 </div>
 </div>
-<div id="79935832" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>gb <span class="op">=</span> search.best_estimator_                        <span class="co"># tuned model, refitted on the whole training set</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>prec, rec, _, support <span class="op">=</span> precision_recall_fscore_support(y_test, gb.predict(X_test), labels<span class="op">=</span>gb.classes_, zero_division<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>per_class_gb <span class="op">=</span> pd.DataFrame({<span class="st">"precision"</span>: prec, <span class="st">"recall"</span>: rec, <span class="st">"test cases"</span>: support}, index<span class="op">=</span>gb.classes_)</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>per_class_gb[<span class="st">"automate"</span>] <span class="op">=</span> (per_class_gb[<span class="st">"precision"</span>] <span class="op">&gt;=</span> <span class="fl">0.9</span>) <span class="op">&amp;</span> (per_class_gb[<span class="st">"recall"</span>] <span class="op">&gt;=</span> <span class="fl">0.9</span>)</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>per_class_gb.<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="10">
+<div id="79935832" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb15"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>gb <span class="op">=</span> search.best_estimator_                        <span class="co"># tuned model, refitted on the whole training set</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>prec, rec, _, support <span class="op">=</span> precision_recall_fscore_support(y_test, gb.predict(X_test), labels<span class="op">=</span>gb.classes_, zero_division<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>per_class_gb <span class="op">=</span> pd.DataFrame({<span class="st">"precision"</span>: prec, <span class="st">"recall"</span>: rec, <span class="st">"test cases"</span>: support}, index<span class="op">=</span>gb.classes_)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>per_class_gb[<span class="st">"automate"</span>] <span class="op">=</span> (per_class_gb[<span class="st">"precision"</span>] <span class="op">&gt;=</span> <span class="fl">0.9</span>) <span class="op">&amp;</span> (per_class_gb[<span class="st">"recall"</span>] <span class="op">&gt;=</span> <span class="fl">0.9</span>)</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>per_class_gb.<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="9">
 <div>
 
 
@@ -853,44 +918,44 @@ CV balanced accuracy: tuned 0.783</code></pre>
 </div>
 </div>
 </div>
-<p>Random search samples hyperparameter combinations instead of trying a full grid – usually more efficient when only a few parameters matter. Here, tuning gains nothing: the tuned CV score is no better than that of the default settings in the live coding – the defaults of <code>HistGradientBoostingClassifier</code> already suit this problem. In general, compare a gain with the fold-to-fold standard deviation before concluding that tuning was worthwhile. The CV score of the best configuration is also slightly optimistic, because it was selected among 25 candidates.</p>
+<p>Here, tuning gains nothing: the tuned CV score is no better than that of the default settings in the live coding – the defaults of <code>HistGradientBoostingClassifier</code> already suit this problem. In general, compare a gain with the fold-to-fold standard deviation before concluding that tuning was worthwhile. The CV score of the best configuration is also slightly optimistic, because it was selected among 25 candidates.</p>
 <p>For the decision, a higher CV score is not enough: the criterion applies to precision and recall of each class. The tuned model passes the 90 % criterion for the same two classes as the random forest, K_Scratch and Stains. It is better for most classes, and Z_Scratch only just misses the criterion (recall slightly below 90 %, shown rounded as 0.90) – a candidate for the next round with more data. The decision does not change.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 2
+Solution to Exercise 5
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>The largest off-diagonal entries lie in the column <em>Other_Faults</em>: more than a third of the Pastry defects and almost a third of the Dirtiness defects are classified as “other”, and Bumps and Other_Faults are confused in both directions. This is plausible: “other” is a collection of different defect types without a common signature, so it attracts the uncertain cases. Scratches and stains, with their distinctive appearance, are rarely confused. From a process point of view, refining the <em>Other_Faults</em> category (better labels) may improve the classification more than any change of the algorithm.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 3
+Solution to Exercise 6
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="6dd15d25" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> pd.DataFrame({<span class="st">"impurity"</span>: pd.Series(rf.feature_importances_, index<span class="op">=</span>X.columns),</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"permutation"</span>: imp})</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span>.rank(ascending<span class="op">=</span><span class="va">False</span>).sort_values(<span class="st">"permutation"</span>).head(<span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="11">
+<div id="6dd15d25" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span> <span class="op">=</span> pd.DataFrame({<span class="st">"impurity"</span>: pd.Series(rf.feature_importances_, index<span class="op">=</span>X.columns),</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>                    <span class="st">"permutation"</span>: imp})</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="bu">cmp</span>.rank(ascending<span class="op">=</span><span class="va">False</span>).sort_values(<span class="st">"permutation"</span>).head(<span class="dv">10</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="10">
 <div>
 
 
@@ -964,27 +1029,27 @@ Solution to Exercise 3
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 4
+Solution to Exercise 7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="384674f1" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> recall_score</span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>rf_bal <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, class_weight<span class="op">=</span><span class="st">"balanced"</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>rf_bal.fit(X_train, y_train)</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"recall (unweighted)"</span>: recall_score(y_test, rf.predict(X_test), average<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span>rf.classes_),</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"recall (balanced)"</span>: recall_score(y_test, rf_bal.predict(X_test), average<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span>rf.classes_),</span>
-<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>}, index<span class="op">=</span>rf.classes_).<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="12">
+<div id="384674f1" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> recall_score</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>rf_bal <span class="op">=</span> RandomForestClassifier(n_estimators<span class="op">=</span><span class="dv">300</span>, class_weight<span class="op">=</span><span class="st">"balanced"</span>, random_state<span class="op">=</span><span class="dv">0</span>, n_jobs<span class="op">=-</span><span class="dv">1</span>)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>rf_bal.fit(X_train, y_train)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({</span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"recall (unweighted)"</span>: recall_score(y_test, rf.predict(X_test), average<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span>rf.classes_),</span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"recall (balanced)"</span>: recall_score(y_test, rf_bal.predict(X_test), average<span class="op">=</span><span class="va">None</span>, labels<span class="op">=</span>rf.classes_),</span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>}, index<span class="op">=</span>rf.classes_).<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
 <div>
 
 
@@ -1039,39 +1104,6 @@ Solution to Exercise 4
 </div>
 </div>
 <p>Here the class weights have a large effect: the recalls of the smaller classes rise considerably – most strongly for Pastry and Dirtiness – while the recall of <em>Other_Faults</em>, the largest class, drops. Without weights, the forest prefers to put uncertain plates into the large rest category; with balanced weights, errors on small classes count more. Which setting is better depends on the costs of the errors, and it can change the decision of the live coding – check the precision as well. With few test examples per rare class (only a dozen or so), recall estimates are very uncertain – one more or one fewer correct plate changes them by several percentage points.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 5
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div id="0213f07f" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>i <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>pred_class <span class="op">=</span> rf.predict(X_test.iloc[[i]])[<span class="dv">0</span>]</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>k <span class="op">=</span> <span class="bu">list</span>(rf.classes_).index(pred_class)</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"predicted class:"</span>, pred_class, <span class="st">" true class:"</span>, y_test.iloc[i])</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>shap.plots.waterfall(sv[i, :, k], max_display<span class="op">=</span><span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>predicted class: Stains  true class: Stains</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="08-ensembles_files/figure-html/cell-14-output-2.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>The waterfall plot starts at the average model output for this class and adds the contribution of each feature until the prediction for this plate is reached. A good explanation for a quality engineer names the two or three largest contributions in physical terms – for a scratch, for example: “The model considers this a scratch mainly because the defect is long and narrow and its luminosity is low – typical for K_Scratch.” It should also state what the explanation is <em>not</em>: a causal statement about the production process.</p>
 </div>
 </div>
 </div>

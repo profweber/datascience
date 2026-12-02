@@ -149,9 +149,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -368,15 +373,11 @@ window.Quarto = {
   <li><a href="#remaining-useful-life-from-sensor-sequences" id="toc-remaining-useful-life-from-sensor-sequences" class="nav-link" data-scroll-target="#remaining-useful-life-from-sensor-sequences"><span class="header-section-number">12.3</span> Remaining useful life from sensor sequences</a></li>
   <li><a href="#live-coding-remaining-useful-life" id="toc-live-coding-remaining-useful-life" class="nav-link" data-scroll-target="#live-coding-remaining-useful-life"><span class="header-section-number">12.4</span> Live coding: remaining useful life</a></li>
   <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">12.5</span> Back to the decision</a></li>
-  <li><a href="#extension-cnns-and-transfer-learning-for-visual-inspection" id="toc-extension-cnns-and-transfer-learning-for-visual-inspection" class="nav-link" data-scroll-target="#extension-cnns-and-transfer-learning-for-visual-inspection"><span class="header-section-number">12.6</span> Extension: CNNs and transfer learning for visual inspection</a>
+  <li><a href="#outlook" id="toc-outlook" class="nav-link" data-scroll-target="#outlook"><span class="header-section-number">12.6</span> Outlook</a></li>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">12.7</span> Summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">12.8</span> Exercises</a>
   <ul class="collapse">
-  <li><a href="#live-coding-anomaly-detection-on-one-mvtec-category" id="toc-live-coding-anomaly-detection-on-one-mvtec-category" class="nav-link" data-scroll-target="#live-coding-anomaly-detection-on-one-mvtec-category"><span class="header-section-number">12.6.1</span> Live coding: anomaly detection on one MVTec category</a></li>
-  </ul></li>
-  <li><a href="#outlook" id="toc-outlook" class="nav-link" data-scroll-target="#outlook"><span class="header-section-number">12.7</span> Outlook</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">12.8</span> Summary</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">12.9</span> Exercises</a>
-  <ul class="collapse">
-  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">12.9.1</span> Solutions</a></li>
+  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">12.8.1</span> Solutions</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -404,25 +405,24 @@ window.Quarto = {
 
 
 <p>Neural networks are behind most of the recent headlines about artificial intelligence: image recognition, speech assistants, large language models. In engineering, they are used for visual quality inspection, for virtual sensors, for surrogate models of simulations and for predicting the remaining useful life of machines. Their strength is that they can learn suitable features from raw data – pixels, signal samples, sequences – by themselves, where the methods of the previous chapters needed hand-crafted features.</p>
-<p>This chapter gives a compact, application-oriented introduction. We build a neural network from its smallest unit, the neuron, train it with gradient descent and apply it to predict the remaining useful life of jet engines. An extension section shows how pretrained networks detect defects on images. Neural networks in depth are the subject of a separate course; here the goal is to understand the principles and to judge when deep learning is worth its cost.</p>
+<p>This chapter gives a compact, application-oriented introduction. We build a neural network from its smallest unit, the neuron, train it with gradient descent and apply it to predict the remaining useful life of jet engines. Neural networks in depth are the subject of a separate course; here the goal is to understand the principles and to judge when deep learning is worth its cost.</p>
 <div class="scenario">
 <p><strong>Scenario: from fixed intervals to condition-based maintenance</strong></p>
-<p>In Chapter 3, the airline set a fixed overhaul interval for its engines. The fleet manager now wants to go further: every engine streams its sensor data, and a model predicts its remaining useful life (RUL). An engine should be scheduled for overhaul when its predicted RUL falls below the planning horizon of 20 cycles. Safety demands that at most 5 % of the engines are scheduled too late. The model, of course, is not perfect.</p>
-<p><strong>Your decision:</strong> Which safety margin must be added to the predicted RUL so that the safety requirement holds?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p>In Chapter 3, the airline set a fixed overhaul interval for its engines. The fleet manager now wants to go further: every engine streams its sensor data, and a model predicts its remaining useful life (RUL). An engine should be scheduled for overhaul when its predicted RUL falls below the planning horizon of 20 cycles. To keep unscheduled removals rare, at most 5 % of the engines may reach the end of their performance margin before the scheduled overhaul, i.e.&nbsp;be scheduled too late. The model, of course, is not perfect.</p>
+<p><strong>Your decision:</strong> Which safety margin must be subtracted from the predicted RUL so that the requirement holds?</p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
 <li>explain neurons, layers, activation functions, loss functions and backpropagation,</li>
 <li>train a neural network in PyTorch with mini-batch gradient descent and monitor training with a validation set,</li>
 <li>prepare sensor time series as sliding windows for remaining useful life (RUL) prediction,</li>
-<li>judge when deep learning is worth it compared with classical methods,</li>
-<li>(extension) use a pretrained CNN as a feature extractor for visual anomaly detection.</li>
+<li>judge when deep learning is worth it compared with classical methods.</li>
 </ul>
+<p><strong>Course goal.</strong> This chapter contributes to step 5 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: respect the order in time of signals, time series and sensor sequences.</p>
 <p><strong>Datasets in this chapter</strong></p>
 <ul>
 <li><a href="https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data">NASA C-MAPSS turbofan degradation data</a></li>
-<li><a href="https://www.mvtec.com/company/research/datasets/mvtec-ad">MVTec Anomaly Detection (MVTec AD)</a></li>
 </ul>
 <section id="from-linear-regression-to-neural-networks" class="level2" data-number="12.1">
 <h2 data-number="12.1" class="anchored" data-anchor-id="from-linear-regression-to-neural-networks"><span class="header-section-number">12.1</span> From linear regression to neural networks</h2>
@@ -450,25 +450,36 @@ Figure&nbsp;12.1: A multilayer perceptron with two hidden layers. Each arrow car
 </figcaption>
 </figure>
 </div>
-<div class="callout callout-style-default callout-important callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Universal approximation
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>An MLP with one hidden layer and enough neurons can approximate any continuous function on a bounded region arbitrarily well. The theorem guarantees that a suitable network <em>exists</em> – not that training will find it, nor how much data is needed. In practice, deeper networks with fewer neurons per layer often learn more efficiently.</p>
-</div>
-</div>
+<p>With enough neurons, an MLP can approximate any continuous function arbitrarily well (<em>universal approximation theorem</em>) – but the theorem only says that a suitable network exists, not that training finds it or how much data it needs.</p>
 </section>
 <section id="training-loss-gradients-and-backpropagation" class="level2" data-number="12.2">
 <h2 data-number="12.2" class="anchored" data-anchor-id="training-loss-gradients-and-backpropagation"><span class="header-section-number">12.2</span> Training: loss, gradients and backpropagation</h2>
 <p>The network’s weights and biases, collected in a parameter vector <span class="math inline">\(\theta\)</span>, are found by minimising a <strong>loss function</strong> <span class="math inline">\(\mathcal{L}(\theta)\)</span> on the training data, e.g.&nbsp;the mean squared error for regression or the cross-entropy for classification (Chapters 7 and 8). Since the loss is a nonconvex function of possibly millions of weights, we use <strong>gradient descent</strong>:</p>
 <p><span class="math display">\[\theta \leftarrow \theta - \eta\,\nabla_\theta \mathcal{L}(\theta),\]</span></p>
-<p>with the <strong>learning rate</strong> <span class="math inline">\(\eta\)</span>. The gradient is computed by <strong>backpropagation</strong> – the chain rule of calculus applied layer by layer from the output back to the input. Frameworks like PyTorch do this automatically (<em>automatic differentiation</em>).</p>
+<p>with the <strong>learning rate</strong> <span class="math inline">\(\eta\)</span> (in gradient boosting, Chapter 8, <span class="math inline">\(\nu\)</span> plays the same role). The gradient is computed by <strong>backpropagation</strong> – the chain rule of calculus applied layer by layer from the output back to the input. Frameworks like PyTorch do this automatically (<em>automatic differentiation</em>).</p>
+<p><strong>Worked example: one training step by hand.</strong> The smallest “network” has two layers with one neuron each and no activation: <span class="math inline">\(h = w_1 x\)</span>, <span class="math inline">\(\hat y = w_2 h\)</span>. One training example <span class="math inline">\(x = 1\)</span>, <span class="math inline">\(y = 4\)</span>; start with <span class="math inline">\(w_1 = 1\)</span>, <span class="math inline">\(w_2 = 2\)</span>; loss <span class="math inline">\(\mathcal{L} = (\hat y - y)^2\)</span>; learning rate <span class="math inline">\(\eta = 0.1\)</span>.</p>
+<ol type="1">
+<li><strong>Forward pass:</strong> <span class="math inline">\(h = 1 \cdot 1 = 1\)</span>, <span class="math inline">\(\hat y = 2 \cdot 1 = 2\)</span>, <span class="math inline">\(\mathcal{L} = (2 - 4)^2 = 4\)</span>.</li>
+<li><strong>Backward pass</strong>, starting at the output: <span class="math inline">\(\partial\mathcal{L}/\partial\hat y = 2(\hat y - y) = -4\)</span>. Then, by the chain rule,
+<ul>
+<li><span class="math inline">\(\partial\mathcal{L}/\partial w_2 = \partial\mathcal{L}/\partial\hat y \cdot h = -4 \cdot 1 = -4\)</span>,</li>
+<li><span class="math inline">\(\partial\mathcal{L}/\partial h = \partial\mathcal{L}/\partial\hat y \cdot w_2 = -4 \cdot 2 = -8\)</span> – passed back to the previous layer,</li>
+<li><span class="math inline">\(\partial\mathcal{L}/\partial w_1 = \partial\mathcal{L}/\partial h \cdot x = -8 \cdot 1 = -8\)</span>.</li>
+</ul></li>
+<li><strong>Update:</strong> <span class="math inline">\(w_2 \leftarrow 2 - 0.1 \cdot (-4) = 2.4\)</span>, <span class="math inline">\(w_1 \leftarrow 1 - 0.1 \cdot (-8) = 1.8\)</span>.</li>
+</ol>
+<p>With the new weights, <span class="math inline">\(\hat y = 2.4 \cdot 1.8 = 4.32\)</span> and the loss drops from 4 to 0.10. Each layer only needs the gradient handed back from the layer above, its own input and its own weights – this is why backpropagation is efficient even for millions of weights. An activation function adds one more factor to the chain, its derivative (for ReLU: 1 for positive inputs, 0 otherwise).</p>
+<p>The learning rate decides whether gradient descent works at all (<a href="#fig-lr" class="quarto-xref">Figure&nbsp;<span>12.2</span></a>): too small and training crawls, too large and the steps overshoot the minimum and the loss grows.</p>
+<div id="fig-lr" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-lr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/learning-rate.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-lr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;12.2: Gradient descent on the loss <span class="math inline">\((w-3)^2\)</span>, six steps from <span class="math inline">\(w = 0\)</span> with three learning rates.
+</figcaption>
+</figure>
+</div>
 <p>Practical ingredients:</p>
 <ul>
 <li><strong>Mini-batches:</strong> each step uses a small random subset of the data (e.g.&nbsp;256 examples) – <em>stochastic</em> gradient descent. One pass through all data is an <strong>epoch</strong>.</li>
@@ -489,7 +500,7 @@ Engineering practice: when is deep learning worth it?
 <ul>
 <li><strong>Raw, high-dimensional data</strong> (images, spectrograms, long signals, text): yes – neural networks learn the features.</li>
 <li><strong>Tabular data with meaningful engineered features:</strong> usually no – gradient boosting is typically as good or better, faster to train and easier to explain.</li>
-<li><strong>Little data:</strong> usually no, unless a <strong>pretrained</strong> network can be reused (transfer learning).</li>
+<li><strong>Little data:</strong> usually no, unless a network pretrained on large, similar data can be reused and only adapted (<em>transfer learning</em>).</li>
 <li>Always compare with a classical baseline and consider the costs: training time, hardware, expertise, explainability, certification.</li>
 </ul>
 </div>
@@ -509,7 +520,7 @@ Engineering practice: when is deep learning worth it?
 <img src="images/rul-windows.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-rul-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;12.2: Sliding windows and capped RUL target. From each engine’s sensor history, windows of L cycles are cut; the target of a window is the RUL at its last cycle. The RUL is capped at 125 cycles because early degradation is invisible in the data.
+Figure&nbsp;12.3: Sliding windows and capped RUL target. From each engine’s sensor history, windows of L cycles are cut; the target of a window is the RUL at its last cycle. The RUL is capped at 125 cycles because early degradation is invisible in the data.
 </figcaption>
 </figure>
 </div>
@@ -517,7 +528,7 @@ Figure&nbsp;12.2: Sliding windows and capped RUL target. From each engine’s se
 <div id="f12d2c91" class="cell" data-execution_count="1">
 <div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Setup: works locally and in Google Colab</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> importlib.util, os, subprocess, sys</span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pkg <span class="kw">in</span> [<span class="st">"torch"</span>, <span class="st">"torchvision"</span>]:</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> pkg <span class="kw">in</span> [<span class="st">"torch"</span>]:</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> importlib.util.find_spec(pkg) <span class="kw">is</span> <span class="va">None</span>:</span>
 <span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>        subprocess.run([sys.executable, <span class="st">"-m"</span>, <span class="st">"pip"</span>, <span class="st">"install"</span>, <span class="st">"-q"</span>, pkg], check<span class="op">=</span><span class="va">True</span>)</span>
 <span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a></span>
@@ -672,7 +683,7 @@ Figure&nbsp;12.2: Sliding windows and capped RUL target. From each engine’s se
 <span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test RMSE: </span><span class="sc">{</span>rmse<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Stopped after 44 epochs, best validation RMSE 15.6 cycles
-Test RMSE: 13.9 cycles</code></pre>
+Test RMSE: 14.0 cycles</code></pre>
 </div>
 </div>
 <p>The function <code>fit</code> contains the training loop, which is the same in every PyTorch project: for each mini-batch a forward pass, the loss, <code>backward()</code> to compute the gradients and <code>step()</code> to update the weights. <code>model.train()</code> and <code>model.eval()</code> switch between training and evaluation mode, and <code>torch.no_grad()</code> switches off the gradient computation, which is not needed for evaluation. After each epoch, <code>fit</code> computes the loss on the training and on the validation engines. If the validation loss has not improved for <code>patience</code> = 5 epochs, training stops and the weights of the best epoch are restored; <code>copy.deepcopy</code> keeps a copy of them that further training does not change. The network has about 31,000 weights – small by deep learning standards.</p>
@@ -696,11 +707,11 @@ Test RMSE: 13.9 cycles</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> At first, the training and the validation loss fall together. Later, the validation loss falls more and more slowly while the training loss keeps falling, and the gap grows: the network starts to learn properties of the individual training engines that do not carry over to new engines – overfitting. Early stopping ends the training when the validation loss has not improved for five epochs. The predictions follow the diagonal, with larger scatter at high RUL, where degradation is barely visible, and smaller scatter near the end of life – fortunately the region where accurate predictions matter most. Note that the test RMSE is computed on only 100 engines and therefore has considerable uncertainty itself. Whether the network beats a gradient boosting model on window statistics is an open question – Exercise 1.</p>
+<p><strong>Discussion.</strong> At first, the training and the validation loss fall together. Later, the validation loss falls more and more slowly while the training loss keeps falling, and the gap grows: the network starts to learn properties of the individual training engines that do not carry over to new engines – overfitting. Early stopping ends the training when the validation loss has not improved for five epochs – here after 44 epochs, with a validation RMSE of 15.6 cycles. On the 100 test engines, the RMSE is 14.0 cycles. The predictions follow the diagonal, with larger scatter at high RUL, where degradation is barely visible, and smaller scatter near the end of life – fortunately the region where accurate predictions matter most. Note that the test RMSE is computed on only 100 engines and therefore has considerable uncertainty itself. Whether the network beats a gradient boosting model on window statistics is an open question – Exercise 3.</p>
 </section>
 <section id="back-to-the-decision" class="level2" data-number="12.5">
 <h2 data-number="12.5" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">12.5</span> Back to the decision</h2>
-<p>An engine is scheduled too late if the model <strong>overestimates</strong> its RUL at the moment of the decision. We schedule an overhaul when <em>predicted RUL − margin</em> falls below the planning horizon of 20 cycles, so the decision is made for engines close to the end of life. Only the errors in this range matter; the large errors at high RUL, where degradation is not yet visible, do not. We therefore use the test engines with a true RUL of at most 60 cycles (20 cycles horizon plus a margin of a few tens of cycles). The margin must cover the overestimates of 95 % of these engines – i.e.&nbsp;it must equal the 95 % quantile of their prediction error <span class="math inline">\(\hat y - y\)</span>.</p>
+<p>An engine is scheduled too late if the model <strong>overestimates</strong> its RUL at the moment of the decision. We schedule an overhaul when <em>predicted RUL − margin</em> falls below the planning horizon of 20 cycles – in other words, when the predicted RUL falls below 20 cycles plus the margin. The decision is therefore made for engines close to the end of life. Only the errors in this range matter; the large errors at high RUL, where degradation is not yet visible, do not. We therefore use the test engines with a true RUL of at most 60 cycles (20 cycles horizon plus a margin of a few tens of cycles). The margin must cover the overestimates of 95 % of these engines – i.e.&nbsp;it must equal the 95 % quantile of their prediction error <span class="math inline">\(\hat y - y\)</span>.</p>
 <div id="04f6fd6a" class="cell" data-execution_count="7">
 <div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>true_rul <span class="op">=</span> np.minimum(rul_test, <span class="dv">125</span>)</span>
 <span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>err <span class="op">=</span> pred <span class="op">-</span> true_rul                                   <span class="co"># &gt; 0: overestimate (dangerous)</span></span>
@@ -710,68 +721,33 @@ Test RMSE: 13.9 cycles</code></pre>
 <span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"95 % quantile of their error: </span><span class="sc">{</span>np<span class="sc">.</span>quantile(err[near], <span class="fl">0.95</span>)<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span>
 <span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Decision: schedule an overhaul when the predicted RUL falls below 20 + </span><span class="sc">{</span>margin<span class="sc">:.0f}</span><span class="ss"> = </span><span class="sc">{</span><span class="dv">20</span> <span class="op">+</span> margin<span class="sc">:.0f}</span><span class="ss"> cycles."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Test engines with true RUL &lt;= 60: 39, of which overestimated: 72%
-95 % quantile of their error: 18.7 cycles
-Decision: schedule an overhaul when the predicted RUL falls below 20 + 19 = 39 cycles.</code></pre>
+<pre><code>Test engines with true RUL &lt;= 60: 39, of which overestimated: 74%
+95 % quantile of their error: 17.4 cycles
+Decision: schedule an overhaul when the predicted RUL falls below 20 + 17 = 37 cycles.</code></pre>
 </div>
 </div>
-<p>Near the end of life, the network overestimates most engines – a systematic error that the margin must absorb (Exercise 3 shows how to reduce it). The margin is the price of the model’s uncertainty: the more accurate the model, the smaller the margin and the more useful life is used. Note that the quantile is estimated from only about 40 engines – it is roughly their second-largest error and correspondingly uncertain. The fleet manager should add a reserve and refine the margin with field experience. And as in Chapter 3: C-MAPSS is a simulation, so the procedure must be validated on real engine data before it replaces the fixed interval.</p>
+<p>Of the 39 test engines with a true RUL of at most 60 cycles, the network overestimates 74 % – a systematic error that the margin must absorb (Exercise 5 shows how to reduce it). The 95 % quantile of their error is 17.4 cycles, so an engine is scheduled for overhaul when its predicted RUL falls below 20 + 17 = 37 cycles. The margin is the price of the model’s uncertainty: the more accurate the model, the smaller the margin and the more useful life is used.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Recommendation to the fleet manager
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommendation:</strong> schedule an engine for overhaul when its predicted RUL falls below 37 cycles – the planning horizon of 20 cycles plus a safety margin of 17 cycles. Start with a pilot alongside the fixed interval of Chapter 3.</li>
+<li><strong>Uncertainty:</strong> the margin is estimated from only 39 engines – it lies between their second- and third-largest error and is correspondingly uncertain. Add a reserve and refine the margin with field experience.</li>
+<li><strong>Assumptions:</strong> the test engines represent the fleet, and the sensor data in operation behave like the simulated ones.</li>
+<li><strong>Limits:</strong> C-MAPSS is a simulation with one operating condition and one fault mode; the procedure must be validated on real engine data before it replaces the fixed interval.</li>
+</ul>
+</div>
+</div>
 </section>
-<section id="extension-cnns-and-transfer-learning-for-visual-inspection" class="level2" data-number="12.6">
-<h2 data-number="12.6" class="anchored" data-anchor-id="extension-cnns-and-transfer-learning-for-visual-inspection"><span class="header-section-number">12.6</span> Extension: CNNs and transfer learning for visual inspection</h2>
-<p><em>Extension – optional material, not required for the exam.</em></p>
-<p><strong>Convolutional neural networks (CNNs)</strong> process images with small learnable filters (e.g.&nbsp;3 × 3 pixels) that slide across the image. Early layers detect edges and simple textures, deeper layers combine them into complex patterns. Because the same filter is applied everywhere, CNNs need far fewer weights than an MLP on raw pixels.</p>
-<p>Training a CNN from scratch requires many thousands of labelled images. <strong>Transfer learning</strong> avoids this: a network pretrained on millions of everyday images (ImageNet) already provides general visual features that transfer surprisingly well to industrial images. For anomaly detection, a simple but strong approach is: embed all good training images with the pretrained CNN and score a test image by its distance to the nearest good image in this feature space. No defective images are needed for training.</p>
-<section id="live-coding-anomaly-detection-on-one-mvtec-category" class="level3" data-number="12.6.1">
-<h3 data-number="12.6.1" class="anchored" data-anchor-id="live-coding-anomaly-detection-on-one-mvtec-category"><span class="header-section-number">12.6.1</span> Live coding: anomaly detection on one MVTec category</h3>
-<p><strong>Data access.</strong> MVTec AD is free for non-commercial use (CC BY-NC-SA 4.0) and is downloaded from the MVTec website after accepting the license. Download one category (e.g.&nbsp;<code>bottle</code>, a few hundred MB) and extract it to <code>data/mvtec/bottle/</code>. A GPU (Colab: <em>Runtime → Change runtime type</em>) speeds things up but is not required. Because of the manual download, the two MVTec cells are <strong>not executed</strong> when the script is built – run them yourself after downloading the data.</p>
-<div id="61773c1d" class="cell">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> torchvision <span class="im">import</span> models</span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> PIL <span class="im">import</span> Image</span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>ROOT <span class="op">=</span> Path(<span class="st">"data/mvtec/bottle"</span>)</span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>device <span class="op">=</span> <span class="st">"cuda"</span> <span class="cf">if</span> torch.cuda.is_available() <span class="cf">else</span> <span class="st">"cpu"</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>weights <span class="op">=</span> models.ResNet18_Weights.DEFAULT</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>backbone <span class="op">=</span> models.resnet18(weights<span class="op">=</span>weights)</span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>backbone.fc <span class="op">=</span> torch.nn.Identity()           <span class="co"># use the 512-d feature vector</span></span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>backbone.<span class="bu">eval</span>().to(device)</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>tf <span class="op">=</span> weights.transforms()</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a><span class="at">@torch.no_grad</span>()</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> embed(paths):</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    feats <span class="op">=</span> []</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> p <span class="kw">in</span> paths:</span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> tf(Image.<span class="bu">open</span>(p).convert(<span class="st">"RGB"</span>)).unsqueeze(<span class="dv">0</span>).to(device)</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>        feats.append(backbone(x).cpu().numpy()[<span class="dv">0</span>])</span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.array(feats)</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>train_paths <span class="op">=</span> <span class="bu">sorted</span>((ROOT <span class="op">/</span> <span class="st">"train"</span> <span class="op">/</span> <span class="st">"good"</span>).glob(<span class="st">"*.png"</span>))</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>test_paths <span class="op">=</span> <span class="bu">sorted</span>((ROOT <span class="op">/</span> <span class="st">"test"</span>).glob(<span class="st">"*/*.png"</span>))</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> np.array([p.parent.name <span class="op">!=</span> <span class="st">"good"</span> <span class="cf">for</span> p <span class="kw">in</span> test_paths])</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>F_train, F_test <span class="op">=</span> embed(train_paths), embed(test_paths)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<div id="4dfa2c7c" class="cell">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.neighbors <span class="im">import</span> NearestNeighbors</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.metrics <span class="im">import</span> roc_auc_score</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>nn_model <span class="op">=</span> NearestNeighbors(n_neighbors<span class="op">=</span><span class="dv">1</span>).fit(F_train)</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>score <span class="op">=</span> nn_model.kneighbors(F_test)[<span class="dv">0</span>][:, <span class="dv">0</span>]</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Image-level ROC AUC: </span><span class="sc">{</span>roc_auc_score(labels, score)<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>order <span class="op">=</span> np.argsort(score)[::<span class="op">-</span><span class="dv">1</span>][:<span class="dv">5</span>]</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">5</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">3</span>))</span>
-<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, i <span class="kw">in</span> <span class="bu">zip</span>(axes, order):</span>
-<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a>    ax.imshow(Image.<span class="bu">open</span>(test_paths[i]))<span class="op">;</span> ax.axis(<span class="st">"off"</span>)</span>
-<span id="cb13-12"><a href="#cb13-12" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span>test_paths[i]<span class="sc">.</span>parent<span class="sc">.</span>name<span class="sc">}</span><span class="ch">\n</span><span class="ss">score </span><span class="sc">{</span>score[i]<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
-<span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-</div>
-<p>The five most anomalous test images should mostly be defective bottles. State-of-the-art methods (e.g.&nbsp;PatchCore) refine this idea by comparing local image patches instead of whole images, which also localises the defect.</p>
-</section>
-</section>
-<section id="outlook" class="level2" data-number="12.7">
-<h2 data-number="12.7" class="anchored" data-anchor-id="outlook"><span class="header-section-number">12.7</span> Outlook</h2>
+<section id="outlook" class="level2" data-number="12.6">
+<h2 data-number="12.6" class="anchored" data-anchor-id="outlook"><span class="header-section-number">12.6</span> Outlook</h2>
 <ul>
 <li><strong>Physics-informed machine learning:</strong> physical laws enter the model as constraints or as terms of the loss function – useful when data are scarce and extrapolation matters.</li>
 <li><strong>Surrogate models:</strong> neural networks or Gaussian processes replace expensive FEM or CFD simulations in optimisation loops.</li>
@@ -779,8 +755,8 @@ Decision: schedule an overhaul when the predicted RUL falls below 20 + 19 = 39 c
 <li><strong>Deployment and MLOps:</strong> models in production must be monitored for <em>data drift</em> (the input data change, e.g.&nbsp;a new sensor or a new product), retrained, versioned and – in safety-relevant applications – validated and certified.</li>
 </ul>
 </section>
-<section id="summary" class="level2" data-number="12.8">
-<h2 data-number="12.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">12.8</span> Summary</h2>
+<section id="summary" class="level2" data-number="12.7">
+<h2 data-number="12.7" class="anchored" data-anchor-id="summary"><span class="header-section-number">12.7</span> Summary</h2>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -800,19 +776,21 @@ Key takeaways
 </div>
 </div>
 </section>
-<section id="exercises" class="level2" data-number="12.9">
-<h2 data-number="12.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">12.9</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="12.8">
+<h2 data-number="12.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">12.8</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Build a baseline: gradient boosting on features of each window (last value, mean and slope of each sensor). Is the neural network better? <em>Useful:</em> <code>HistGradientBoostingRegressor</code> (Chapter 8); for an array of windows with the shape (windows, cycles, sensors), <code>X[:, -1, :]</code> gives the last values and <code>X.mean(axis=1)</code> the means of all sensors.</li>
-<li>Choose the window length: train the network with <span class="math inline">\(L\)</span> = 10, 20, 30 and 50 cycles and compare the validation RMSE. Which window length do you choose? Why must this choice be made on the validation engines and not on the test engines? <em>Useful:</em> the functions <code>windows</code> and <code>fit</code> from the live coding; <code>windows</code> uses the variable <code>L</code>.</li>
-<li>Why is an <em>underestimate</em> of the RUL less critical than an overestimate? Design an asymmetric loss function, train the network with it and compare the safety margin with the one from the live coding. <em>Useful:</em> <code>torch.where(condition, a, b)</code>; the argument <code>loss_fn</code> of <code>fit</code>.</li>
-<li>(Extension) Replace the MLP by a 1D convolutional network (<code>nn.Conv1d</code>). Mind the tensor shape (batch, channels, time). <em>Useful:</em> <code>nn.AdaptiveAvgPool1d(1)</code> averages over time; the function <code>fit</code>.</li>
-<li>(Extension) MVTec: repeat the anomaly detection for a texture category (e.g.&nbsp;<code>carpet</code>) and an object category (e.g.&nbsp;<code>screw</code>). Where does the method work better? Choose a threshold so that no defective part passes – what fraction of good parts is rejected?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A single neuron with ReLU activation, <span class="math inline">\(\hat y = \max(0,\ w x + b)\)</span>, is trained on one example <span class="math inline">\(x = 2\)</span>, <span class="math inline">\(y = 1\)</span> with the loss <span class="math inline">\((\hat y - y)^2\)</span> and the learning rate <span class="math inline">\(\eta = 0.1\)</span>. Start with <span class="math inline">\(w = 0.5\)</span>, <span class="math inline">\(b = 0.5\)</span>. (a) Forward pass: compute <span class="math inline">\(z = wx + b\)</span>, <span class="math inline">\(\hat y\)</span> and the loss. (b) Backward pass: compute <span class="math inline">\(\partial\mathcal{L}/\partial w\)</span> and <span class="math inline">\(\partial\mathcal{L}/\partial b\)</span> with the chain rule. (c) Update <span class="math inline">\(w\)</span> and <span class="math inline">\(b\)</span>, and compute the new prediction. (d) What would happen with the start value <span class="math inline">\(w = -1\)</span>?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> How many weights and biases does the network of the live coding have? The input is a window of <span class="math inline">\(L = 30\)</span> cycles × 15 sensors, flattened; the hidden layers have 64 and 32 neurons; the output is one number. Compare the result with the 13,980 training windows.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Build a baseline: gradient boosting on features of each window (last value, mean and slope of each sensor). Is the neural network better? <em>Useful:</em> <code>HistGradientBoostingRegressor</code> (Chapter 8); for an array of windows with the shape (windows, cycles, sensors), <code>X[:, -1, :]</code> gives the last values and <code>X.mean(axis=1)</code> the means of all sensors.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Choose the window length: train the network with <span class="math inline">\(L\)</span> = 10, 20, 30 and 50 cycles and compare the validation RMSE. Which window length do you choose? Why must this choice be made on the validation engines and not on the test engines? <em>Useful:</em> the functions <code>windows</code> and <code>fit</code> from the live coding; <code>windows</code> uses the variable <code>L</code>.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Why is an <em>underestimate</em> of the RUL less critical than an overestimate? Design an asymmetric loss function, train the network with it and compare the safety margin with the one from the live coding. <em>Useful:</em> <code>torch.where(condition, a, b)</code>; the argument <code>loss_fn</code> of <code>fit</code>.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> <strong>(Extension)</strong> Replace the MLP by a 1D convolutional network (<code>nn.Conv1d</code>). A 1D convolution slides a short filter (e.g.&nbsp;5 cycles) along the time axis and applies the same weights at every position. Mind the tensor shape (batch, channels, time). <em>Useful:</em> <code>nn.AdaptiveAvgPool1d(1)</code> averages over time; the function <code>fit</code>.</li>
 </ol>
 </div>
-<section id="solutions" class="level3" data-number="12.9.1">
-<h3 data-number="12.9.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">12.9.1</span> Solutions</h3>
+<section id="solutions" class="level3" data-number="12.8.1">
+<h3 data-number="12.8.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">12.8.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
@@ -825,23 +803,10 @@ Solution to Exercise 1
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="fd49db5d" class="cell">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> HistGradientBoostingRegressor</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> window_features(Xw):</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(L) <span class="op">-</span> (L <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    slope <span class="op">=</span> (Xw <span class="op">*</span> t[<span class="va">None</span>, :, <span class="va">None</span>]).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> (t<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.hstack([Xw[:, <span class="op">-</span><span class="dv">1</span>, :], Xw.mean(axis<span class="op">=</span><span class="dv">1</span>), slope])</span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>gb <span class="op">=</span> HistGradientBoostingRegressor(random_state<span class="op">=</span><span class="dv">0</span>).fit(window_features(X_fit), y_fit)</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>pred_gb <span class="op">=</span> gb.predict(window_features(X_te))</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>rmse_gb <span class="op">=</span> np.sqrt(np.mean((pred_gb <span class="op">-</span> np.minimum(rul_test, <span class="dv">125</span>))<span class="op">**</span><span class="dv">2</span>))</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test RMSE: MLP </span><span class="sc">{</span>rmse<span class="sc">:.1f}</span><span class="ss"> cycles, gradient boosting </span><span class="sc">{</span>rmse_gb<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>Test RMSE: MLP 13.9 cycles, gradient boosting 12.6 cycles</code></pre>
-</div>
-</div>
-<p>With well-chosen window features (level, mean and trend per sensor), gradient boosting is on par with or even better than a small MLP on FD001 – a reminder that deep learning is not automatically better on sensor data with few channels. Neural networks gain an advantage on the more complex subsets (FD002/FD004 with six operating conditions) and with architectures that exploit the sequence structure, such as 1D CNNs or LSTMs.</p>
+<p>(a) <span class="math inline">\(z = 0.5 \cdot 2 + 0.5 = 1.5\)</span>, <span class="math inline">\(\hat y = 1.5\)</span>, <span class="math inline">\(\mathcal{L} = 0.5^2 = 0.25\)</span>.</p>
+<p>(b) <span class="math inline">\(\partial\mathcal{L}/\partial\hat y = 2(\hat y - y) = 1\)</span>; the ReLU has the slope 1 because <span class="math inline">\(z &gt; 0\)</span>; <span class="math inline">\(\partial z/\partial w = x = 2\)</span>, <span class="math inline">\(\partial z/\partial b = 1\)</span>. Hence <span class="math inline">\(\partial\mathcal{L}/\partial w = 1 \cdot 1 \cdot 2 = 2\)</span> and <span class="math inline">\(\partial\mathcal{L}/\partial b = 1\)</span>.</p>
+<p>(c) <span class="math inline">\(w = 0.5 - 0.1 \cdot 2 = 0.3\)</span>, <span class="math inline">\(b = 0.5 - 0.1 \cdot 1 = 0.4\)</span>; new <span class="math inline">\(z = 0.3 \cdot 2 + 0.4 = 1.0\)</span>, <span class="math inline">\(\hat y = 1\)</span>, loss 0.</p>
+<p>(d) <span class="math inline">\(z = -2 + 0.5 = -1.5 &lt; 0\)</span>, so <span class="math inline">\(\hat y = 0\)</span> and the ReLU has the slope 0: both gradients are zero and nothing changes, although the loss is 1. If this happens for all inputs, the neuron no longer learns at all – a “dead” ReLU.</p>
 </div>
 </div>
 </div>
@@ -857,24 +822,12 @@ Solution to Exercise 2
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="2b5d7b5b" class="cell">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> L <span class="kw">in</span> (<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">50</span>):                       <span class="co"># windows() and the network use L</span></span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    Xf, yf <span class="op">=</span> windows(train[<span class="op">~</span>train.unit.isin(val_units)])</span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    Xv, yv <span class="op">=</span> windows(train[train.unit.isin(val_units)])</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(<span class="dv">0</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> nn.Sequential(nn.Flatten(), nn.Linear(L <span class="op">*</span> <span class="bu">len</span>(sensors), <span class="dv">64</span>), nn.ReLU(),</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>                        nn.Linear(<span class="dv">64</span>, <span class="dv">32</span>), nn.ReLU(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>    train_loss_L, val_loss_L <span class="op">=</span> fit(net, Xf, yf, Xv, yv)</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"L = </span><span class="sc">{</span>L<span class="sc">:2d}</span><span class="ss">: validation RMSE </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(<span class="bu">min</span>(val_loss_L))<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span>
-<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="dv">30</span>                                           <span class="co"># back to the window length of the live coding</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>L = 10: validation RMSE 21.0 cycles
-L = 20: validation RMSE 19.2 cycles
-L = 30: validation RMSE 15.6 cycles
-L = 50: validation RMSE 15.8 cycles</code></pre>
-</div>
-</div>
-<p>Short windows contain too little of the degradation trend. Beyond about 30 cycles, the validation RMSE hardly improves any more, while a longer window needs more weights, and more test engines are shorter than the window and must be padded. A window length of about 30 cycles is therefore a good choice. The choice must be made on the validation engines: if we chose the window length with the best <em>test</em> RMSE, the test engines would have been used for a decision and their RMSE would no longer be an honest estimate for new engines.</p>
+<ul>
+<li>First layer: <span class="math inline">\(450 \cdot 64 + 64 = 28{,}864\)</span></li>
+<li>Second layer: <span class="math inline">\(64 \cdot 32 + 32 = 2{,}080\)</span></li>
+<li>Output layer: <span class="math inline">\(32 \cdot 1 + 1 = 33\)</span></li>
+</ul>
+<p>In total 30,977 parameters – the “about 31,000” of the live coding. That is more than twice the number of training windows, and the windows overlap strongly and come from only 80 engines. The network could therefore memorise the training data; early stopping on validation engines is what keeps it from doing so.</p>
 </div>
 </div>
 </div>
@@ -890,27 +843,23 @@ Solution to Exercise 3
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Two different things are called <em>loss</em> here: the real loss caused by a wrong decision, and the loss function that training minimises. The asymmetric loss function brings the ratio of the real losses into the training.</p>
-<p>An underestimate leads to maintenance too early: some useful life is wasted, a cost that can be planned. An overestimate means the machine may fail before maintenance: unplanned downtime, secondary damage, possibly a safety risk. An asymmetric loss penalises late predictions (predicted RUL &gt; true RUL) more strongly, e.g.&nbsp;the score of the PHM 2008 challenge with <span class="math inline">\(d = \hat y - y\)</span>: <span class="math display">\[s(d) = \begin{cases} e^{-d/13} - 1, &amp; d &lt; 0 \\ e^{d/10} - 1, &amp; d \ge 0. \end{cases}\]</span> This score is used to <em>evaluate</em> models; for training, its exponential growth makes single large errors dominate. A simpler variant for training is a weighted squared error:</p>
-<div id="570c31c6" class="cell">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> asymmetric_mse(pred, target, w_late<span class="op">=</span><span class="fl">4.0</span>):</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> pred <span class="op">-</span> target</span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.mean(torch.where(d <span class="op">&gt;</span> <span class="dv">0</span>, w_late <span class="op">*</span> d<span class="op">**</span><span class="dv">2</span>, d<span class="op">**</span><span class="dv">2</span>))   <span class="co"># overestimates count 4 times</span></span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>model_asym <span class="op">=</span> nn.Sequential(nn.Flatten(), nn.Linear(L <span class="op">*</span> <span class="bu">len</span>(sensors), <span class="dv">64</span>), nn.ReLU(),</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>                           nn.Linear(<span class="dv">64</span>, <span class="dv">32</span>), nn.ReLU(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>train_loss_a, val_loss_a <span class="op">=</span> fit(model_asym, X_fit, y_fit, X_val, y_val, loss_fn<span class="op">=</span>asymmetric_mse)</span>
-<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
-<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>    err_asym <span class="op">=</span> model_asym(torch.tensor(X_te)).squeeze().numpy() <span class="op">-</span> true_rul</span>
-<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, e <span class="kw">in</span> [(<span class="st">"squared error"</span>, err), (<span class="st">"asymmetric"</span>, err_asym)]:</span>
-<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:14s}</span><span class="ss">: overestimated </span><span class="sc">{</span>(e[near] <span class="op">&gt;</span> <span class="dv">0</span>)<span class="sc">.</span>mean()<span class="sc">:.0%}</span><span class="ss">, margin </span><span class="sc">{</span>np<span class="sc">.</span>quantile(e[near], <span class="fl">0.95</span>)<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="fd49db5d" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> HistGradientBoostingRegressor</span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> window_features(Xw):</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    t <span class="op">=</span> np.arange(L) <span class="op">-</span> (L <span class="op">-</span> <span class="dv">1</span>) <span class="op">/</span> <span class="dv">2</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    slope <span class="op">=</span> (Xw <span class="op">*</span> t[<span class="va">None</span>, :, <span class="va">None</span>]).<span class="bu">sum</span>(axis<span class="op">=</span><span class="dv">1</span>) <span class="op">/</span> (t<span class="op">**</span><span class="dv">2</span>).<span class="bu">sum</span>()</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.hstack([Xw[:, <span class="op">-</span><span class="dv">1</span>, :], Xw.mean(axis<span class="op">=</span><span class="dv">1</span>), slope])</span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>gb <span class="op">=</span> HistGradientBoostingRegressor(random_state<span class="op">=</span><span class="dv">0</span>).fit(window_features(X_fit), y_fit)</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>pred_gb <span class="op">=</span> gb.predict(window_features(X_te))</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>rmse_gb <span class="op">=</span> np.sqrt(np.mean((pred_gb <span class="op">-</span> np.minimum(rul_test, <span class="dv">125</span>))<span class="op">**</span><span class="dv">2</span>))</span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test RMSE: MLP </span><span class="sc">{</span>rmse<span class="sc">:.1f}</span><span class="ss"> cycles, gradient boosting </span><span class="sc">{</span>rmse_gb<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>squared error : overestimated 72%, margin 18.7 cycles
-asymmetric    : overestimated 44%, margin 10.1 cycles</code></pre>
+<pre><code>Test RMSE: MLP 14.0 cycles, gradient boosting 12.6 cycles</code></pre>
 </div>
 </div>
-<p>Training with the asymmetric loss shifts the predictions towards lower RUL values – the model becomes deliberately conservative, and the margin needed for the safety requirement shrinks. The safety requirement itself is still checked with the margin; the asymmetric loss only moves part of the caution into the model. The weight should reflect the real cost ratio of late and early maintenance.</p>
+<p>With well-chosen window features (level, mean and trend per sensor), gradient boosting is on par with or even better than a small MLP on FD001 – a reminder that deep learning is not automatically better on sensor data with few channels. Neural networks gain an advantage on the more complex subsets (FD002/FD004 with six operating conditions) and with architectures that exploit the sequence structure, such as 1D CNNs or LSTMs.</p>
 </div>
 </div>
 </div>
@@ -926,29 +875,24 @@ Solution to Exercise 4
 </div>
 <div id="callout-8" class="callout-8-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="a24efca9" class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CNN1D(nn.Module):</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_sensors):</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.net <span class="op">=</span> nn.Sequential(</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>            nn.Conv1d(n_sensors, <span class="dv">32</span>, kernel_size<span class="op">=</span><span class="dv">5</span>, padding<span class="op">=</span><span class="dv">2</span>), nn.ReLU(),</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>            nn.Conv1d(<span class="dv">32</span>, <span class="dv">32</span>, kernel_size<span class="op">=</span><span class="dv">5</span>, padding<span class="op">=</span><span class="dv">2</span>), nn.ReLU(),</span>
-<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a>            nn.AdaptiveAvgPool1d(<span class="dv">1</span>), nn.Flatten(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
-<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):                  <span class="co"># x: (batch, time, sensors)</span></span>
-<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.net(x.transpose(<span class="dv">1</span>, <span class="dv">2</span>))  <span class="co"># Conv1d expects (batch, channels, time)</span></span>
-<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
-<span id="cb20-13"><a href="#cb20-13" aria-hidden="true" tabindex="-1"></a>cnn <span class="op">=</span> CNN1D(<span class="bu">len</span>(sensors))</span>
-<span id="cb20-14"><a href="#cb20-14" aria-hidden="true" tabindex="-1"></a>train_loss_c, val_loss_c <span class="op">=</span> fit(cnn, X_fit, y_fit, X_val, y_val)</span>
-<span id="cb20-15"><a href="#cb20-15" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
-<span id="cb20-16"><a href="#cb20-16" aria-hidden="true" tabindex="-1"></a>    pred_cnn <span class="op">=</span> cnn(torch.tensor(X_te)).squeeze().numpy()</span>
-<span id="cb20-17"><a href="#cb20-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test RMSE 1D CNN: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((pred_cnn <span class="op">-</span> np.minimum(rul_test, <span class="dv">125</span>))<span class="op">**</span><span class="dv">2</span>))<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="2b5d7b5b" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> L <span class="kw">in</span> (<span class="dv">10</span>, <span class="dv">20</span>, <span class="dv">30</span>, <span class="dv">50</span>):                       <span class="co"># windows() and the network use L</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>    Xf, yf <span class="op">=</span> windows(train[<span class="op">~</span>train.unit.isin(val_units)])</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>    Xv, yv <span class="op">=</span> windows(train[train.unit.isin(val_units)])</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>    torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>    net <span class="op">=</span> nn.Sequential(nn.Flatten(), nn.Linear(L <span class="op">*</span> <span class="bu">len</span>(sensors), <span class="dv">64</span>), nn.ReLU(),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>                        nn.Linear(<span class="dv">64</span>, <span class="dv">32</span>), nn.ReLU(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    train_loss_L, val_loss_L <span class="op">=</span> fit(net, Xf, yf, Xv, yv)</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"L = </span><span class="sc">{</span>L<span class="sc">:2d}</span><span class="ss">: validation RMSE </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(<span class="bu">min</span>(val_loss_L))<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>L <span class="op">=</span> <span class="dv">30</span>                                           <span class="co"># back to the window length of the live coding</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Test RMSE 1D CNN: 16.5 cycles</code></pre>
+<pre><code>L = 10: validation RMSE 21.0 cycles
+L = 20: validation RMSE 19.4 cycles
+L = 30: validation RMSE 15.6 cycles
+L = 50: validation RMSE 15.8 cycles</code></pre>
 </div>
 </div>
-<p>The convolution filters slide along the time axis and share their weights over time, so the network detects local patterns (e.g.&nbsp;a steepening trend) wherever they occur in the window. The sensors are the input <em>channels</em> – hence the transposition from (batch, time, sensors) to (batch, sensors, time).</p>
+<p>Short windows contain too little of the degradation trend. Beyond about 30 cycles, the validation RMSE hardly improves any more, while a longer window needs more weights, and more test engines are shorter than the window and must be padded. A window length of about 30 cycles is therefore a good choice. The choice must be made on the validation engines: if we chose the window length with the best <em>test</em> RMSE, the test engines would have been used for a decision and their RMSE would no longer be an honest estimate for new engines.</p>
 </div>
 </div>
 </div>
@@ -964,13 +908,65 @@ Solution to Exercise 5
 </div>
 <div id="callout-9" class="callout-9-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>Change <code>ROOT</code> to the new category and rerun the two cells. Image-level anomaly detection with global features typically works very well for objects with consistent appearance (bottle) and for many textures, but less well for categories with small, local defects on objects with varying pose (screw), because a global feature vector averages over the whole image. For a threshold that lets no defective part pass:</p>
-<div id="629ce10f" class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>thr <span class="op">=</span> score[labels].<span class="bu">min</span>()                          <span class="co"># lowest score among defective images</span></span>
-<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>false_reject <span class="op">=</span> (score[<span class="op">~</span>labels] <span class="op">&gt;=</span> thr).mean()</span>
-<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"threshold </span><span class="sc">{</span>thr<span class="sc">:.2f}</span><span class="ss">: </span><span class="sc">{</span>false_reject<span class="sc">:.0%}</span><span class="ss"> of good parts rejected"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Two different things are called <em>loss</em> here: the real loss caused by a wrong decision, and the loss function that training minimises. The asymmetric loss function brings the ratio of the real losses into the training.</p>
+<p>An underestimate leads to maintenance too early: some useful life is wasted, a cost that can be planned. An overestimate means the machine may fail before maintenance: unplanned downtime, secondary damage, possibly a safety risk. An asymmetric loss penalises late predictions (predicted RUL &gt; true RUL) more strongly, e.g.&nbsp;the score of the PHM 2008 challenge with <span class="math inline">\(d = \hat y - y\)</span>: <span class="math display">\[s(d) = \begin{cases} e^{-d/13} - 1, &amp; d &lt; 0 \\ e^{d/10} - 1, &amp; d \ge 0. \end{cases}\]</span> This score is used to <em>evaluate</em> models; for training, its exponential growth makes single large errors dominate. A simpler variant for training is a weighted squared error:</p>
+<div id="570c31c6" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> asymmetric_mse(pred, target, w_late<span class="op">=</span><span class="fl">4.0</span>):</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> pred <span class="op">-</span> target</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> torch.mean(torch.where(d <span class="op">&gt;</span> <span class="dv">0</span>, w_late <span class="op">*</span> d<span class="op">**</span><span class="dv">2</span>, d<span class="op">**</span><span class="dv">2</span>))   <span class="co"># overestimates count 4 times</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>model_asym <span class="op">=</span> nn.Sequential(nn.Flatten(), nn.Linear(L <span class="op">*</span> <span class="bu">len</span>(sensors), <span class="dv">64</span>), nn.ReLU(),</span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>                           nn.Linear(<span class="dv">64</span>, <span class="dv">32</span>), nn.ReLU(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>train_loss_a, val_loss_a <span class="op">=</span> fit(model_asym, X_fit, y_fit, X_val, y_val, loss_fn<span class="op">=</span>asymmetric_mse)</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>    err_asym <span class="op">=</span> model_asym(torch.tensor(X_te)).squeeze().numpy() <span class="op">-</span> true_rul</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, e <span class="kw">in</span> [(<span class="st">"squared error"</span>, err), (<span class="st">"asymmetric"</span>, err_asym)]:</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:14s}</span><span class="ss">: overestimated </span><span class="sc">{</span>(e[near] <span class="op">&gt;</span> <span class="dv">0</span>)<span class="sc">.</span>mean()<span class="sc">:.0%}</span><span class="ss">, margin </span><span class="sc">{</span>np<span class="sc">.</span>quantile(e[near], <span class="fl">0.95</span>)<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>squared error : overestimated 74%, margin 17.4 cycles
+asymmetric    : overestimated 44%, margin 9.2 cycles</code></pre>
 </div>
-<p>The resulting false reject rate shows the price of zero slip. Note that this threshold was chosen on the test set itself and is therefore optimistic; in practice it must be set on separate validation images.</p>
+</div>
+<p>Training with the asymmetric loss shifts the predictions towards lower RUL values – the model becomes deliberately conservative, and the margin needed for the requirement shrinks. The requirement itself is still checked with the margin; the asymmetric loss only moves part of the caution into the model. The weight should reflect the real cost ratio of late and early maintenance.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="a24efca9" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> CNN1D(nn.Module):</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, n_sensors):</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>        <span class="bu">super</span>().<span class="fu">__init__</span>()</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.net <span class="op">=</span> nn.Sequential(</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>            nn.Conv1d(n_sensors, <span class="dv">32</span>, kernel_size<span class="op">=</span><span class="dv">5</span>, padding<span class="op">=</span><span class="dv">2</span>), nn.ReLU(),</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>            nn.Conv1d(<span class="dv">32</span>, <span class="dv">32</span>, kernel_size<span class="op">=</span><span class="dv">5</span>, padding<span class="op">=</span><span class="dv">2</span>), nn.ReLU(),</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>            nn.AdaptiveAvgPool1d(<span class="dv">1</span>), nn.Flatten(), nn.Linear(<span class="dv">32</span>, <span class="dv">1</span>))</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> forward(<span class="va">self</span>, x):                  <span class="co"># x: (batch, time, sensors)</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="va">self</span>.net(x.transpose(<span class="dv">1</span>, <span class="dv">2</span>))  <span class="co"># Conv1d expects (batch, channels, time)</span></span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>torch.manual_seed(<span class="dv">0</span>)</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>cnn <span class="op">=</span> CNN1D(<span class="bu">len</span>(sensors))</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>train_loss_c, val_loss_c <span class="op">=</span> fit(cnn, X_fit, y_fit, X_val, y_val)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> torch.no_grad():</span>
+<span id="cb18-16"><a href="#cb18-16" aria-hidden="true" tabindex="-1"></a>    pred_cnn <span class="op">=</span> cnn(torch.tensor(X_te)).squeeze().numpy()</span>
+<span id="cb18-17"><a href="#cb18-17" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Test RMSE 1D CNN: </span><span class="sc">{</span>np<span class="sc">.</span>sqrt(np.mean((pred_cnn <span class="op">-</span> np.minimum(rul_test, <span class="dv">125</span>))<span class="op">**</span><span class="dv">2</span>))<span class="sc">:.1f}</span><span class="ss"> cycles"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Test RMSE 1D CNN: 16.5 cycles</code></pre>
+</div>
+</div>
+<p>The convolution filters slide along the time axis and share their weights over time, so the network detects local patterns (e.g.&nbsp;a steepening trend) wherever they occur in the window. The sensors are the input <em>channels</em> – hence the transposition from (batch, time, sensors) to (batch, sensors, time).</p>
 </div>
 </div>
 </div>

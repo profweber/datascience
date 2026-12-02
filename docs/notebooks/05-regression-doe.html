@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -370,13 +375,13 @@ window.Quarto = {
   <ul class="collapse">
   <li><a href="#estimation-by-least-squares" id="toc-estimation-by-least-squares" class="nav-link" data-scroll-target="#estimation-by-least-squares"><span class="header-section-number">5.1.1</span> Estimation by least squares</a></li>
   <li><a href="#interpreting-the-output" id="toc-interpreting-the-output" class="nav-link" data-scroll-target="#interpreting-the-output"><span class="header-section-number">5.1.2</span> Interpreting the output</a></li>
-  <li><a href="#model-assumptions-and-residual-analysis" id="toc-model-assumptions-and-residual-analysis" class="nav-link" data-scroll-target="#model-assumptions-and-residual-analysis"><span class="header-section-number">5.1.3</span> Model assumptions and residual analysis</a></li>
-  <li><a href="#collinearity" id="toc-collinearity" class="nav-link" data-scroll-target="#collinearity"><span class="header-section-number">5.1.4</span> Collinearity</a></li>
-  <li><a href="#sec-inference-prediction" id="toc-sec-inference-prediction" class="nav-link" data-scroll-target="#sec-inference-prediction"><span class="header-section-number">5.1.5</span> Understanding or predicting?</a></li>
+  <li><a href="#sec-inference-prediction" id="toc-sec-inference-prediction" class="nav-link" data-scroll-target="#sec-inference-prediction"><span class="header-section-number">5.1.3</span> Understanding or predicting?</a></li>
   </ul></li>
   <li><a href="#live-coding-concrete-strength" id="toc-live-coding-concrete-strength" class="nav-link" data-scroll-target="#live-coding-concrete-strength"><span class="header-section-number">5.2</span> Live coding: concrete strength</a>
   <ul class="collapse">
-  <li><a href="#confidence-vs.-prediction-intervals" id="toc-confidence-vs.-prediction-intervals" class="nav-link" data-scroll-target="#confidence-vs.-prediction-intervals"><span class="header-section-number">5.2.1</span> Confidence vs.&nbsp;prediction intervals</a></li>
+  <li><a href="#checking-the-assumptions-residual-analysis" id="toc-checking-the-assumptions-residual-analysis" class="nav-link" data-scroll-target="#checking-the-assumptions-residual-analysis"><span class="header-section-number">5.2.1</span> Checking the assumptions: residual analysis</a></li>
+  <li><a href="#collinearity" id="toc-collinearity" class="nav-link" data-scroll-target="#collinearity"><span class="header-section-number">5.2.2</span> Collinearity</a></li>
+  <li><a href="#confidence-vs.-prediction-intervals" id="toc-confidence-vs.-prediction-intervals" class="nav-link" data-scroll-target="#confidence-vs.-prediction-intervals"><span class="header-section-number">5.2.3</span> Confidence vs.&nbsp;prediction intervals</a></li>
   </ul></li>
   <li><a href="#nonlinear-curve-fitting" id="toc-nonlinear-curve-fitting" class="nav-link" data-scroll-target="#nonlinear-curve-fitting"><span class="header-section-number">5.3</span> Nonlinear curve fitting</a></li>
   <li><a href="#designed-experiments" id="toc-designed-experiments" class="nav-link" data-scroll-target="#designed-experiments"><span class="header-section-number">5.4</span> Designed experiments</a></li>
@@ -411,13 +416,13 @@ window.Quarto = {
 </header>
 
 
-<p>Regression is the workhorse of engineering data analysis. Calibration curves, empirical material laws, characteristic maps of engines and process models are all regression models: they describe how a quantity of interest – the <em>response</em> – depends on one or more influencing quantities – the <em>inputs</em>, <em>factors</em> or <em>features</em>. A regression model can be used to <strong>understand</strong> a process (which factors matter, how strongly?) and to <strong>predict</strong> the response for new input values. The two purposes ask different questions of the same model; <a href="#sec-inference-prediction" class="quarto-xref"><span>Section 5.1.5</span></a> compares them.</p>
+<p>Regression is the workhorse of engineering data analysis. Calibration curves, empirical material laws, characteristic maps of engines and process models are all regression models: they describe how a quantity of interest – the <em>response</em> – depends on one or more influencing quantities – the <em>inputs</em>, <em>factors</em> or <em>features</em>. A regression model can be used to <strong>understand</strong> a process (which factors matter, how strongly?) and to <strong>predict</strong> the response for new input values. The two purposes ask different questions of the same model; <a href="#sec-inference-prediction" class="quarto-xref"><span>Section 5.1.3</span></a> compares them.</p>
 <p>This chapter starts with the multiple linear regression model, its estimation by least squares and the statistical tools to interpret and check it. We then fit nonlinear models with physical meaning, which are common in engineering. Finally, we show how a designed experiment avoids correlated inputs from the start.</p>
 <div class="scenario">
 <p><strong>Scenario: releasing a precast element</strong></p>
-<p>A precast concrete plant wants to use a new, cheaper mix: 350 kg cement and 180 kg water per m³, 5 kg superplasticizer, no slag or fly ash. The elements require a compressive strength of 35 MPa before they may be loaded. No test specimens of the new mix exist yet. A database of 1,030 laboratory tests of other mixes is available; among them, 22 tests of similar mixes – water/cement ratio between 0.45 and 0.55, no slag or fly ash – reached 36 MPa on average after 28 days, with individual results between 23 and 45 MPa. The production manager asks: “Can we promise the customer 35 MPa after 28 days – and if not, when?”</p>
+<p>A precast concrete plant – it casts elements such as beams and wall panels in the factory and delivers them to building sites – wants to use a new, cheaper mix: 350 kg cement and 180 kg water per m³, 5 kg superplasticizer (an additive that lets the fresh concrete flow easily with little water), no slag or fly ash. The elements require a compressive strength of 35 MPa before they may be loaded. No test specimens of the new mix exist yet. A database of 1,030 laboratory tests of other mixes is available; among them, 22 tests of similar mixes – water/cement ratio between 0.45 and 0.55, no slag or fly ash – reached 36 MPa on average after 28 days, with individual results between 23 and 45 MPa. The production manager asks: “Can we promise the customer 35 MPa after 28 days – and if not, when?”</p>
 <p><strong>Your decision:</strong> Approve the mix for the 28-day delivery promise – or name a later date?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
@@ -426,7 +431,7 @@ window.Quarto = {
 <li>check model assumptions with residual analysis and recognise collinearity,</li>
 <li>use transformations of inputs and response to linearise relationships,</li>
 <li>fit nonlinear physical or empirical models with <code>scipy.optimize.curve_fit</code> and quantify parameter uncertainty,</li>
-<li>explain why observational data show associations but not causes, and how a full factorial design separates the effects of the inputs.</li>
+<li>explain why observational data show associations but not causes (confounding), and how a full factorial design with randomised runs separates the effects of the inputs.</li>
 </ul>
 <p><strong>Course goal.</strong> This chapter contributes to step 3 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: quantify effects and uncertainty.</p>
 <p><strong>Datasets in this chapter</strong></p>
@@ -458,22 +463,37 @@ Definition: Multiple linear regression
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Least squares estimate and its uncertainty
+Least squares estimate
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>The minimisation gives the coefficients – without any assumption about the errors: <span class="math display">\[\hat\beta = (X^\top X)^{-1} X^\top y.\]</span> If the errors are independent and have the same variance <span class="math inline">\(\sigma^2\)</span> everywhere, the uncertainty of the coefficients follows as <span class="math display">\[\begin{aligned} \widehat{\text{Cov}}(\hat\beta) &amp;= \hat\sigma^2 (X^\top X)^{-1}, \\ \hat\sigma^2 &amp;= \frac{1}{n - p - 1}\sum_i (y_i - \hat y_i)^2. \end{aligned}\]</span> <span class="math inline">\(\hat\sigma^2\)</span> estimates the scatter of the data around the model from the residuals. The divisor <span class="math inline">\(n - p - 1\)</span> takes into account that the <span class="math inline">\(p + 1\)</span> coefficients were estimated from the same data – just as the standard deviation <span class="math inline">\(s\)</span> divides by <span class="math inline">\(n - 1\)</span> because the mean was estimated (Chapter 3).</p>
+<p>The minimisation gives the coefficients – without any assumption about the errors: <span class="math display">\[\hat\beta = (X^\top X)^{-1} X^\top y.\]</span> The scatter of the data around the model is estimated from the residuals: <span class="math display">\[\hat\sigma^2 = \frac{1}{n - p - 1}\sum_i (y_i - \hat y_i)^2.\]</span> The divisor <span class="math inline">\(n - p - 1\)</span> takes into account that the <span class="math inline">\(p + 1\)</span> coefficients were estimated from the same data – just as the standard deviation <span class="math inline">\(s\)</span> divides by <span class="math inline">\(n - 1\)</span> because the mean was estimated (Chapter 3).</p>
 </div>
 </div>
-<p>The <strong>covariance matrix</strong> <span class="math inline">\(\widehat{\text{Cov}}(\hat\beta)\)</span> collects the uncertainty of all coefficients: its diagonal contains their variances, i.e.&nbsp;the squared <strong>standard errors</strong> – how much each coefficient would vary with new data (Chapter 3); an off-diagonal entry describes how strongly two estimates vary together. Divided by the two standard errors, it gives their correlation – between −1 and 1, as in Chapter 1.</p>
-<p>You will not compute these formulas by hand – statsmodels does. What they show: the standard errors grow with the scatter <span class="math inline">\(\hat\sigma\)</span> of the data around the model and with the correlation between the inputs (through <span class="math inline">\((X^\top X)^{-1}\)</span>, see <em>Collinearity</em> below), and they shrink as <span class="math inline">\(n\)</span> grows. And while the coefficients need no assumptions, their standard errors – and with them confidence intervals and p-values – are valid only if the errors are independent with constant variance. This is what the residual analysis below checks.</p>
+<p>Each coefficient comes with a <strong>standard error</strong>: how much it would vary with new data (Chapter 3). statsmodels computes it. What matters for interpretation: the standard errors grow with the scatter <span class="math inline">\(\hat\sigma\)</span> of the data around the model and with the correlation between the inputs (see <em>Collinearity</em> below), and they shrink as <span class="math inline">\(n\)</span> grows. And while the coefficients need no assumptions, their standard errors – and with them confidence intervals and p-values – are valid only if the errors are independent with constant variance. This is what the residual analysis below checks.</p>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Extension: the covariance matrix of the coefficients
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>If the errors are independent and have the same variance <span class="math inline">\(\sigma^2\)</span> everywhere, the uncertainty of all coefficients is summarised in their covariance matrix <span class="math display">\[\widehat{\text{Cov}}(\hat\beta) = \hat\sigma^2 (X^\top X)^{-1}.\]</span> Its diagonal contains the variances of the coefficients, i.e.&nbsp;their squared standard errors; an off-diagonal entry describes how strongly two estimates vary together. Divided by the two standard errors, it gives their correlation – between −1 and 1, as in Chapter 1. Correlated inputs make <span class="math inline">\((X^\top X)^{-1}\)</span> large and with it the standard errors. The standard error of a predicted value, needed for the intervals below, is computed from the same matrix (<a href="../formulas.html" class="quarto-xref"><span>Appendix B</span></a>).</p>
+</div>
+</div>
+</div>
 </section>
 <section id="interpreting-the-output" class="level3" data-number="5.1.2">
 <h3 data-number="5.1.2" class="anchored" data-anchor-id="interpreting-the-output"><span class="header-section-number">5.1.2</span> Interpreting the output</h3>
 <ul>
 <li><strong>Coefficient <span class="math inline">\(\hat\beta_j\)</span>:</strong> expected change of <span class="math inline">\(y\)</span> when <span class="math inline">\(x_j\)</span> increases by one unit <em>and all other inputs stay constant</em>. The last part is crucial – and often unrealistic when inputs are correlated.</li>
 <li><strong>Standard error, t-value, p-value:</strong> the <strong>t-value</strong> <span class="math inline">\(t_j = \hat\beta_j / \text{SE}(\hat\beta_j)\)</span> states how many standard errors the coefficient lies away from 0 – the same idea as the t-statistic in Chapter 4. It tests <span class="math inline">\(H_0: \beta_j = 0\)</span>, i.e.&nbsp;whether <span class="math inline">\(x_j\)</span> has any effect when the other inputs are in the model. Under <span class="math inline">\(H_0\)</span>, it follows a t-distribution with <span class="math inline">\(n - p - 1\)</span> degrees of freedom, which gives the p-value (column <code>P&gt;|t|</code>). The 95 % confidence interval is <span class="math inline">\(\hat\beta_j \pm t_{n-p-1,\,0.975}\,\text{SE}(\hat\beta_j)\)</span>, with the t-distribution from Chapter 3.</li>
-<li><strong>Coefficient of determination</strong> <span class="math inline">\(R^2 = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2}\)</span>: share of the variance of <span class="math inline">\(y\)</span> explained by the model. It never decreases when another input <span class="math inline">\(x_j\)</span> is added to the model – even a column of random numbers, like <code>rv1</code> in Chapter 2, raises it slightly. The <strong>adjusted <span class="math inline">\(R^2\)</span></strong>, <span class="math inline">\(1 - (1 - R^2)\,\frac{n - 1}{n - p - 1}\)</span>, corrects for this: every additional input costs a degree of freedom, so the adjusted <span class="math inline">\(R^2\)</span> rises only if the new input improves the fit noticeably.</li>
+<li><strong>Coefficient of determination</strong> <span class="math inline">\(R^2 = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2}\)</span>: share of the variance of <span class="math inline">\(y\)</span> explained by the model. It never decreases when another input <span class="math inline">\(x_j\)</span> is added to the model – even a column of random numbers raises it slightly. The <strong>adjusted <span class="math inline">\(R^2\)</span></strong>, <span class="math inline">\(1 - (1 - R^2)\,\frac{n - 1}{n - p - 1}\)</span>, corrects for this: every additional input costs a degree of freedom, so the adjusted <span class="math inline">\(R^2\)</span> rises only if the new input improves the fit noticeably.</li>
 </ul>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -488,52 +508,6 @@ Pitfall: R² measures fit, not validity
 <p>A high <span class="math inline">\(R^2\)</span> does not mean that the model is correct, that it predicts well on new data or that the relationships are causal. Conversely, a low <span class="math inline">\(R^2\)</span> can be perfectly acceptable if the process is inherently noisy. Always look at the residuals – and, for prediction, at the error on test data (Chapter 6).</p>
 </div>
 </div>
-</section>
-<section id="model-assumptions-and-residual-analysis" class="level3" data-number="5.1.3">
-<h3 data-number="5.1.3" class="anchored" data-anchor-id="model-assumptions-and-residual-analysis"><span class="header-section-number">5.1.3</span> Model assumptions and residual analysis</h3>
-<p>The statistical statements (standard errors, p-values, intervals) rely on assumptions about the errors. The <strong>residuals</strong> <span class="math inline">\(e_i = y_i - \hat y_i\)</span> are our window to check them:</p>
-<table class="caption-top table">
-<colgroup>
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-<col style="width: 25%">
-</colgroup>
-<thead>
-<tr class="header">
-<th>Assumption</th>
-<th>Check</th>
-<th>Typical violation in engineering data</th>
-<th>If violated</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td>Linearity (correct functional form)</td>
-<td>residuals vs.&nbsp;fitted values and vs.&nbsp;each input: no pattern</td>
-<td>saturation, threshold effects</td>
-<td>coefficients and predictions are biased</td>
-</tr>
-<tr class="even">
-<td>Constant variance</td>
-<td>spread of residuals constant</td>
-<td>relative errors: spread grows with the response</td>
-<td>standard errors and prediction intervals are wrong</td>
-</tr>
-<tr class="odd">
-<td>Independence</td>
-<td>residuals vs.&nbsp;time / order</td>
-<td>time series, batches, repeated measurements on the same part</td>
-<td>standard errors too small, p-values too optimistic</td>
-</tr>
-<tr class="even">
-<td>Normality</td>
-<td>Q–Q plot of residuals</td>
-<td>outliers, skewed responses</td>
-<td>prediction intervals for single values are wrong; in small samples also confidence intervals and p-values</td>
-</tr>
-</tbody>
-</table>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -548,13 +522,9 @@ Engineering practice: transformations
 </div>
 </div>
 </section>
-<section id="collinearity" class="level3" data-number="5.1.4">
-<h3 data-number="5.1.4" class="anchored" data-anchor-id="collinearity"><span class="header-section-number">5.1.4</span> Collinearity</h3>
-<p>When inputs are strongly correlated, their individual effects cannot be separated well: the coefficients get large standard errors, can have implausible signs and change strongly when another input is added. The <strong>variance inflation factor</strong> <span class="math inline">\(\text{VIF}_j = 1/(1 - R_j^2)\)</span> quantifies this. <span class="math inline">\(R_j^2\)</span> is the <span class="math inline">\(R^2\)</span> of an auxiliary regression that predicts <span class="math inline">\(x_j\)</span> from all other inputs – how well <span class="math inline">\(x_j\)</span> is already explained by them. The VIF states by which factor the squared standard error of <span class="math inline">\(\hat\beta_j\)</span> is larger than it would be for uncorrelated inputs; values above about 5–10 indicate problematic collinearity. Collinearity does not harm predictions within the range of the data, but it ruins the interpretation of individual coefficients.</p>
-</section>
-<section id="sec-inference-prediction" class="level3" data-number="5.1.5">
-<h3 data-number="5.1.5" class="anchored" data-anchor-id="sec-inference-prediction"><span class="header-section-number">5.1.5</span> Understanding or predicting?</h3>
-<p>The last point shows that it matters what a model is used for. The same fitted model can serve two purposes, and each purpose asks different questions of it:</p>
+<section id="sec-inference-prediction" class="level3" data-number="5.1.3">
+<h3 data-number="5.1.3" class="anchored" data-anchor-id="sec-inference-prediction"><span class="header-section-number">5.1.3</span> Understanding or predicting?</h3>
+<p>Whether a model is good enough depends on what it is used for. The same fitted model can serve two purposes, and each purpose asks different questions of it:</p>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -595,7 +565,7 @@ Two uses of the same model
 <td>new data come from the same process and range as the training data</td>
 </tr>
 <tr class="even">
-<td>Collinearity</td>
+<td>Correlated inputs (collinearity)</td>
 <td>serious: individual coefficients cannot be interpreted</td>
 <td>harmless, as long as new inputs combine like those in the training data</td>
 </tr>
@@ -629,7 +599,7 @@ Two uses of the same model
 </section>
 <section id="live-coding-concrete-strength" class="level2" data-number="5.2">
 <h2 data-number="5.2" class="anchored" data-anchor-id="live-coding-concrete-strength"><span class="header-section-number">5.2</span> Live coding: concrete strength</h2>
-<p>The dataset contains 1,030 laboratory tests of concrete. Each test is described by the amounts of seven mixture components in kg per m³ of concrete and the age of the specimen at testing (1 to 365 days); the response is the compressive strength in MPa. Concrete strength is a classic example of a highly nonlinear material property: it depends on the water/cement ratio, on supplementary materials such as blast furnace slag and fly ash, on the superplasticizer and on the curing time.</p>
+<p>The dataset contains 1,030 laboratory tests of concrete. Each test is described by the amounts of seven mixture components – cement, blast furnace slag, fly ash, water, superplasticizer, and coarse and fine aggregate (gravel and sand) – in kg per m³ of concrete and the age of the specimen at testing (1 to 365 days); the response is the compressive strength in MPa. Concrete strength is a classic example of a highly nonlinear material property: it depends on the water/cement ratio, on supplementary materials such as blast furnace slag and fly ash (industrial by-products that partly replace cement), on the superplasticizer and on the curing time.</p>
 <div id="5d2b667c" class="cell" data-execution_count="2">
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> ucimlrepo <span class="im">import</span> fetch_ucirepo</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
@@ -783,7 +753,7 @@ Two uses of the same model
 </div>
 </div>
 </div>
-<p>Strength increases with the cement content, decreases with the water/cement ratio (a classical rule in concrete technology, known as Abrams’ law) and grows with age – roughly linearly in the <em>logarithm</em> of the age. We therefore enter age as <span class="math inline">\(\ln(\text{age})\)</span>:</p>
+<p>Strength increases with the cement content, decreases with the water/cement ratio (a classical rule in concrete technology, known as Abrams’ law) and grows with age – roughly linearly in the <em>logarithm</em> of the age. We therefore enter age as <span class="math inline">\(\ln(\text{age})\)</span>. statsmodels takes the model as a formula: <code>"strength ~ cement + water + np.log(age)"</code> reads “strength explained by cement, water and the logarithm of age”; the intercept <span class="math inline">\(\beta_0\)</span> is included automatically.</p>
 <div id="5158d8a3" class="cell" data-execution_count="4">
 <div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>model <span class="op">=</span> smf.ols(<span class="st">"strength ~ cement + slag + fly_ash + water + superplasticizer"</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>                <span class="st">" + coarse_agg + fine_agg + np.log(age)"</span>, data<span class="op">=</span>conc).fit()  <span class="co"># formula: response ~ inputs</span></span>
@@ -794,8 +764,8 @@ Two uses of the same model
 Dep. Variable:               strength   R-squared:                       0.819
 Model:                            OLS   Adj. R-squared:                  0.817
 Method:                 Least Squares   F-statistic:                     575.6
-Date:                Fri, 27 Nov 2026   Prob (F-statistic):               0.00
-Time:                        19:38:35   Log-Likelihood:                -3482.4
+Date:                Mon, 30 Nov 2026   Prob (F-statistic):               0.00
+Time:                        11:16:53   Log-Likelihood:                -3482.4
 No. Observations:                1030   AIC:                             6983.
 Df Residuals:                    1021   BIC:                             7027.
 Df Model:                           8                                         
@@ -863,6 +833,52 @@ strong multicollinearity or other numerical problems.</code></pre>
 <li><strong>Coefficients:</strong> each value is the change in MPa per additional kg/m³ of the component (or per unit of <span class="math inline">\(\ln\)</span> age), holding all other components constant. Cement, slag and fly ash act as binders and should have positive coefficients; water should have a negative one.</li>
 <li><strong>Holding constant is tricky here:</strong> the components add up to roughly the volume of one cubic metre. If we add more cement, something else must be reduced. This built-in dependence causes collinearity – hence the warning about the large condition number (VIF values below) –, so the coefficients of the aggregates in particular cannot be interpreted on their own.</li>
 </ul>
+<section id="checking-the-assumptions-residual-analysis" class="level3" data-number="5.2.1">
+<h3 data-number="5.2.1" class="anchored" data-anchor-id="checking-the-assumptions-residual-analysis"><span class="header-section-number">5.2.1</span> Checking the assumptions: residual analysis</h3>
+<p>The statistical statements (standard errors, p-values, intervals) rely on assumptions about the errors. The <strong>residuals</strong> <span class="math inline">\(e_i = y_i - \hat y_i\)</span> are our window to check them:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Assumption</th>
+<th>Check</th>
+<th>Typical violation in engineering data</th>
+<th>If violated</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Linearity (correct functional form)</td>
+<td>residuals vs.&nbsp;fitted values and vs.&nbsp;each input: no pattern</td>
+<td>saturation, threshold effects</td>
+<td>coefficients and predictions are biased</td>
+</tr>
+<tr class="even">
+<td>Constant variance</td>
+<td>spread of residuals constant</td>
+<td>relative errors: spread grows with the response</td>
+<td>standard errors and prediction intervals are wrong</td>
+</tr>
+<tr class="odd">
+<td>Independence</td>
+<td>residuals vs.&nbsp;time / order</td>
+<td>time series, batches, repeated measurements on the same part</td>
+<td>standard errors too small, p-values too optimistic</td>
+</tr>
+<tr class="even">
+<td>Normality</td>
+<td>Q–Q plot of residuals</td>
+<td>outliers, skewed responses</td>
+<td>prediction intervals for single values are wrong; in small samples also confidence intervals and p-values</td>
+</tr>
+</tbody>
+</table>
+<p>The three plots below check linearity and constant variance (residuals vs.&nbsp;fitted values and vs.&nbsp;age) and normality (Q–Q plot); independence is discussed in the recommendation at the end.</p>
 <div id="95b2a8e5" class="cell" data-execution_count="5">
 <details class="code-fold">
 <summary>Code</summary>
@@ -884,7 +900,11 @@ strong multicollinearity or other numerical problems.</code></pre>
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> Look for patterns: a curved band in the residuals vs.&nbsp;fitted values indicates a missing nonlinearity; a funnel shape indicates non-constant variance; structure in the residuals vs.&nbsp;age shows that the <span class="math inline">\(\ln\)</span> transformation captures the age effect only approximately. Systematic patterns tell us that the linear model is an approximation – which is fine for interpretation of the main effects but limits its predictive accuracy. Flexible models in Chapters 6 and 8 will do better.</p>
+<p><strong>Discussion.</strong> Look for patterns: a curved band in the residuals vs.&nbsp;fitted values indicates a missing nonlinearity; a funnel shape indicates non-constant variance; structure in the residuals vs.&nbsp;age shows that the <span class="math inline">\(\ln\)</span> transformation captures the age effect only approximately. Systematic patterns tell us that the linear model is an approximation – which is fine for interpreting the main effects – the average effect of each input on its own – but limits its predictive accuracy. Flexible models in Chapters 6 and 8 will do better.</p>
+</section>
+<section id="collinearity" class="level3" data-number="5.2.2">
+<h3 data-number="5.2.2" class="anchored" data-anchor-id="collinearity"><span class="header-section-number">5.2.2</span> Collinearity</h3>
+<p>When inputs are strongly correlated, their individual effects cannot be separated well: the coefficients get large standard errors, can have implausible signs and change strongly when another input is added. The <strong>variance inflation factor</strong> <span class="math inline">\(\text{VIF}_j = 1/(1 - R_j^2)\)</span> quantifies this. <span class="math inline">\(R_j^2\)</span> is the <span class="math inline">\(R^2\)</span> of an auxiliary regression that predicts <span class="math inline">\(x_j\)</span> from all other inputs – how well <span class="math inline">\(x_j\)</span> is already explained by them. The VIF states by which factor the squared standard error of <span class="math inline">\(\hat\beta_j\)</span> is larger than it would be for uncorrelated inputs; values above about 5–10 indicate problematic collinearity. Collinearity does not harm predictions within the range of the data, but it ruins the interpretation of individual coefficients. We compute the VIF of every input from its definition:</p>
 <div id="88245a3a" class="cell" data-execution_count="6">
 <div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># VIF from its definition: regress each input on all other inputs (auxiliary regression)</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>data <span class="op">=</span> conc.assign(log_age<span class="op">=</span>np.log(conc[<span class="st">"age"</span>]))           <span class="co"># ln(age) as a column of its own</span></span>
@@ -909,9 +929,10 @@ log_age             1.1
 Name: VIF, dtype: float64</code></pre>
 </div>
 </div>
-<p><strong>Discussion.</strong> All mix components have VIF values between 3 and 7.5: their standard errors are 1.7 to 2.7 times larger than they would be for uncorrelated inputs. The cause is the fixed volume – the components add up to about one cubic metre, so each of them is largely determined by the others; for cement, the other inputs explain about 87 % of its variation (<span class="math inline">\(1 - 1/7.5\)</span>). The age, in contrast, varies independently of the mix (VIF 1.1). This is the collinearity behind the large condition number in the summary. Thanks to more than 1,000 tests, most coefficients are still significant, but the coefficients of the components should not be read as the effect of one component with “all else constant” (Exercise 3).</p>
-<section id="confidence-vs.-prediction-intervals" class="level3" data-number="5.2.1">
-<h3 data-number="5.2.1" class="anchored" data-anchor-id="confidence-vs.-prediction-intervals"><span class="header-section-number">5.2.1</span> Confidence vs.&nbsp;prediction intervals</h3>
+<p><strong>Discussion.</strong> All mix components have VIF values between 3 and 7.5: their standard errors are 1.7 to 2.7 times larger than they would be for uncorrelated inputs. The cause is the fixed volume – the components add up to about one cubic metre, so each of them is largely determined by the others; for cement, the other inputs explain about 87 % of its variation (<span class="math inline">\(1 - 1/7.5\)</span>). The age, in contrast, varies independently of the mix (VIF 1.1). This is the collinearity behind the large condition number in the summary. Thanks to more than 1,000 tests, most coefficients are still significant, but the coefficients of the components should not be read as the effect of one component with “all else constant” (Exercise 2).</p>
+</section>
+<section id="confidence-vs.-prediction-intervals" class="level3" data-number="5.2.3">
+<h3 data-number="5.2.3" class="anchored" data-anchor-id="confidence-vs.-prediction-intervals"><span class="header-section-number">5.2.3</span> Confidence vs.&nbsp;prediction intervals</h3>
 <p>A regression model gives two different kinds of intervals for a new input <span class="math inline">\(x_0\)</span>:</p>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
@@ -930,7 +951,7 @@ Definition: Confidence interval vs.&nbsp;prediction interval
 </ul>
 </div>
 </div>
-<p><span class="math inline">\(\text{SE}(\hat y_0)\)</span> follows from the covariance matrix of the coefficients (formula in <a href="../formulas.html" class="quarto-xref"><span>Appendix B</span></a>). It grows with the distance of <span class="math inline">\(x_0\)</span> from the centre of the data – this is why both bands in <a href="#fig-cipi" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> widen towards the edges.</p>
+<p><span class="math inline">\(\text{SE}(\hat y_0)\)</span> follows from the covariance matrix of the coefficients (extension box above; formula in <a href="../formulas.html" class="quarto-xref"><span>Appendix B</span></a>). It grows with the distance of <span class="math inline">\(x_0\)</span> from the centre of the data – this is why both bands in <a href="#fig-cipi" class="quarto-xref">Figure&nbsp;<span>5.1</span></a> widen towards the edges.</p>
 <div id="fig-cipi" class="quarto-float quarto-figure quarto-figure-center anchored">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-cipi-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
@@ -1118,12 +1139,25 @@ Engineering practice: fitting physical models
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> The two parameters have a direct engineering meaning: according to the model, this mix approaches a final strength of about 51 MPa and reaches half of it after less than four days. Such parameters can be compared between mixes – Exercise 4 relates the final strength to the water/cement ratio.</p>
-<p>The plot also shows the limits of the model. The deviations are systematic: between 14 and 90 days the measurements lie below the curve, at 270 days even above the fitted final strength – the real strength keeps growing slowly. The standard errors assume random deviations and are therefore too optimistic. A model with two parameters is a compromise; whether it is good enough depends on the question (Exercise 5 compares it with a logarithmic model).</p>
+<p><strong>Discussion.</strong> The two parameters have a direct engineering meaning: according to the model, this mix approaches a final strength of about 51 MPa and reaches half of it after less than four days. Such parameters can be compared between mixes – Exercise 7 relates the final strength to the water/cement ratio.</p>
+<p>The plot also shows the limits of the model. The deviations are systematic: between 14 and 90 days the measurements lie below the curve, at 270 days even above the fitted final strength – the real strength keeps growing slowly. The standard errors assume random deviations and are therefore too optimistic. A model with two parameters is a compromise; whether it is good enough depends on the question (Exercise 8 compares it with a logarithmic model).</p>
 </section>
 <section id="designed-experiments" class="level2" data-number="5.4">
 <h2 data-number="5.4" class="anchored" data-anchor-id="designed-experiments"><span class="header-section-number">5.4</span> Designed experiments</h2>
 <p>The concrete data are <em>observational</em>: the mixes were not chosen to separate the effects of the components, so the inputs are correlated – the collinearity problem described above. Such data show which quantities move together, but not which one causes what. In a <strong>designed experiment</strong>, we set the factors ourselves, uncorrelated with each other; a difference between the levels of a factor can then be attributed to that factor.</p>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Pitfall: confounding
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>In observational data, an association between an input and the response can arise because a third quantity drives both – a <strong>confounder</strong>. Example: in a plant, machines with condition monitoring fail less often. The monitoring may help – or it was installed on the newer machines, which fail less often anyway. Machine age is a confounder. Regression can adjust for confounders that were measured (include machine age as an input), but never for those nobody thought of. In a designed experiment, we set the factor ourselves, and randomisation spreads all other influences – known and unknown – evenly over its levels. The ceramic study of Chapter 4 shows the value of this: the bars of both batches were spread evenly over all machining settings, so the unexpected batch effect could be separated from the effect of the table speed.</p>
+</div>
+</div>
 <div class="callout callout-style-default callout-note callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1235,7 +1269,7 @@ superplasticizer    0.09  -0.66              1.00</code></pre>
 <p>Three additions make a real experiment reliable:</p>
 <ul>
 <li><strong>Replicates</strong> – running every combination at least twice – estimate the scatter of the results; without them there are no standard errors.</li>
-<li><strong>Randomising</strong> the order of the runs protects against drifts, e.g.&nbsp;a change in the raw materials during the test series.</li>
+<li><strong>Randomising</strong> the order of the runs protects against drifts and other unknown influences, e.g.&nbsp;a change in the raw materials during the test series.</li>
 <li><strong>Interactions:</strong> the effect of one factor can depend on the level of another – superplasticizer, for instance, may help more at low water content. A full factorial design can estimate such interactions, too; how to plan and analyse them is the subject of the literature on design of experiments.</li>
 </ul>
 </section>
@@ -1300,7 +1334,7 @@ Key takeaways
 <li>Every model rests on assumptions: check them with the residuals; R² alone does not validate a model.</li>
 <li>Use prediction intervals for single new observations; beware of extrapolation.</li>
 <li>Nonlinear models with physically meaningful parameters are fitted with <code>curve_fit</code>; good starting values and a plausibility check of the parameters are essential.</li>
-<li>Associations are not causes: observational data show which inputs move together. Where you can choose the settings, a factorial design makes the inputs uncorrelated, so their effects can be separated cleanly.</li>
+<li>Associations are not causes: observational data show which inputs move together. Where you can choose the settings, a factorial design makes the inputs uncorrelated, so their effects can be separated cleanly, and randomisation protects against confounders.</li>
 </ul>
 </div>
 </div>
@@ -1308,19 +1342,22 @@ Key takeaways
 <section id="exercises" class="level2" data-number="5.7">
 <h2 data-number="5.7" class="anchored" data-anchor-id="exercises"><span class="header-section-number">5.7</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Replace <code>np.log(age)</code> by <code>age</code> in the linear model. How do R² and the residual plot change? Explain physically why the log transform helps. <em>Useful:</em> replace <code>np.log(age)</code> by <code>age</code> in the formula of <code>smf.ols</code>; <code>model.rsquared</code>, <code>model.resid</code>.</li>
-<li>Compute the water/cement ratio and use it as an input instead of <code>water</code> and <code>cement</code>. Compare R² and interpretability with the original model. <em>Useful:</em> <code>conc["wc"] = conc["water"] / conc["cement"]</code> adds the ratio as a column.</li>
-<li>Which coefficients of the concrete model are statistically significant? Are the signs plausible from a materials point of view? Relate your answer to the VIF values. <em>Useful:</em> <code>model.params</code>, <code>model.pvalues</code> and the series <code>vif</code> from the live coding.</li>
-<li>Fit the strength model <span class="math inline">\(f_\infty\,t/(a+t)\)</span> to five mixes without slag, fly ash and superplasticizer, each tested at six or more ages. Their cement and water contents in kg/m³ are 540/173, 525/189, 500/200, 475/228 and 339/197. How does the final strength <span class="math inline">\(f_\infty\)</span> depend on the water/cement ratio? Are all fitted parameters plausible? <em>Useful:</em> select each mix with a mask, as in <em>Nonlinear curve fitting</em>; collect the results as rows of a table (<a href="../notebooks/00-pandas.html">Getting Started with pandas</a>).</li>
-<li>Compare the hyperbolic model with a logarithmic model <span class="math inline">\(f(t) = c_0 + c_1 \ln t\)</span> for the selected mix. Which one extrapolates more plausibly to 1000 days, and why is extrapolation risky anyway? <em>Useful:</em> <code>np.polyfit(np.log(mix["age"]), mix["strength"], deg=1)</code> fits <span class="math inline">\(c_0 + c_1 \ln t\)</span>.</li>
-<li>The plant wants to study four factors at two levels each in trial batches. (a) How many batches does a full factorial design need, and how many with two replicates? (b) Why can the design answer the question “What does more superplasticizer do at constant water content?” more reliably than the 1,030 laboratory tests?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Use the regression table of the live coding. (a) The coefficient of <code>np.log(age)</code> is 8.75 MPa. By how much does the predicted strength increase from 7 to 14 days, and from 7 to 28 days? (b) Compute the 95 % confidence interval of the cement coefficient by hand (0.1349 MPa per kg/m³, standard error 0.006). Why may you use 1.96 instead of the t-quantile here? (c) What does the cement coefficient mean in words an engineer would use?</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Which coefficients of the concrete model are statistically significant? Are the signs plausible from a materials point of view? Relate your answer to the VIF values. Use the regression table and the VIF values of the live coding.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> What does each of the following residual patterns tell you, and what do you do? (a) In the plot of residuals vs.&nbsp;fitted values, the spread grows with the fitted value (a funnel). (b) The residuals vs.&nbsp;fitted values form a U. (c) Plotted in the order of the measurements, the residuals drift upwards.</li>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> The plant wants to study four factors at two levels each in trial batches. (a) How many batches does a full factorial design need, and how many with two replicates? (b) Why can the design answer the question “What does more superplasticizer do at constant water content?” more reliably than the 1,030 laboratory tests?</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Replace <code>np.log(age)</code> by <code>age</code> in the linear model. How do R² and the residual plot change? Explain physically why the log transform helps. <em>Useful:</em> replace <code>np.log(age)</code> by <code>age</code> in the formula of <code>smf.ols</code>; <code>model.rsquared</code>, <code>model.resid</code>.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compute the water/cement ratio and use it as an input instead of <code>water</code> and <code>cement</code>. Compare R² and interpretability with the original model. <em>Useful:</em> <code>conc["wc"] = conc["water"] / conc["cement"]</code> adds the ratio as a column.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Fit the strength model <span class="math inline">\(f_\infty\,t/(a+t)\)</span> to five mixes without slag, fly ash and superplasticizer, each tested at six or more ages. Their cement and water contents in kg/m³ are 540/173, 525/189, 500/200, 475/228 and 339/197. How does the final strength <span class="math inline">\(f_\infty\)</span> depend on the water/cement ratio? Are all fitted parameters plausible? <em>Useful:</em> select each mix with a mask, as in <em>Nonlinear curve fitting</em>; collect the results as rows of a table (<a href="../notebooks/00-pandas.html">Getting Started with pandas</a>).</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compare the hyperbolic model with a logarithmic model <span class="math inline">\(f(t) = c_0 + c_1 \ln t\)</span> for the selected mix. Which one extrapolates more plausibly to 1000 days, and why is extrapolation risky anyway? <em>Useful:</em> <code>np.polyfit(np.log(mix["age"]), mix["strength"], deg=1)</code> fits <span class="math inline">\(c_0 + c_1 \ln t\)</span>.</li>
 </ol>
 </div>
 <section id="solutions" class="level3" data-number="5.7.1">
 <h3 data-number="5.7.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">5.7.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1329,32 +1366,16 @@ Solution to Exercise 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="5a9e7b29" class="cell" data-execution_count="14">
-<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>model_lin_age <span class="op">=</span> smf.ols(<span class="st">"strength ~ cement + slag + fly_ash + water + superplasticizer"</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" + coarse_agg + fine_agg + age"</span>, data<span class="op">=</span>conc).fit()  <span class="co"># age instead of ln(age)</span></span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R² with log(age): </span><span class="sc">{</span>model<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">,  with age: </span><span class="sc">{</span>model_lin_age<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>plt.scatter(conc[<span class="st">"age"</span>], model_lin_age.resid, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)          <span class="co"># residuals vs. age</span></span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">"k"</span>)<span class="op">;</span> plt.xscale(<span class="st">"log"</span>)<span class="op">;</span> plt.xlabel(<span class="st">"Age (days)"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Residual (MPa)"</span>)</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>R² with log(age): 0.819,  with age: 0.616</code></pre>
-</div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="05-regression-doe_files/figure-html/cell-15-output-2.png" class="img-fluid figure-img"></p>
-</figure>
-</div>
-</div>
-</div>
-<p>With a linear age term, R² drops noticeably and the residuals show a clear curved pattern over age: the model overestimates young and very old specimens and underestimates intermediate ages. Physically, hydration of cement is fast in the first days and slows down later – the strength gain per day decreases with age. <span class="math inline">\(\ln(\text{age})\)</span> captures this diminishing return.</p>
+<p>(a) A doubling of the age adds <span class="math inline">\(8.75 \cdot \ln 2 = 6.1\)</span> MPa, a quadrupling <span class="math inline">\(8.75 \cdot \ln 4 = 12.1\)</span> MPa – independent of the starting age. This is what the log term means: equal <em>factors</em> of age give equal strength gains.</p>
+<p>(b) <span class="math inline">\(0.1349 \pm 1.96 \cdot 0.006 = [0.123,\ 0.147]\)</span> MPa per kg/m³ – the table shows the same up to rounding of the standard error. With <span class="math inline">\(n - p - 1 = 1021\)</span> degrees of freedom, the t-distribution is practically the normal distribution.</p>
+<p>(c) 10 kg/m³ more cement raise the predicted strength by about 1.3 MPa, if the amounts of all other components stay the same. For a real mix this “all else constant” is hard to realise: the components fill a fixed volume, so more cement means less of something else.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1363,50 +1384,13 @@ Solution to Exercise 2
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="1a1d142d" class="cell" data-execution_count="15">
-<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>conc[<span class="st">"wc"</span>] <span class="op">=</span> conc[<span class="st">"water"</span>] <span class="op">/</span> conc[<span class="st">"cement"</span>]                  <span class="co"># water/cement ratio</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>model_wc <span class="op">=</span> smf.ols(<span class="st">"strength ~ wc + slag + fly_ash + superplasticizer"</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>                   <span class="st">" + coarse_agg + fine_agg + np.log(age)"</span>, data<span class="op">=</span>conc).fit()  <span class="co"># wc replaces water and cement</span></span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R²: original </span><span class="sc">{</span>model<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">, with w/c ratio </span><span class="sc">{</span>model_wc<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>model_wc.params.<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>R²: original 0.819, with w/c ratio 0.759</code></pre>
-</div>
-<div class="cell-output cell-output-display" data-execution_count="15">
-<pre><code>Intercept           21.087
-wc                 -35.379
-slag                 0.083
-fly_ash              0.036
-superplasticizer     0.475
-coarse_agg           0.001
-fine_agg             0.003
-np.log(age)          8.240
-dtype: float64</code></pre>
-</div>
-</div>
-<p>R² drops from 0.82 to 0.76: the w/c ratio carries most, but not all, of the information of water and cement – the absolute cement content matters, too. The advantage is interpretability: the coefficient of <code>wc</code> directly expresses the well-known strength loss with increasing water/cement ratio, a quantity concrete engineers think in. Strictly, Abrams’ law is nonlinear (strength ∝ <span class="math inline">\(B^{-w/c}\)</span> with a material constant <span class="math inline">\(B\)</span>), so <span class="math inline">\(\ln(\text{strength})\)</span> vs.&nbsp;<code>wc</code> might fit even better.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 3
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div id="8aeb0aad" class="cell" data-execution_count="16">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>vif_named <span class="op">=</span> vif.rename({<span class="st">"log_age"</span>: <span class="st">"np.log(age)"</span>})           <span class="co"># same name as in the model</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"coef"</span>: model.params, <span class="st">"p"</span>: model.pvalues, <span class="st">"VIF"</span>: vif_named},</span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>             index<span class="op">=</span>model.params.index).<span class="bu">round</span>(<span class="dv">4</span>)              <span class="co"># one row per coefficient, in model order</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="16">
+<div id="8aeb0aad" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>vif_named <span class="op">=</span> vif.rename({<span class="st">"log_age"</span>: <span class="st">"np.log(age)"</span>})           <span class="co"># same name as in the model</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>pd.DataFrame({<span class="st">"coef"</span>: model.params, <span class="st">"p"</span>: model.pvalues, <span class="st">"VIF"</span>: vif_named},</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>             index<span class="op">=</span>model.params.index).<span class="bu">round</span>(<span class="dv">4</span>)              <span class="co"># one row per coefficient, in model order</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="14">
 <div>
 
 
@@ -1485,7 +1469,25 @@ Solution to Exercise 3
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <strong>Non-constant variance:</strong> the errors are relative rather than absolute. The coefficients remain usable, but standard errors and prediction intervals are wrong. A log transformation of the response often helps.</p>
+<p>(b) <strong>Wrong functional form:</strong> the model misses a curvature. Transform an input (as <span class="math inline">\(\ln\)</span> age in the live coding) or add a term; otherwise coefficients and predictions are biased.</p>
+<p>(c) <strong>Dependence or drift over time,</strong> e.g.&nbsp;a drifting instrument or changing raw material. The independence assumption is violated, standard errors are too small. Find the cause; add time or batch as an input, if appropriate.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1494,7 +1496,95 @@ Solution to Exercise 4
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>(a) <span class="math inline">\(2^4 = 16\)</span> batches, 32 with two replicates.</p>
+<p>(b) In the design, superplasticizer and water are uncorrelated: half of the batches with much superplasticizer have a high water content, half a low one. The difference of the means therefore shows the effect of superplasticizer alone. In the laboratory data, more superplasticizer usually goes with less water (r = −0.66). The regression has to separate the two effects using the few mixes in which they vary independently – this is why the superplasticizer coefficient is not significant (Exercise 2), although superplasticizer is known to increase strength.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 5
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="5a9e7b29" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>model_lin_age <span class="op">=</span> smf.ols(<span class="st">"strength ~ cement + slag + fly_ash + water + superplasticizer"</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>                        <span class="st">" + coarse_agg + fine_agg + age"</span>, data<span class="op">=</span>conc).fit()  <span class="co"># age instead of ln(age)</span></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R² with log(age): </span><span class="sc">{</span>model<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">,  with age: </span><span class="sc">{</span>model_lin_age<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>plt.scatter(conc[<span class="st">"age"</span>], model_lin_age.resid, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)          <span class="co"># residuals vs. age</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>plt.axhline(<span class="dv">0</span>, c<span class="op">=</span><span class="st">"k"</span>)<span class="op">;</span> plt.xscale(<span class="st">"log"</span>)<span class="op">;</span> plt.xlabel(<span class="st">"Age (days)"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Residual (MPa)"</span>)</span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R² with log(age): 0.819,  with age: 0.616</code></pre>
+</div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="05-regression-doe_files/figure-html/cell-16-output-2.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>With a linear age term, R² drops noticeably and the residuals show a clear curved pattern over age: the model overestimates young and very old specimens and underestimates intermediate ages. Physically, hydration of cement is fast in the first days and slows down later – the strength gain per day decreases with age. <span class="math inline">\(\ln(\text{age})\)</span> captures this diminishing return.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-19-contents" aria-controls="callout-19" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 6
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-19" class="callout-19-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="1a1d142d" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>conc[<span class="st">"wc"</span>] <span class="op">=</span> conc[<span class="st">"water"</span>] <span class="op">/</span> conc[<span class="st">"cement"</span>]                  <span class="co"># water/cement ratio</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>model_wc <span class="op">=</span> smf.ols(<span class="st">"strength ~ wc + slag + fly_ash + superplasticizer"</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                   <span class="st">" + coarse_agg + fine_agg + np.log(age)"</span>, data<span class="op">=</span>conc).fit()  <span class="co"># wc replaces water and cement</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"R²: original </span><span class="sc">{</span>model<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">, with w/c ratio </span><span class="sc">{</span>model_wc<span class="sc">.</span>rsquared<span class="sc">:.3f}</span><span class="ss">"</span>)</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>model_wc.params.<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>R²: original 0.819, with w/c ratio 0.759</code></pre>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<pre><code>Intercept           21.087
+wc                 -35.379
+slag                 0.083
+fly_ash              0.036
+superplasticizer     0.475
+coarse_agg           0.001
+fine_agg             0.003
+np.log(age)          8.240
+dtype: float64</code></pre>
+</div>
+</div>
+<p>R² drops from 0.82 to 0.76: the w/c ratio carries most, but not all, of the information of water and cement – the absolute cement content matters, too. The advantage is interpretability: the coefficient of <code>wc</code> directly expresses the well-known strength loss with increasing water/cement ratio, a quantity concrete engineers think in. Strictly, Abrams’ law is nonlinear (strength ∝ <span class="math inline">\(B^{-w/c}\)</span> with a material constant <span class="math inline">\(B\)</span>), so <span class="math inline">\(\ln(\text{strength})\)</span> vs.&nbsp;<code>wc</code> might fit even better.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-20-contents" aria-controls="callout-20" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-20" class="callout-20-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="8ad1e43e" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
@@ -1577,16 +1667,16 @@ Solution to Exercise 4
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-21-contents" aria-controls="callout-21" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 5
+Solution to Exercise 8
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
+<div id="callout-21" class="callout-21-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <div id="99c4d332" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>c1, c0 <span class="op">=</span> np.polyfit(np.log(mix[<span class="st">"age"</span>]), mix[<span class="st">"strength"</span>], deg<span class="op">=</span><span class="dv">1</span>)  <span class="co"># straight line in ln(t): slope c1, intercept c0</span></span>
@@ -1606,25 +1696,6 @@ Solution to Exercise 5
 </div>
 </div>
 <p>Within the measured range both models can fit similarly well. Beyond it, the logarithmic model grows without bound, while the hyperbolic model approaches a final strength – physically more plausible, since hydration eventually stops. But neither model is validated beyond the last measurement: long-term effects (e.g.&nbsp;carbonation, drying) are not in the data. Extrapolation relies on the model <em>form</em>, not on data – and different plausible forms can give very different answers.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 6
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-17" class="callout-17-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<ol type="a">
-<li><p><span class="math inline">\(2^4 = 16\)</span> batches, 32 with two replicates.</p></li>
-<li><p>In the design, superplasticizer and water are uncorrelated: half of the batches with much superplasticizer have a high water content, half a low one. The difference of the means therefore shows the effect of superplasticizer alone. In the laboratory data, more superplasticizer usually goes with less water (r = −0.66). The regression has to separate the two effects using the few mixes in which they vary independently – this is why the superplasticizer coefficient is not significant (Exercise 3), although superplasticizer is known to increase strength.</p></li>
-</ol>
 </div>
 </div>
 </div>

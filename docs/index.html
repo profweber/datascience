@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Prof.&nbsp;Dr.&nbsp;Maik Weber">
-<meta name="dcterms.date" content="2026-11-28">
+<meta name="dcterms.date" content="2026-12-02">
 
 <title>Data Science in Engineering</title>
 <style>
@@ -150,9 +150,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="./Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -369,7 +374,7 @@ window.Quarto = {
   <li><a href="#what-this-course-is-about" id="toc-what-this-course-is-about" class="nav-link" data-scroll-target="#what-this-course-is-about">What this course is about</a></li>
   <li><a href="#what-you-will-be-able-to-do" id="toc-what-you-will-be-able-to-do" class="nav-link" data-scroll-target="#what-you-will-be-able-to-do">What you will be able to do</a></li>
   <li><a href="#prerequisites" id="toc-prerequisites" class="nav-link" data-scroll-target="#prerequisites">Prerequisites</a></li>
-  <li><a href="#how-to-work-with-this-script" id="toc-how-to-work-with-this-script" class="nav-link" data-scroll-target="#how-to-work-with-this-script">How to work with this script</a>
+  <li><a href="#how-to-work-with-these-lecture-notes" id="toc-how-to-work-with-these-lecture-notes" class="nav-link" data-scroll-target="#how-to-work-with-these-lecture-notes">How to work with these lecture notes</a>
   <ul class="collapse">
   <li><a href="#software" id="toc-software" class="nav-link" data-scroll-target="#software">Software</a></li>
   <li><a href="#reading-guide" id="toc-reading-guide" class="nav-link" data-scroll-target="#reading-guide">Reading guide</a></li>
@@ -403,7 +408,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">November 28, 2026</p>
+      <p class="date">December 2, 2026</p>
     </div>
   </div>
   
@@ -421,7 +426,7 @@ window.Quarto = {
 <p>Welcome to <em>Data Science in Engineering</em>, a master’s course at Trier University of Applied Sciences for students of mechanical engineering, electrical engineering and industrial engineering.</p>
 <section id="what-this-course-is-about" class="level2">
 <h2 class="anchored" data-anchor-id="what-this-course-is-about">What this course is about</h2>
-<p>Every method in this script is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.</p>
+<p>Every method in these lecture notes is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.</p>
 <p>The course has four parts:</p>
 <table class="caption-top table">
 <colgroup>
@@ -467,12 +472,12 @@ window.Quarto = {
 <p>Engineers increasingly face exactly such questions: Is a test result strong enough to confirm a claimed improvement? Can a cheaper concrete mix be approved before any specimens exist? Is a failure alarm worth its false alarms? Which safety margin does a lifetime prediction need? The scenarios of the chapters are modelled on situations like these.</p>
 <p>The course builds up this ability along the steps of such an analysis:</p>
 <ol type="1">
-<li><strong>Translate the question</strong> into a data science task: target, influencing variables, type of task, and the information available at the time of the decision.</li>
+<li><strong>Translate the question</strong> into a data science task: target, influencing variables, type of task and the information available at the time of the decision – and choose a method, a validation scheme and a simple baseline.</li>
 <li><strong>Check and prepare the data:</strong> judge whether a dataset is fit for the question, and clean it (Part A).</li>
 <li><strong>Quantify effects and uncertainty</strong> with statistical models: how precisely is a value known, and is an effect statistically established and practically relevant? (Part B)</li>
 <li><strong>Build and validate prediction and monitoring models:</strong> does a model meet the requirements of a specific use on new data? (Part C)</li>
 <li><strong>Respect the order in time</strong> of signals, time series and sensor sequences (Part D).</li>
-<li><strong>Justify a recommendation</strong> – with its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section <em>Back to the decision</em>.</li>
+<li><strong>Justify a recommendation</strong> – check how robust it is, and state its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section <em>Back to the decision</em>.</li>
 </ol>
 <p>The first step runs through the whole course: choosing an approach requires the methods of Parts B to D, and Chapter 13 brings them together. The learning goals at the start of each chapter name the smaller steps.</p>
 </section>
@@ -480,9 +485,9 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="prerequisites">Prerequisites</h2>
 <p>Basic Python programming and mathematics at bachelor level (linear algebra, calculus, introductory statistics). If you have not worked with the Python library pandas before, start with the short introduction <a href="./notebooks/00-pandas.html">Getting Started with pandas</a> before Chapter 1.</p>
 </section>
-<section id="how-to-work-with-this-script" class="level2">
-<h2 class="anchored" data-anchor-id="how-to-work-with-this-script">How to work with this script</h2>
-<p>The script is meant to be read in the browser or as a PDF. Every result in it was computed with Python, and the code is part of the script: in the HTML version, click <em>Code</em> above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.</p>
+<section id="how-to-work-with-these-lecture-notes" class="level2">
+<h2 class="anchored" data-anchor-id="how-to-work-with-these-lecture-notes">How to work with these lecture notes</h2>
+<p>These lecture notes are meant to be read in the browser or as a PDF. Every result in them was computed with Python, and the code is part of the text: in the HTML version, click <em>Code</em> above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.</p>
 <p>During the semester, the demo code from the lectures is provided as Jupyter notebooks.</p>
 <section id="software" class="level3">
 <h3 class="anchored" data-anchor-id="software">Software</h3>
@@ -554,12 +559,17 @@ Engineering practice
 <p>Green boxes give practical advice for engineering projects.</p>
 </div>
 </div>
-<p>Each chapter ends with exercises (highlighted boxes) followed by <strong>solutions</strong>, which are collapsed in the HTML version – try the exercise first, then open the solution. The lab assignments of the course build on the exercises.</p>
+<p>Each chapter ends with exercises (highlighted boxes) followed by <strong>solutions</strong>, which are collapsed in the HTML version – try the exercise first, then open the solution. Two symbols show how to work on an exercise:</p>
+<ul>
+<li><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <strong>Pen and paper:</strong> reason, calculate by hand, interpret given code and output – no computer needed. These exercises are closest to the written exam.</li>
+<li><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> <strong>Coding:</strong> write and run your own code.</li>
+</ul>
+<p>All exercises belong to the course: some are worked on together in class, the others are homework. The lab assignments of the course build on them.</p>
 <p>Sections and exercises marked <strong>Extension</strong> go beyond the core of the course. They are optional and not required for the exam – use them to dig deeper into topics that matter for your own work.</p>
 </section>
 <section id="notation" class="level3">
 <h3 class="anchored" data-anchor-id="notation">Notation</h3>
-<p>The script uses the following conventions throughout:</p>
+<p>The lecture notes use the following conventions throughout:</p>
 <table class="caption-top table">
 <colgroup>
 <col style="width: 50%">
@@ -1262,7 +1272,7 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">## What this course is about</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Every method in this script is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>Every method in these lecture notes is introduced together with a real, publicly available engineering dataset – from power plants and gas turbines to rolling bearings, semiconductor production and jet engines. Theory and practice go hand in hand: each chapter starts with a (fictional) engineering scenario that calls for a decision, explains the methods needed to make it, applies them in Python – and returns to the scenario at the end to make the decision with the results.</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>The course has four parts:</span>
 <span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a></span>
@@ -1283,12 +1293,12 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-28"><a href="#cb2-28" aria-hidden="true" tabindex="-1"></a>The course builds up this ability along the steps of such an analysis:</span>
 <span id="cb2-29"><a href="#cb2-29" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Translate the question** into a data science task: target, influencing variables, type of task, and the information available at the time of the decision.</span>
+<span id="cb2-30"><a href="#cb2-30" aria-hidden="true" tabindex="-1"></a><span class="ss">1. </span>**Translate the question** into a data science task: target, influencing variables, type of task and the information available at the time of the decision – and choose a method, a validation scheme and a simple baseline.</span>
 <span id="cb2-31"><a href="#cb2-31" aria-hidden="true" tabindex="-1"></a><span class="ss">2. </span>**Check and prepare the data:** judge whether a dataset is fit for the question, and clean it (Part A).</span>
 <span id="cb2-32"><a href="#cb2-32" aria-hidden="true" tabindex="-1"></a><span class="ss">3. </span>**Quantify effects and uncertainty** with statistical models: how precisely is a value known, and is an effect statistically established and practically relevant? (Part B)</span>
 <span id="cb2-33"><a href="#cb2-33" aria-hidden="true" tabindex="-1"></a><span class="ss">4. </span>**Build and validate prediction and monitoring models:** does a model meet the requirements of a specific use on new data? (Part C)</span>
 <span id="cb2-34"><a href="#cb2-34" aria-hidden="true" tabindex="-1"></a><span class="ss">5. </span>**Respect the order in time** of signals, time series and sensor sequences (Part D).</span>
-<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Justify a recommendation** – with its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section *Back to the decision*.</span>
+<span id="cb2-35"><a href="#cb2-35" aria-hidden="true" tabindex="-1"></a><span class="ss">6. </span>**Justify a recommendation** – check how robust it is, and state its uncertainty, its assumptions and the limits of data and model. Every chapter practises this in the section *Back to the decision*.</span>
 <span id="cb2-36"><a href="#cb2-36" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-37"><a href="#cb2-37" aria-hidden="true" tabindex="-1"></a>The first step runs through the whole course: choosing an approach requires the methods of Parts B to D, and Chapter 13 brings them together. The learning goals at the start of each chapter name the smaller steps.</span>
 <span id="cb2-38"><a href="#cb2-38" aria-hidden="true" tabindex="-1"></a></span>
@@ -1296,9 +1306,9 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb2-40"><a href="#cb2-40" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-41"><a href="#cb2-41" aria-hidden="true" tabindex="-1"></a>Basic Python programming and mathematics at bachelor level (linear algebra, calculus, introductory statistics). If you have not worked with the Python library pandas before, start with the short introduction <span class="co">[</span><span class="ot">Getting Started with pandas</span><span class="co">](notebooks/00-pandas.ipynb)</span> before Chapter 1.</span>
 <span id="cb2-42"><a href="#cb2-42" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## How to work with this script</span></span>
+<span id="cb2-43"><a href="#cb2-43" aria-hidden="true" tabindex="-1"></a><span class="fu">## How to work with these lecture notes</span></span>
 <span id="cb2-44"><a href="#cb2-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>The script is meant to be read in the browser or as a PDF. Every result in it was computed with Python, and the code is part of the script: in the HTML version, click *Code* above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.</span>
+<span id="cb2-45"><a href="#cb2-45" aria-hidden="true" tabindex="-1"></a>These lecture notes are meant to be read in the browser or as a PDF. Every result in them was computed with Python, and the code is part of the text: in the HTML version, click *Code* above a result to show it. You can copy it into your own notebook to reproduce or vary an analysis.</span>
 <span id="cb2-46"><a href="#cb2-46" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-47"><a href="#cb2-47" aria-hidden="true" tabindex="-1"></a>During the semester, the demo code from the lectures is provided as Jupyter notebooks.</span>
 <span id="cb2-48"><a href="#cb2-48" aria-hidden="true" tabindex="-1"></a></span>
@@ -1346,37 +1356,42 @@ window.document.addEventListener("DOMContentLoaded", function (event) {
 <span id="cb2-90"><a href="#cb2-90" aria-hidden="true" tabindex="-1"></a>Green boxes give practical advice for engineering projects.</span>
 <span id="cb2-91"><a href="#cb2-91" aria-hidden="true" tabindex="-1"></a>:::</span>
 <span id="cb2-92"><a href="#cb2-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>Each chapter ends with exercises (highlighted boxes) followed by **solutions**, which are collapsed in the HTML version – try the exercise first, then open the solution. The lab assignments of the course build on the exercises.</span>
+<span id="cb2-93"><a href="#cb2-93" aria-hidden="true" tabindex="-1"></a>Each chapter ends with exercises (highlighted boxes) followed by **solutions**, which are collapsed in the HTML version – try the exercise first, then open the solution. Two symbols show how to work on an exercise:</span>
 <span id="cb2-94"><a href="#cb2-94" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a>Sections and exercises marked **Extension** go beyond the core of the course. They are optional and not required for the exam – use them to dig deeper into topics that matter for your own work.</span>
-<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a><span class="fu">### Notation</span></span>
-<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a>The script uses the following conventions throughout:</span>
-<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a>| Symbol | Meaning |</span>
-<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a>| --- | --- |</span>
-<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a>| $x_1, \dots, x_n$ | observations (sample of size $n$); $x_i$ is the $i$-th observation |</span>
-<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>| $\bar x$, $s$ | sample mean and sample standard deviation |</span>
-<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a>| $\tilde x$ | sample median |</span>
-<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>| $\mu$, $\sigma$ | mean and standard deviation of the population or distribution |</span>
-<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>| $\hat\theta$ | estimate of a parameter $\theta$ (the hat marks anything computed from data) |</span>
-<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>| $y$, $\hat y$ | response (target) and its prediction |</span>
-<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>| $X$ | matrix of inputs: one row per observation, one column per input |</span>
-<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>| $P(A)$, $P(A \mid B)$ | probability, conditional probability |</span>
-<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>| $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>$, $\text{Var}(X)$ | expected value and variance of a random variable $X$ |</span>
-<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>| $\ln$ | natural logarithm |</span>
-<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>The Greek alphabet is small, and the standard symbols of different fields overlap. Where a symbol has different meanings in different chapters, the meaning is stated where it is used. The most important cases: $\beta$ is the Weibull shape parameter (Chapter 3), the probability of a type II error (Chapter 4) and a regression coefficient (Chapters 5–7); $\eta$ is the Weibull scale parameter (Chapter 3) and the learning rate (Chapter 12); $\sigma$ denotes a standard deviation and, in Chapters 7 and 12, an activation function.</span>
-<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a><span class="fu">## Assessment</span></span>
-<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lab assignments** (coursework, pass/fail): four assignments during the semester.</span>
-<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Written exam** (90 minutes, without computer): method choice, interpretation of results, justified decisions, short calculations and code reading.</span>
+<span id="cb2-95"><a href="#cb2-95" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>✎ **Pen and paper:** reason, calculate by hand, interpret given code and output – no computer needed. These exercises are closest to the written exam.</span>
+<span id="cb2-96"><a href="#cb2-96" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>⌨ **Coding:** write and run your own code.</span>
+<span id="cb2-97"><a href="#cb2-97" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-98"><a href="#cb2-98" aria-hidden="true" tabindex="-1"></a>All exercises belong to the course: some are worked on together in class, the others are homework. The lab assignments of the course build on them.</span>
+<span id="cb2-99"><a href="#cb2-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-100"><a href="#cb2-100" aria-hidden="true" tabindex="-1"></a>Sections and exercises marked **Extension** go beyond the core of the course. They are optional and not required for the exam – use them to dig deeper into topics that matter for your own work.</span>
+<span id="cb2-101"><a href="#cb2-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-102"><a href="#cb2-102" aria-hidden="true" tabindex="-1"></a><span class="fu">### Notation</span></span>
+<span id="cb2-103"><a href="#cb2-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-104"><a href="#cb2-104" aria-hidden="true" tabindex="-1"></a>The lecture notes use the following conventions throughout:</span>
+<span id="cb2-105"><a href="#cb2-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-106"><a href="#cb2-106" aria-hidden="true" tabindex="-1"></a>| Symbol | Meaning |</span>
+<span id="cb2-107"><a href="#cb2-107" aria-hidden="true" tabindex="-1"></a>| --- | --- |</span>
+<span id="cb2-108"><a href="#cb2-108" aria-hidden="true" tabindex="-1"></a>| $x_1, \dots, x_n$ | observations (sample of size $n$); $x_i$ is the $i$-th observation |</span>
+<span id="cb2-109"><a href="#cb2-109" aria-hidden="true" tabindex="-1"></a>| $\bar x$, $s$ | sample mean and sample standard deviation |</span>
+<span id="cb2-110"><a href="#cb2-110" aria-hidden="true" tabindex="-1"></a>| $\tilde x$ | sample median |</span>
+<span id="cb2-111"><a href="#cb2-111" aria-hidden="true" tabindex="-1"></a>| $\mu$, $\sigma$ | mean and standard deviation of the population or distribution |</span>
+<span id="cb2-112"><a href="#cb2-112" aria-hidden="true" tabindex="-1"></a>| $\hat\theta$ | estimate of a parameter $\theta$ (the hat marks anything computed from data) |</span>
+<span id="cb2-113"><a href="#cb2-113" aria-hidden="true" tabindex="-1"></a>| $y$, $\hat y$ | response (target) and its prediction |</span>
+<span id="cb2-114"><a href="#cb2-114" aria-hidden="true" tabindex="-1"></a>| $X$ | matrix of inputs: one row per observation, one column per input |</span>
+<span id="cb2-115"><a href="#cb2-115" aria-hidden="true" tabindex="-1"></a>| $P(A)$, $P(A \mid B)$ | probability, conditional probability |</span>
+<span id="cb2-116"><a href="#cb2-116" aria-hidden="true" tabindex="-1"></a>| $E<span class="co">[</span><span class="ot">X</span><span class="co">]</span>$, $\text{Var}(X)$ | expected value and variance of a random variable $X$ |</span>
+<span id="cb2-117"><a href="#cb2-117" aria-hidden="true" tabindex="-1"></a>| $\ln$ | natural logarithm |</span>
+<span id="cb2-118"><a href="#cb2-118" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-119"><a href="#cb2-119" aria-hidden="true" tabindex="-1"></a>The Greek alphabet is small, and the standard symbols of different fields overlap. Where a symbol has different meanings in different chapters, the meaning is stated where it is used. The most important cases: $\beta$ is the Weibull shape parameter (Chapter 3), the probability of a type II error (Chapter 4) and a regression coefficient (Chapters 5–7); $\eta$ is the Weibull scale parameter (Chapter 3) and the learning rate (Chapter 12); $\sigma$ denotes a standard deviation and, in Chapters 7 and 12, an activation function.</span>
 <span id="cb2-120"><a href="#cb2-120" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a>Passing the lab assignments is the prerequisite for admission to the written exam.</span>
+<span id="cb2-121"><a href="#cb2-121" aria-hidden="true" tabindex="-1"></a><span class="fu">## Assessment</span></span>
 <span id="cb2-122"><a href="#cb2-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a>In the exam, you may use the <span class="co">[</span><span class="ot">Python Quick Reference</span><span class="co">](python-reference.qmd)</span> and the <span class="co">[</span><span class="ot">Formula Collection</span><span class="co">](formulas.qmd)</span> from the appendix. Both are handed out with the exam; your own copies or notes are not allowed.</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
+<span id="cb2-123"><a href="#cb2-123" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Lab assignments** (coursework, pass/fail): four assignments during the semester.</span>
+<span id="cb2-124"><a href="#cb2-124" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Written exam** (90 minutes, without computer): method choice, interpretation of results, justified decisions, short calculations and code reading.</span>
+<span id="cb2-125"><a href="#cb2-125" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-126"><a href="#cb2-126" aria-hidden="true" tabindex="-1"></a>Passing the lab assignments is the prerequisite for admission to the written exam.</span>
+<span id="cb2-127"><a href="#cb2-127" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-128"><a href="#cb2-128" aria-hidden="true" tabindex="-1"></a>In the exam, you may use the <span class="co">[</span><span class="ot">Python Quick Reference</span><span class="co">](python-reference.qmd)</span> and the <span class="co">[</span><span class="ot">Formula Collection</span><span class="co">](formulas.qmd)</span> from the appendix. Both are handed out with the exam; your own copies or notes are not allowed.</span></code><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal=""><i class="bi"></i></button></pre></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
 

@@ -152,9 +152,14 @@ window.Quarto = {
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -376,11 +381,10 @@ window.Quarto = {
   </ul></li>
   <li><a href="#gaussian-process-regression-predictions-with-uncertainty" id="toc-gaussian-process-regression-predictions-with-uncertainty" class="nav-link" data-scroll-target="#gaussian-process-regression-predictions-with-uncertainty"><span class="header-section-number">6.5</span> Gaussian process regression: predictions with uncertainty</a></li>
   <li><a href="#back-to-the-decision" id="toc-back-to-the-decision" class="nav-link" data-scroll-target="#back-to-the-decision"><span class="header-section-number">6.6</span> Back to the decision</a></li>
-  <li><a href="#extension-bayesian-optimisation-design-of-experiments-with-a-gp" id="toc-extension-bayesian-optimisation-design-of-experiments-with-a-gp" class="nav-link" data-scroll-target="#extension-bayesian-optimisation-design-of-experiments-with-a-gp"><span class="header-section-number">6.7</span> Extension: Bayesian optimisation – design of experiments with a GP</a></li>
-  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.8</span> Summary</a></li>
-  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">6.9</span> Exercises</a>
+  <li><a href="#summary" id="toc-summary" class="nav-link" data-scroll-target="#summary"><span class="header-section-number">6.7</span> Summary</a></li>
+  <li><a href="#exercises" id="toc-exercises" class="nav-link" data-scroll-target="#exercises"><span class="header-section-number">6.8</span> Exercises</a>
   <ul class="collapse">
-  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">6.9.1</span> Solutions</a></li>
+  <li><a href="#solutions" id="toc-solutions" class="nav-link" data-scroll-target="#solutions"><span class="header-section-number">6.8.1</span> Solutions</a></li>
   </ul></li>
   </ul>
 </nav>
@@ -390,7 +394,7 @@ window.Quarto = {
 
 <header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="../notebooks/06-model-selection.html">Part C – Prediction and Monitoring</a></li><li class="breadcrumb-item"><a href="../notebooks/06-model-selection.html"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Model Selection, Regularisation and Gaussian Processes</span></a></li></ol></nav>
 <div class="quarto-title">
-<h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Model Selection, Regularisation and Gaussian Processes</span></h1>
+<div class="quarto-title-block"><div><h1 class="title"><span class="chapter-number">6</span>&nbsp; <span class="chapter-title">Model Selection, Regularisation and Gaussian Processes</span></h1><button type="button" class="btn code-tools-button dropdown-toggle" id="quarto-code-tools-menu" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi"></i> Code</button><ul class="dropdown-menu dropdown-menu-end" aria-labelelledby="quarto-code-tools-menu"><li><a id="quarto-show-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Show All Code</a></li><li><a id="quarto-hide-all-code" class="dropdown-item" href="javascript:void(0)" role="button">Hide All Code</a></li></ul></div></div>
 </div>
 
 
@@ -407,22 +411,21 @@ window.Quarto = {
 </header>
 
 
-<p>In Chapter 5, we used regression to <em>understand</em> a process: which inputs matter, how strongly, and how certain are we? From this chapter on, the main goal is to <em>predict</em> – and that changes how a model is judged (<a href="05-regression-doe.html#sec-inference-prediction" class="quarto-xref"><span>Section 5.1.5</span></a>). A model that reproduces its training data perfectly is usually useless. Given enough parameters, any model can pass through every data point – including the noise. What we really want is a model that <strong>generalises</strong>: that predicts well for new operating points, new parts, next week’s data. This chapter introduces the central idea of machine learning: models must be judged on data they have not seen during fitting.</p>
+<p>In Chapter 5, we used regression to <em>understand</em> a process: which inputs matter, how strongly, and how certain are we? From this chapter on, the main goal is to <em>predict</em> – and that changes how a model is judged (<a href="05-regression-doe.html#sec-inference-prediction" class="quarto-xref"><span>Section 5.1.3</span></a>). A model that reproduces its training data perfectly is usually useless. Given enough parameters, any model can pass through every data point – including the noise. What we really want is a model that <strong>generalises</strong>: that predicts well for new operating points, new parts, next week’s data. This chapter introduces the central idea of machine learning: models must be judged on data they have not seen during fitting.</p>
 <p>We study how model complexity affects the prediction error, learn to estimate this error honestly with cross-validation, and meet two ways to control complexity: regularisation, which penalises large coefficients, and Gaussian processes, a Bayesian approach that also tells us how uncertain each prediction is.</p>
 <div class="scenario">
 <p><strong>Scenario: a surrogate model instead of wind tunnel time</strong></p>
-<p>An aerodynamics team is screening thousands of airfoil configurations for a quiet fan blade. Each wind tunnel measurement costs half a day. The team lead asks whether a data-driven model, trained on the existing NASA measurements, could replace the tunnel for the screening stage. The acoustics expert sets the requirement: the prediction error on <em>new</em> conditions must be below 2 dB (RMSE), otherwise the ranking of configurations is unreliable.</p>
+<p>An aerodynamics team is looking for a quiet fan blade. From thousands of airfoil configurations, it first has to pick out the most promising ones – the <em>screening</em> stage – and each wind tunnel measurement costs half a day. The team lead asks whether a data-driven model, trained on the existing NASA measurements, could replace the tunnel for the screening stage. The acoustics expert sets the requirement: the prediction error for <em>new</em> configurations must be below 2 dB (RMSE), otherwise the ranking of configurations is unreliable.</p>
 <p><strong>Your decision:</strong> Which model, if any, do you release for the screening?</p>
-<p><em>Before reading on: write down your own decision and how confident you are. You will compare it with the result at the end of the chapter.</em></p>
+<p><em>Before reading on: What would you need to find out to make this decision? Do you have a first guess? Note your answers. At the end of the chapter, compare them with what the data showed.</em></p>
 </div>
 <p><strong>Learning goals.</strong> After this chapter you can</p>
 <ul>
 <li>explain overfitting and the bias–variance trade-off,</li>
-<li>explain why models must be judged on data they have not seen, and evaluate them with k-fold cross-validation,</li>
+<li>explain why models must be judged on data they have not seen, and evaluate them with k-fold cross-validation whose folds match the intended use (e.g.&nbsp;new machines or new configurations),</li>
 <li>build preprocessing and model as a scikit-learn pipeline and avoid data leakage,</li>
 <li>use Ridge and Lasso regression to control model complexity,</li>
-<li>explain how a Gaussian process combines prior assumptions with measurements, fit it with scikit-learn and interpret its prediction uncertainty near the data, between data points and outside the data range,</li>
-<li>(extension) explain the idea of Bayesian optimisation for expensive experiments.</li>
+<li>explain how a Gaussian process combines prior assumptions with measurements, fit it with scikit-learn and interpret its prediction uncertainty near the data, between data points and outside the data range.</li>
 </ul>
 <p><strong>Course goal.</strong> This chapter contributes to step 4 of the <a href="../index.html#what-you-will-be-able-to-do">course goals</a>: build and validate prediction and monitoring models.</p>
 <p><strong>Datasets in this chapter</strong></p>
@@ -456,6 +459,17 @@ Bias–variance decomposition
 <p>For squared error loss, the expected test error at a point <span class="math inline">\(x\)</span> decomposes into <span class="math display">\[\begin{aligned} E\big[(y - \hat f(x))^2\big] &amp;= \underbrace{\big(E[\hat f(x)] - f(x)\big)^2}_{\text{bias}^2} + \underbrace{\text{Var}\big(\hat f(x)\big)}_{\text{variance}} \\ &amp;\quad + \underbrace{\sigma^2}_{\text{irreducible noise}}. \end{aligned}\]</span> Simple models have high <strong>bias</strong> (systematic error, <em>underfitting</em>); flexible models have high <strong>variance</strong> (they change strongly with the training sample, <em>overfitting</em>). The best model balances both. The noise <span class="math inline">\(\sigma^2\)</span> cannot be reduced by any model.</p>
 </div>
 </div>
+<p>The expected values <span class="math inline">\(E[\cdot]\)</span> in the decomposition refer to an imagined experiment: draw many training sets from the same process and fit the model to each. <strong>Bias</strong> is the distance between the <em>average</em> fit and the true function, <strong>variance</strong> the scatter of the individual fits around their average. <a href="#fig-bias-variance" class="quarto-xref">Figure&nbsp;<span>6.2</span></a> shows both.</p>
+<div id="fig-bias-variance" class="quarto-float quarto-figure quarto-figure-center anchored">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-bias-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<img src="images/bias-variance.png" class="img-fluid figure-img" style="width:100.0%">
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-bias-variance-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figure&nbsp;6.2: Bias and variance made visible: the same model type fitted to eight training samples of 20 points each from the same process. Left: the straight lines hardly differ from sample to sample (low variance), but even their average misses the true curve (high bias). Right: the flexible polynomials follow the true curve on average (low bias), but each one swings differently, especially near the edges (high variance).
+</figcaption>
+</figure>
+</div>
 <p>The practical consequence: <strong>never judge a model by its training error.</strong> Set data aside for testing, or use cross-validation.</p>
 </section>
 <section id="cross-validation" class="level2" data-number="6.2">
@@ -479,11 +493,12 @@ Definition: k-fold cross-validation
 <img src="images/kfold.png" class="img-fluid figure-img" style="width:80.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-kfold-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.2: 5-fold cross-validation: each observation is used for testing exactly once and for training four times.
+Figure&nbsp;6.3: 5-fold cross-validation: each observation is used for testing exactly once and for training four times.
 </figcaption>
 </figure>
 </div>
-<p>Cross-validation uses the data efficiently and gives, besides the mean, an idea of the variability of the error across folds. It is the standard tool to <strong>select</strong> a model or a hyperparameter (polynomial degree, regularisation strength). If the selected model’s performance must be reported, use a separate <strong>test set</strong> that was never touched during selection – otherwise the reported error is again optimistic.</p>
+<p><strong>Which data count as new?</strong> The folds must reproduce the situation in which the model will be used. If the data consist of groups of related rows – several measurements of the same part, machine or configuration – and the model is meant for <em>new</em> groups, all rows of a group must end up in the same fold. scikit-learn’s <code>GroupKFold</code> does this. A random split would place close relatives of the test rows in the training data, and the error would come out too optimistic.</p>
+<p>Cross-validation uses the data efficiently and gives, besides the mean, an idea of the variability of the error across folds. It is the standard tool to <strong>select</strong> a model or a <strong>hyperparameter</strong> – a setting that is chosen before fitting instead of being estimated from the data, such as the polynomial degree or the strength of a penalty (below). If the selected model’s performance must be reported, use a separate <strong>test set</strong> that was never touched during selection – otherwise the reported error is again optimistic.</p>
 <div class="callout callout-style-default callout-warning callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -507,7 +522,7 @@ Engineering practice: one median for training and test data
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>In Chapter 2, the gaps in SECOM were filled with medians. Which median fills the gaps in the <em>test</em> data? The <strong>training</strong> median – not one computed from the test data. The median is a parameter of the model, just like a regression coefficient: it is estimated once from the training data and then applied unchanged to all new data. Three reasons:</p>
+<p>Suppose the gaps of each sensor are filled with its median. Which median fills the gaps in the <em>test</em> data? The <strong>training</strong> median – not one computed from the test data. The median is a parameter of the model, just like a regression coefficient: it is estimated once from the training data and then applied unchanged to all new data. Three reasons:</p>
 <ul>
 <li>In operation there is no “test median”: new data often arrive one observation at a time – a single production run, a single sensor reading – and a median cannot be computed from one value.</li>
 <li>The model must always receive the same preprocessing. If a gap was filled with 52.3 during training but with 48.9 during testing, the model sees inputs it was not trained on.</li>
@@ -530,7 +545,7 @@ Definition: Ridge and Lasso regression
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p><span class="math display">\[\begin{aligned} \text{Ridge:}&amp;\quad \min_\beta \sum_i (y_i - x_i^\top\beta)^2 + \lambda \sum_j \beta_j^2, \\ \text{Lasso:}&amp;\quad \min_\beta \sum_i (y_i - x_i^\top\beta)^2 + \lambda \sum_j |\beta_j|. \end{aligned}\]</span> The hyperparameter <span class="math inline">\(\lambda \ge 0\)</span> (in scikit-learn: <code>alpha</code>) controls the strength of the penalty: <span class="math inline">\(\lambda = 0\)</span> gives ordinary least squares, large <span class="math inline">\(\lambda\)</span> shrinks all coefficients towards zero.</p>
+<p><span class="math display">\[\begin{aligned} \text{Ridge:}&amp;\quad \min_\beta \sum_i (y_i - x_i^\top\beta)^2 + \lambda \sum_j \beta_j^2, \\ \text{Lasso:}&amp;\quad \min_\beta \sum_i (y_i - x_i^\top\beta)^2 + \lambda \sum_j |\beta_j|. \end{aligned}\]</span> The hyperparameter <span class="math inline">\(\lambda \ge 0\)</span> controls the strength of the penalty (in scikit-learn: <code>alpha</code>): <span class="math inline">\(\lambda = 0\)</span> gives ordinary least squares, large <span class="math inline">\(\lambda\)</span> shrinks all coefficients towards zero.</p>
 </div>
 </div>
 <p>Ridge shrinks coefficients smoothly and copes well with collinear inputs. Lasso can set coefficients <strong>exactly to zero</strong> and thus performs feature selection. Because the penalty depends on the size of the coefficients, the inputs must be <strong>standardised</strong> first – otherwise the penalty depends on the units. <span class="math inline">\(\lambda\)</span> is chosen by cross-validation (<code>RidgeCV</code>, <code>LassoCV</code>).</p>
@@ -551,8 +566,13 @@ Definition: Ridge and Lasso regression
 </section>
 <section id="live-coding-airfoil-self-noise" class="level2" data-number="6.4">
 <h2 data-number="6.4" class="anchored" data-anchor-id="live-coding-airfoil-self-noise"><span class="header-section-number">6.4</span> Live coding: airfoil self-noise</h2>
-<p>NASA measured the self-noise of airfoil sections (NACA 0012 profiles of different chord lengths) in an anechoic wind tunnel. The noise is generated by the interaction of the turbulent boundary layer with the trailing edge – a physically complex mechanism that is hard to model from first principles. The dataset has 1,503 measurements:</p>
+<p>NASA measured the self-noise of airfoil sections (NACA 0012 profiles of different chord lengths) in an anechoic (echo-free) wind tunnel. The noise is generated by the interaction of the turbulent boundary layer with the trailing edge – a physically complex mechanism that is hard to model from first principles. The dataset has 1,503 measurements:</p>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Input</th>
@@ -568,22 +588,22 @@ Definition: Ridge and Lasso regression
 </tr>
 <tr class="even">
 <td><code>angle</code></td>
-<td>angle of attack</td>
+<td>angle of attack: angle between the profile and the oncoming flow</td>
 <td>deg</td>
 </tr>
 <tr class="odd">
 <td><code>chord</code></td>
-<td>chord length</td>
+<td>chord length: distance from the leading to the trailing edge of the profile</td>
 <td>m</td>
 </tr>
 <tr class="even">
 <td><code>velocity</code></td>
-<td>free-stream velocity</td>
+<td>free-stream velocity: speed of the oncoming flow</td>
 <td>m/s</td>
 </tr>
 <tr class="odd">
 <td><code>thickness</code></td>
-<td>suction side displacement thickness</td>
+<td>displacement thickness on the suction side: a measure of how thick the boundary layer – the slowed-down air close to the surface – is</td>
 <td>m</td>
 </tr>
 <tr class="even">
@@ -681,36 +701,63 @@ Definition: Ridge and Lasso regression
 </div>
 </div>
 </div>
-<section id="how-complex-should-the-model-be" class="level3" data-number="6.4.1">
-<h3 data-number="6.4.1" class="anchored" data-anchor-id="how-complex-should-the-model-be"><span class="header-section-number">6.4.1</span> How complex should the model be?</h3>
-<p>We fit polynomial models of increasing degree – with five inputs, degree 6 already produces several hundred terms – and compare training and cross-validation errors.</p>
-<div id="77576d5d" class="cell" data-execution_count="3">
-<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures, StandardScaler</span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression, RidgeCV</span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold, cross_validate</span>
+<div id="d41b71f8" class="cell" data-execution_count="3">
+<div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A configuration is one combination of angle, chord, velocity and thickness; ngroup() numbers them 0, 1, 2, ...</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>config <span class="op">=</span> X.groupby([<span class="st">"angle"</span>, <span class="st">"chord"</span>, <span class="st">"velocity"</span>, <span class="st">"thickness"</span>]).ngroup()</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>counts <span class="op">=</span> config.value_counts()                              <span class="co"># number of rows (frequencies) per configuration</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(X)<span class="sc">}</span><span class="ss"> rows, </span><span class="sc">{</span>config<span class="sc">.</span>nunique()<span class="sc">}</span><span class="ss"> configurations with </span><span class="sc">{</span>counts<span class="sc">.</span><span class="bu">min</span>()<span class="sc">}</span><span class="ss"> to </span><span class="sc">{</span>counts<span class="sc">.</span><span class="bu">max</span>()<span class="sc">}</span><span class="ss"> frequencies each"</span>)</span>
 <span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> KFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> degree <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>):</span>
-<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    pipe <span class="op">=</span> make_pipeline(PolynomialFeatures(degree), StandardScaler(), LinearRegression())</span>
-<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> cross_validate(pipe, X, y, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>,</span>
-<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>                         return_train_score<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"degree"</span>: degree, <span class="st">"terms"</span>: PolynomialFeatures(degree).fit(X).n_output_features_,</span>
-<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"train RMSE"</span>: <span class="op">-</span>res[<span class="st">"train_score"</span>].mean(), <span class="st">"CV RMSE"</span>: <span class="op">-</span>res[<span class="st">"test_score"</span>].mean()})</span>
-<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> pd.DataFrame(rows).set_index(<span class="st">"degree"</span>)</span>
-<span id="cb3-15"><a href="#cb3-15" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> scores[[<span class="st">"train RMSE"</span>, <span class="st">"CV RMSE"</span>]].plot(marker<span class="op">=</span><span class="st">"o"</span>)</span>
-<span id="cb3-16"><a href="#cb3-16" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"RMSE (dB)"</span>, ylim<span class="op">=</span>(<span class="dv">0</span>, <span class="va">None</span>))</span>
-<span id="cb3-17"><a href="#cb3-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
-<span id="cb3-18"><a href="#cb3-18" aria-hidden="true" tabindex="-1"></a>scores.<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>fig, ax <span class="op">=</span> plt.subplots(figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> k <span class="kw">in</span> [<span class="dv">0</span>, <span class="dv">35</span>, <span class="dv">70</span>, <span class="dv">105</span>]:                                  <span class="co"># four example configurations</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>    rows <span class="op">=</span> config <span class="op">==</span> k</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a>    first <span class="op">=</span> X[rows].iloc[<span class="dv">0</span>]                                 <span class="co"># angle, chord, ... are the same in all rows</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>    ax.plot(X.loc[rows, <span class="st">"frequency"</span>], y[rows], marker<span class="op">=</span><span class="st">"o"</span>,</span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>            label<span class="op">=</span><span class="ss">f"</span><span class="sc">{</span>first[<span class="st">'angle'</span>]<span class="sc">}</span><span class="ss">°, chord </span><span class="sc">{</span>first[<span class="st">'chord'</span>]<span class="sc">}</span><span class="ss"> m, </span><span class="sc">{</span>first[<span class="st">'velocity'</span>]<span class="sc">}</span><span class="ss"> m/s"</span>)</span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xscale<span class="op">=</span><span class="st">"log"</span>, xlabel<span class="op">=</span><span class="st">"Frequency (Hz)"</span>, ylabel<span class="op">=</span><span class="st">"SPL (dB)"</span>)</span>
+<span id="cb3-13"><a href="#cb3-13" aria-hidden="true" tabindex="-1"></a>ax.legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
+<span id="cb3-14"><a href="#cb3-14" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>1503 rows, 106 configurations with 8 to 19 frequencies each</code></pre>
+</div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="06-model-selection_files/figure-html/cell-4-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="06-model-selection_files/figure-html/cell-4-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
-<div class="cell-output cell-output-display" data-execution_count="3">
+</div>
+<p>The 1,503 rows are not independent measurements: they are the spectra of 106 configurations, and within a spectrum, neighbouring frequencies have similar levels. In the screening, a <em>whole</em> configuration is new – none of its points has been measured. Cross-validation must reproduce this, so we use <code>GroupKFold</code> with the configuration number as group: every test fold consists of complete configurations that the model has never seen. Exercise 6 shows what a random split would report instead.</p>
+<section id="how-complex-should-the-model-be" class="level3" data-number="6.4.1">
+<h3 data-number="6.4.1" class="anchored" data-anchor-id="how-complex-should-the-model-be"><span class="header-section-number">6.4.1</span> How complex should the model be?</h3>
+<p>We fit polynomial models of increasing degree. <code>PolynomialFeatures</code> creates all products of the inputs up to the given degree – for two inputs and degree 2 these are <span class="math inline">\(1, x_1, x_2, x_1^2, x_1 x_2, x_2^2\)</span>. With five inputs, degree 6 already produces several hundred terms. We compare training and cross-validation errors, with whole configurations held out.</p>
+<div id="77576d5d" class="cell" data-execution_count="4">
+<div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.pipeline <span class="im">import</span> make_pipeline</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.preprocessing <span class="im">import</span> PolynomialFeatures, StandardScaler</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LinearRegression, RidgeCV</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> GroupKFold, cross_validate</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>cv <span class="op">=</span> GroupKFold(n_splits<span class="op">=</span><span class="dv">5</span>)                     <span class="co"># all rows of a configuration in the same fold</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> degree <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">7</span>):</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    pipe <span class="op">=</span> make_pipeline(PolynomialFeatures(degree), StandardScaler(), LinearRegression())</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> cross_validate(pipe, X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>,</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>                         return_train_score<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"degree"</span>: degree, <span class="st">"terms"</span>: PolynomialFeatures(degree).fit(X).n_output_features_,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"train RMSE"</span>: <span class="op">-</span>res[<span class="st">"train_score"</span>].mean(), <span class="st">"CV RMSE"</span>: <span class="op">-</span>res[<span class="st">"test_score"</span>].mean()})</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>scores <span class="op">=</span> pd.DataFrame(rows).set_index(<span class="st">"degree"</span>)</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> scores[[<span class="st">"train RMSE"</span>, <span class="st">"CV RMSE"</span>]].plot(marker<span class="op">=</span><span class="st">"o"</span>)</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(ylabel<span class="op">=</span><span class="st">"RMSE (dB)"</span>, yscale<span class="op">=</span><span class="st">"log"</span>)           <span class="co"># log scale: the CV error explodes</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>plt.show()</span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>scores.<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-model-selection_files/figure-html/cell-5-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
@@ -733,38 +780,38 @@ Definition: Ridge and Lasso regression
 <tr class="odd">
 <td data-quarto-table-cell-role="th">1</td>
 <td>6</td>
-<td>4.80</td>
-<td>4.83</td>
+<td>4.79</td>
+<td>4.90</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">2</td>
 <td>21</td>
-<td>4.10</td>
-<td>4.20</td>
+<td>4.08</td>
+<td>4.45</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">3</td>
 <td>56</td>
-<td>3.36</td>
-<td>3.60</td>
+<td>3.34</td>
+<td>4.38</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">4</td>
 <td>126</td>
 <td>2.58</td>
-<td>3.19</td>
+<td>39.10</td>
 </tr>
 <tr class="odd">
 <td data-quarto-table-cell-role="th">5</td>
 <td>252</td>
-<td>2.10</td>
-<td>4.06</td>
+<td>2.11</td>
+<td>156.99</td>
 </tr>
 <tr class="even">
 <td data-quarto-table-cell-role="th">6</td>
 <td>462</td>
-<td>1.75</td>
-<td>11.12</td>
+<td>1.77</td>
+<td>257.71</td>
 </tr>
 </tbody>
 </table>
@@ -772,20 +819,21 @@ Definition: Ridge and Lasso regression
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> The training error decreases steadily with the degree – more terms can always fit the training data better. The cross-validation error first decreases (less bias) and eventually increases again (more variance); its minimum indicates a good degree. The growing gap between training and CV error is the signature of overfitting. Note also the scale: a straight-line model leaves errors of several dB, which matters for acoustic requirements.</p>
+<p><strong>Discussion.</strong> The training error decreases steadily with the degree – more terms can always fit the training data better. The cross-validation error first decreases (less bias) and then increases again (more variance); its minimum indicates a good degree, here degree 3, with degree 2 almost as good. From degree 4 on, the CV error explodes to tens or hundreds of dB: between and beyond the measured configurations, the many terms of the polynomial swing wildly. The growing gap between training and CV error is the signature of overfitting. Note also the scale: even the best polynomial leaves errors of more than 4 dB.</p>
 </section>
 <section id="regularisation-in-action" class="level3" data-number="6.4.2">
 <h3 data-number="6.4.2" class="anchored" data-anchor-id="regularisation-in-action"><span class="header-section-number">6.4.2</span> Regularisation in action</h3>
 <p>Instead of picking the degree exactly, we can use a rich model and let Ridge regression control its complexity. <code>RidgeCV</code> selects <span class="math inline">\(\lambda\)</span> by internal cross-validation; the outer cross-validation evaluates the whole procedure.</p>
-<div id="e1a9b9e0" class="cell" data-execution_count="4">
-<div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>alphas <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">30</span>)        <span class="co"># 30 candidate values from 10^-4 to 10^3, evenly spaced on a log scale</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>ridge <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">5</span>), StandardScaler(), RidgeCV(alphas<span class="op">=</span>alphas))</span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>res_ridge <span class="op">=</span> cross_validate(ridge, X, y, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Ridge, degree 5: CV RMSE = </span><span class="sc">{</span><span class="op">-</span>res_ridge[<span class="st">'test_score'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> dB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="e1a9b9e0" class="cell" data-execution_count="5">
+<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>alphas <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">4</span>, <span class="dv">3</span>, <span class="dv">30</span>)        <span class="co"># 30 candidate values from 10^-4 to 10^3, evenly spaced on a log scale</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>ridge <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">5</span>), StandardScaler(), RidgeCV(alphas<span class="op">=</span>alphas))</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>res_ridge <span class="op">=</span> cross_validate(ridge, X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Ridge, degree 5: CV RMSE = </span><span class="sc">{</span><span class="op">-</span>res_ridge[<span class="st">'test_score'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> dB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Ridge, degree 5: CV RMSE = 3.14 dB</code></pre>
+<pre><code>Ridge, degree 5: CV RMSE = 3.90 dB</code></pre>
 </div>
 </div>
+<p>With the penalty, the polynomial of degree 5 predicts new configurations with an error of about 3.9 dB instead of more than 150 dB: Ridge tames the wild swings and even beats the best polynomial without penalty (4.4 dB).</p>
 <div class="callout callout-style-default callout-tip callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -796,14 +844,51 @@ Engineering practice: nested model selection
 </div>
 </div>
 <div class="callout-body-container callout-body">
-<p>Here, cross-validation happens at two levels: <code>RidgeCV</code> chooses <span class="math inline">\(\lambda\)</span> on the training part of each outer fold, and the outer loop measures how well the <em>whole procedure</em> (including the choice of <span class="math inline">\(\lambda\)</span>) generalises. This <strong>nested cross-validation</strong> gives an honest estimate. Choosing <span class="math inline">\(\lambda\)</span> on the same folds used to report the error would again be optimistic.</p>
+<p>Here, cross-validation happens at two levels: <code>RidgeCV</code> chooses <span class="math inline">\(\lambda\)</span> on the training part of each outer fold, and the outer loop measures how well the <em>whole procedure</em> (including the choice of <span class="math inline">\(\lambda\)</span>) generalises. This <strong>nested cross-validation</strong> gives an honest estimate. Choosing <span class="math inline">\(\lambda\)</span> on the same folds used to report the error would again be optimistic. One detail: for its inner choice, <code>RidgeCV</code> leaves out single rows, not whole configurations, so it picks a somewhat too weak penalty. The outer estimate nevertheless remains honest, because it tests on configurations the model has never seen.</p>
 </div>
 </div>
+<p><strong>What the penalty does to the coefficients.</strong> A <em>coefficient path</em> shows every coefficient as a function of the penalty <span class="math inline">\(\lambda\)</span>. We draw it for the 20 standardised terms of a degree-2 polynomial, for Ridge and for Lasso:</p>
+<div id="fb6c13c1" class="cell" data-execution_count="6">
+<details class="code-fold">
+<summary>Code</summary>
+<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> Ridge, Lasso</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"># the 20 terms of a degree-2 polynomial, standardised (include_bias=False: no column of ones)</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>Zp <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">2</span>, include_bias<span class="op">=</span><span class="va">False</span>), StandardScaler()).fit_transform(X)</span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>lam_ridge <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">2</span>, <span class="dv">5</span>, <span class="dv">40</span>)                  <span class="co"># 40 penalty values for Ridge</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>lam_lasso <span class="op">=</span> np.logspace(<span class="op">-</span><span class="dv">3</span>, <span class="dv">1</span>, <span class="dv">40</span>)                  <span class="co"># Lasso: scikit-learn scales its penalty differently</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>coef_ridge <span class="op">=</span> [Ridge(alpha<span class="op">=</span>lam).fit(Zp, y).coef_ <span class="cf">for</span> lam <span class="kw">in</span> lam_ridge]</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>coef_lasso <span class="op">=</span> [Lasso(alpha<span class="op">=</span>lam, max_iter<span class="op">=</span><span class="dv">100_000</span>).fit(Zp, y).coef_ <span class="cf">for</span> lam <span class="kw">in</span> lam_lasso]</span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">2</span>, figsize<span class="op">=</span>(<span class="dv">13</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].plot(lam_ridge, coef_ridge)                 <span class="co"># one line per coefficient</span></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].plot(lam_lasso, coef_lasso)</span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].<span class="bu">set</span>(xscale<span class="op">=</span><span class="st">"log"</span>, xlabel<span class="op">=</span><span class="st">"penalty λ"</span>, ylabel<span class="op">=</span><span class="st">"coefficient"</span>, title<span class="op">=</span><span class="st">"Ridge"</span>)</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">1</span>].<span class="bu">set</span>(xscale<span class="op">=</span><span class="st">"log"</span>, xlabel<span class="op">=</span><span class="st">"penalty λ"</span>, title<span class="op">=</span><span class="st">"Lasso"</span>)</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> lam, c <span class="kw">in</span> <span class="bu">zip</span>(lam_lasso[::<span class="dv">13</span>], coef_lasso[::<span class="dv">13</span>]):       <span class="co"># every 13th penalty value</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"Lasso, λ = </span><span class="sc">{</span>lam<span class="sc">:6.3f}</span><span class="ss">: </span><span class="sc">{</span>np<span class="sc">.</span><span class="bu">sum</span>(c <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">:2d}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(c)<span class="sc">}</span><span class="ss"> coefficients are not zero"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</details>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="06-model-selection_files/figure-html/cell-7-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+<div class="cell-output cell-output-stdout">
+<pre><code>Lasso, λ =  0.001: 20 of 20 coefficients are not zero
+Lasso, λ =  0.022: 17 of 20 coefficients are not zero
+Lasso, λ =  0.464:  9 of 20 coefficients are not zero
+Lasso, λ = 10.000:  0 of 20 coefficients are not zero</code></pre>
+</div>
+</div>
+<p><strong>Discussion.</strong> Ridge (left) shrinks all coefficients smoothly towards zero as <span class="math inline">\(\lambda\)</span> grows, but none of them becomes exactly zero. Lasso (right) sets the coefficients to zero one after another: at <span class="math inline">\(\lambda = 0.022\)</span>, 17 of the 20 coefficients are not zero, at <span class="math inline">\(\lambda = 0.46\)</span> only 9, and at <span class="math inline">\(\lambda = 10\)</span> none – the model then predicts just the mean. Lasso thus selects features, and the penalty decides how many survive; in practice, cross-validation chooses it (<code>LassoCV</code>). The reason lies in the penalty terms: <span class="math inline">\(|\beta_j|\)</span> costs as much per unit near zero as far away, so pushing a small coefficient all the way to zero still pays off. <span class="math inline">\(\beta_j^2\)</span>, in contrast, costs almost nothing near zero – Ridge makes small coefficients smaller, but not zero.</p>
 </section>
 </section>
 <section id="gaussian-process-regression-predictions-with-uncertainty" class="level2" data-number="6.5">
 <h2 data-number="6.5" class="anchored" data-anchor-id="gaussian-process-regression-predictions-with-uncertainty"><span class="header-section-number">6.5</span> Gaussian process regression: predictions with uncertainty</h2>
-<p>Polynomial and linear models assume a fixed functional form. A <strong>Gaussian process (GP)</strong> assumes much less: only that the response changes smoothly with the inputs. It combines this assumption with the measurements by Bayes’ theorem (<a href="03-uncertainty.html#sec-bayes" class="quarto-xref"><span>Section 3.5</span></a>) and therefore delivers, for every input, a prediction <em>and</em> its uncertainty. We explain the idea first with a single measurement, using numbers of the power plant from Chapter 1; <a href="#fig-gp-one" class="quarto-xref">Figure&nbsp;<span>6.3</span></a> shows the two steps.</p>
+<p>Polynomial and linear models assume a fixed functional form. A <strong>Gaussian process (GP)</strong> assumes much less: only that the response changes smoothly with the inputs. It combines this assumption with the measurements by Bayes’ theorem (<a href="03-uncertainty.html#sec-bayes" class="quarto-xref"><span>Section 3.5</span></a>) and therefore delivers, for every input, a prediction <em>and</em> its uncertainty. We explain the idea first with a single measurement, using numbers of the power plant from Chapter 1; <a href="#fig-gp-one" class="quarto-xref">Figure&nbsp;<span>6.4</span></a> shows the two steps.</p>
 <p><strong>Prior: what we assume before measuring.</strong> The unknown quantity is the value <span class="math inline">\(f(x)\)</span> of the response at every input <span class="math inline">\(x\)</span> – here the output of the plant at the ambient temperature <span class="math inline">\(x\)</span>. Before any measurement, a GP assumes two things:</p>
 <ol type="1">
 <li>At every input, <span class="math inline">\(f(x)\)</span> is normally distributed with the same mean <span class="math inline">\(m\)</span> and standard deviation <span class="math inline">\(\sigma_f\)</span>. Here: the output lies around <span class="math inline">\(m = 455\)</span> MW, give or take <span class="math inline">\(\sigma_f = 17\)</span> MW.</li>
@@ -821,11 +906,11 @@ Engineering practice: nested model selection
 <img src="images/gp-one-point.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gp-one-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.3: A Gaussian process with a single measurement. Left: Bayes at the measured input – prior and measurement combine into the posterior. Right: the correction carries over to other temperatures according to the correlation ρ; far from the measurement, prediction and uncertainty return to the prior.
+Figure&nbsp;6.4: A Gaussian process with a single measurement. Left: Bayes at the measured input – prior and measurement combine into the posterior. Right: the correction carries over to other temperatures according to the correlation ρ; far from the measurement, prediction and uncertainty return to the prior.
 </figcaption>
 </figure>
 </div>
-<p><strong>Many measurements.</strong> With many measurements, every measurement pulls its neighbourhood, and the GP combines all of them at once; neighbouring measurements that carry the same information are not counted twice. The software evaluates the same logic in matrix form (extension box below). <a href="#fig-gp" class="quarto-xref">Figure&nbsp;<span>6.4</span></a> shows the result for five measurements:</p>
+<p><strong>Many measurements.</strong> With many measurements, every measurement pulls its neighbourhood, and the GP combines all of them at once; neighbouring measurements that carry the same information are not counted twice. The software evaluates the same logic in matrix form (extension box below). <a href="#fig-gp" class="quarto-xref">Figure&nbsp;<span>6.5</span></a> shows the result for five measurements:</p>
 <ul>
 <li>Near the measurements, the uncertainty is small – it cannot become smaller than the measurement noise allows.</li>
 <li>Between the measurements, it grows – the more, the farther apart they are compared with <span class="math inline">\(\ell\)</span>.</li>
@@ -838,7 +923,7 @@ Figure&nbsp;6.3: A Gaussian process with a single measurement. Left: Bayes at th
 <img src="images/gp-prior-posterior.png" class="img-fluid figure-img" style="width:100.0%">
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-gp-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figure&nbsp;6.4: A Gaussian process before and after observing data. Left: random functions that satisfy the prior assumptions – at every input, values around the mean with standard deviation <span class="math inline">\(\sigma_f\)</span>, and neighbouring values correlated as the kernel prescribes, hence smooth curves. Right: after five noisy measurements, the posterior mean passes close to the data; the uncertainty band is narrow near the measurements and wide in between and outside.
+Figure&nbsp;6.5: A Gaussian process before and after observing data. Left: random functions that satisfy the prior assumptions – at every input, values around the mean with standard deviation <span class="math inline">\(\sigma_f\)</span>, and neighbouring values correlated as the kernel prescribes, hence smooth curves. Right: after five noisy measurements, the posterior mean passes close to the data; the uncertainty band is narrow near the measurements and wide in between and outside.
 </figcaption>
 </figure>
 </div>
@@ -881,36 +966,36 @@ Engineering practice: Gaussian process or a fixed functional form?
 </div>
 </div>
 <p>We first look at a one-dimensional example: the power output of the combined cycle power plant as a function of ambient temperature, learned from only 15 measurements.</p>
-<div id="6d7c2b0d" class="cell" data-execution_count="5">
-<div class="sourceCode cell-code" id="cb6"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.gaussian_process <span class="im">import</span> GaussianProcessRegressor</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.gaussian_process.kernels <span class="im">import</span> RBF, WhiteKernel, ConstantKernel <span class="im">as</span> C</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>ccpp <span class="op">=</span> fetch_ucirepo(<span class="bu">id</span><span class="op">=</span><span class="dv">294</span>)</span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>pp <span class="op">=</span> pd.concat([ccpp.data.features, ccpp.data.targets], axis<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>few <span class="op">=</span> pp.sample(<span class="dv">15</span>, random_state<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a><span class="co"># kernel = sigma_f² x correlation with length scale l + measurement noise sigma_n² (starting values)</span></span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>kernel <span class="op">=</span> C(<span class="fl">100.0</span>) <span class="op">*</span> RBF(length_scale<span class="op">=</span><span class="fl">10.0</span>) <span class="op">+</span> WhiteKernel(noise_level<span class="op">=</span><span class="fl">10.0</span>)</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>gp <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, normalize_y<span class="op">=</span><span class="va">True</span>,   <span class="co"># normalize_y: standardised outputs, m = their mean</span></span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>                              random_state<span class="op">=</span><span class="dv">0</span>)</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>gp.fit(few[[<span class="st">"AT"</span>]], few[<span class="st">"PE"</span>])</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Fitted kernel:"</span>, gp.kernel_)</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">5</span>, <span class="dv">45</span>, <span class="dv">300</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>mean, std <span class="op">=</span> gp.predict(pd.DataFrame(T, columns<span class="op">=</span>[<span class="st">"AT"</span>]), return_std<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>plt.scatter(pp[<span class="st">"AT"</span>], pp[<span class="st">"PE"</span>], s<span class="op">=</span><span class="dv">2</span>, c<span class="op">=</span><span class="st">"lightgray"</span>, label<span class="op">=</span><span class="st">"all data (unknown to the model)"</span>)</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>plt.scatter(few[<span class="st">"AT"</span>], few[<span class="st">"PE"</span>], c<span class="op">=</span><span class="st">"C3"</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"15 training points"</span>)</span>
-<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>plt.plot(T, mean, label<span class="op">=</span><span class="st">"GP mean"</span>)</span>
-<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>plt.fill_between(T.ravel(), mean <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> std, mean <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> std, alpha<span class="op">=</span><span class="fl">0.3</span>, label<span class="op">=</span><span class="st">"95 </span><span class="sc">% i</span><span class="st">nterval"</span>)</span>
-<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Ambient temperature (°C)"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Power output (MW)"</span>)<span class="op">;</span> plt.legend()</span>
-<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="6d7c2b0d" class="cell" data-execution_count="7">
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.gaussian_process <span class="im">import</span> GaussianProcessRegressor</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.gaussian_process.kernels <span class="im">import</span> RBF, WhiteKernel, ConstantKernel <span class="im">as</span> C</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>ccpp <span class="op">=</span> fetch_ucirepo(<span class="bu">id</span><span class="op">=</span><span class="dv">294</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>pp <span class="op">=</span> pd.concat([ccpp.data.features, ccpp.data.targets], axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>few <span class="op">=</span> pp.sample(<span class="dv">15</span>, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="co"># kernel = sigma_f² x correlation with length scale l + measurement noise sigma_n² (starting values)</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>kernel <span class="op">=</span> C(<span class="fl">100.0</span>) <span class="op">*</span> RBF(length_scale<span class="op">=</span><span class="fl">10.0</span>) <span class="op">+</span> WhiteKernel(noise_level<span class="op">=</span><span class="fl">10.0</span>)</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>gp <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, normalize_y<span class="op">=</span><span class="va">True</span>,   <span class="co"># normalize_y: standardised outputs, m = their mean</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>                              random_state<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>gp.fit(few[[<span class="st">"AT"</span>]], few[<span class="st">"PE"</span>])</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Fitted kernel:"</span>, gp.kernel_)</span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>T <span class="op">=</span> np.linspace(<span class="op">-</span><span class="dv">5</span>, <span class="dv">45</span>, <span class="dv">300</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>mean, std <span class="op">=</span> gp.predict(pd.DataFrame(T, columns<span class="op">=</span>[<span class="st">"AT"</span>]), return_std<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>plt.scatter(pp[<span class="st">"AT"</span>], pp[<span class="st">"PE"</span>], s<span class="op">=</span><span class="dv">2</span>, c<span class="op">=</span><span class="st">"lightgray"</span>, label<span class="op">=</span><span class="st">"all data (unknown to the model)"</span>)</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>plt.scatter(few[<span class="st">"AT"</span>], few[<span class="st">"PE"</span>], c<span class="op">=</span><span class="st">"C3"</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"15 training points"</span>)</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>plt.plot(T, mean, label<span class="op">=</span><span class="st">"GP mean"</span>)</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>plt.fill_between(T.ravel(), mean <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> std, mean <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> std, alpha<span class="op">=</span><span class="fl">0.3</span>, label<span class="op">=</span><span class="st">"95 </span><span class="sc">% i</span><span class="st">nterval"</span>)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Ambient temperature (°C)"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Power output (MW)"</span>)<span class="op">;</span> plt.legend()</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Fitted kernel: 2.27**2 * RBF(length_scale=29.5) + WhiteKernel(noise_level=0.118)</code></pre>
 </div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="06-model-selection_files/figure-html/cell-6-output-2.png" class="img-fluid figure-img"></p>
+<p><img src="06-model-selection_files/figure-html/cell-8-output-2.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -922,93 +1007,129 @@ Engineering practice: Gaussian process or a fixed functional form?
 <li><code>WhiteKernel(noise_level=0.118)</code> is <span class="math inline">\(\sigma_n^2\)</span>: the measurements scatter by <span class="math inline">\(\sigma_n = \sqrt{0.118} \approx 0.34\)</span> standard deviations around the curve.</li>
 </ul>
 <p>Outside the measured temperatures (about 6 to 30 °C), the band widens. The mean, however, continues the downward trend: with <span class="math inline">\(\ell = 29.5\)</span> °C, the correlation carries it over the whole plotted range; only several length scales away would the prediction return to <span class="math inline">\(m\)</span>. Note also that the band describes single new measurements: with a <code>WhiteKernel</code>, <code>predict(..., return_std=True)</code> includes the measurement noise – like the prediction interval in Chapter 5. A polynomial would extrapolate without any warning.</p>
-<div id="92fea65a" class="cell" data-execution_count="6">
-<div class="sourceCode cell-code" id="cb8"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># GP on the full airfoil problem (5 inputs), compared with the polynomial ridge model</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>gp_air <span class="op">=</span> make_pipeline(StandardScaler(), GaussianProcessRegressor(</span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>    kernel<span class="op">=</span>C(<span class="fl">1.0</span>) <span class="op">*</span> RBF(length_scale<span class="op">=</span>np.ones(<span class="dv">5</span>)) <span class="op">+</span> WhiteKernel(<span class="fl">0.1</span>), normalize_y<span class="op">=</span><span class="va">True</span>))</span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>res_gp <span class="op">=</span> cross_validate(gp_air, X, y, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Gaussian process: CV RMSE = </span><span class="sc">{</span><span class="op">-</span>res_gp[<span class="st">'test_score'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> dB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="92fea65a" class="cell" data-execution_count="8">
+<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># GP on the full airfoil problem (5 inputs), compared with the polynomial ridge model</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>gp_air <span class="op">=</span> make_pipeline(StandardScaler(), GaussianProcessRegressor(</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>    kernel<span class="op">=</span>C(<span class="fl">1.0</span>) <span class="op">*</span> RBF(length_scale<span class="op">=</span>np.ones(<span class="dv">5</span>)) <span class="op">+</span> WhiteKernel(<span class="fl">0.1</span>), normalize_y<span class="op">=</span><span class="va">True</span>))</span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>res_gp <span class="op">=</span> cross_validate(gp_air, X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Gaussian process: CV RMSE = </span><span class="sc">{</span><span class="op">-</span>res_gp[<span class="st">'test_score'</span>]<span class="sc">.</span>mean()<span class="sc">:.2f}</span><span class="ss"> dB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>Gaussian process: CV RMSE = 1.89 dB</code></pre>
+<pre><code>Gaussian process: CV RMSE = 2.72 dB</code></pre>
 </div>
 </div>
 <p>Here the kernel has one length scale per input (<code>length_scale=np.ones(5)</code> sets their starting values). After fitting, a long length scale indicates that the output changes slowly with that input – a built-in measure of relevance.</p>
 </section>
 <section id="back-to-the-decision" class="level2" data-number="6.6">
 <h2 data-number="6.6" class="anchored" data-anchor-id="back-to-the-decision"><span class="header-section-number">6.6</span> Back to the decision</h2>
-<p>The requirement refers to new conditions, so we compare the cross-validation errors – never the training errors. Among the models that meet the 2 dB requirement, we release the simplest one; if none meets it, the tunnel cannot yet be replaced.</p>
-<div id="2fd37d1b" class="cell" data-execution_count="7">
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>cv_rmse <span class="op">=</span> {</span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"linear model"</span>: scores.loc[<span class="dv">1</span>, <span class="st">"CV RMSE"</span>],</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"polynomial (degree </span><span class="sc">{</span>scores[<span class="st">'CV RMSE'</span>]<span class="sc">.</span>idxmin()<span class="sc">}</span><span class="ss">)"</span>: scores[<span class="st">"CV RMSE"</span>].<span class="bu">min</span>(),</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>    <span class="st">"polynomial degree 5 + Ridge"</span>: <span class="op">-</span>res_ridge[<span class="st">"test_score"</span>].mean(),</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Gaussian process"</span>: <span class="op">-</span>res_gp[<span class="st">"test_score"</span>].mean(),</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>}</span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, e <span class="kw">in</span> cv_rmse.items():</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:32s}</span><span class="ss"> CV RMSE = </span><span class="sc">{</span>e<span class="sc">:.2f}</span><span class="ss"> dB </span><span class="sc">{</span><span class="st">'✓'</span> <span class="cf">if</span> e <span class="op">&lt;</span> <span class="fl">2.0</span> <span class="cf">else</span> <span class="st">'✗'</span><span class="sc">}</span><span class="ss">"</span>)</span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> [name <span class="cf">for</span> name, e <span class="kw">in</span> cv_rmse.items() <span class="cf">if</span> e <span class="op">&lt;</span> <span class="fl">2.0</span>]</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Decision:"</span>, <span class="ss">f"release '</span><span class="sc">{</span>ok[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">' for the screening."</span> <span class="cf">if</span> ok <span class="cf">else</span> <span class="st">"no model is accurate enough – keep using the tunnel."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>The requirement refers to new configurations, so we compare the cross-validation errors with whole configurations held out – never the training errors. A constant prediction, the mean level of the training data, serves as a baseline: a model must be clearly better than this to be useful at all. Among the models that meet the 2 dB requirement, we release the simplest one; if none meets it, the tunnel cannot yet be replaced.</p>
+<div id="06a866f7" class="cell" data-execution_count="9">
+<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.dummy <span class="im">import</span> DummyRegressor</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>res_mean <span class="op">=</span> cross_validate(DummyRegressor(), X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config,   <span class="co"># predicts the mean of the training data</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>                          scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>cv_rmse <span class="op">=</span> {</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"baseline (mean level)"</span>: <span class="op">-</span>res_mean[<span class="st">"test_score"</span>].mean(),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"linear model"</span>: scores.loc[<span class="dv">1</span>, <span class="st">"CV RMSE"</span>],</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>    <span class="ss">f"polynomial (degree </span><span class="sc">{</span>scores[<span class="st">'CV RMSE'</span>]<span class="sc">.</span>idxmin()<span class="sc">}</span><span class="ss">)"</span>: scores[<span class="st">"CV RMSE"</span>].<span class="bu">min</span>(),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>    <span class="st">"polynomial degree 5 + Ridge"</span>: <span class="op">-</span>res_ridge[<span class="st">"test_score"</span>].mean(),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Gaussian process"</span>: <span class="op">-</span>res_gp[<span class="st">"test_score"</span>].mean(),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, e <span class="kw">in</span> cv_rmse.items():</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:32s}</span><span class="ss"> CV RMSE = </span><span class="sc">{</span>e<span class="sc">:.2f}</span><span class="ss"> dB </span><span class="sc">{</span><span class="st">'✓'</span> <span class="cf">if</span> e <span class="op">&lt;</span> <span class="fl">2.0</span> <span class="cf">else</span> <span class="st">'✗'</span><span class="sc">}</span><span class="ss">"</span>)</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>ok <span class="op">=</span> [name <span class="cf">for</span> name, e <span class="kw">in</span> cv_rmse.items() <span class="cf">if</span> e <span class="op">&lt;</span> <span class="fl">2.0</span>]</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="st">"Decision:"</span>, <span class="ss">f"release '</span><span class="sc">{</span>ok[<span class="dv">0</span>]<span class="sc">}</span><span class="ss">' for the screening."</span> <span class="cf">if</span> ok <span class="cf">else</span> <span class="st">"no model is accurate enough – keep using the tunnel."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>linear model                     CV RMSE = 4.83 dB ✗
-polynomial (degree 4)            CV RMSE = 3.19 dB ✗
-polynomial degree 5 + Ridge      CV RMSE = 3.14 dB ✗
-Gaussian process                 CV RMSE = 1.89 dB ✓
-Decision: release 'Gaussian process' for the screening.</code></pre>
+<pre><code>baseline (mean level)            CV RMSE = 6.90 dB ✗
+linear model                     CV RMSE = 4.90 dB ✗
+polynomial (degree 3)            CV RMSE = 4.38 dB ✗
+polynomial degree 5 + Ridge      CV RMSE = 3.90 dB ✗
+Gaussian process                 CV RMSE = 2.72 dB ✗
+Decision: no model is accurate enough – keep using the tunnel.</code></pre>
 </div>
 </div>
-<p>The models are listed from simple to complex, so the first model that meets the requirement is released. Two caveats belong in the recommendation: cross-validation estimates the error for conditions <em>similar</em> to the measured ones – for configurations outside the measured ranges (e.g.&nbsp;larger chords or higher speeds) the error can be much larger, and the Gaussian process at least signals this through its uncertainty. And the best candidates of the screening should still be confirmed in the tunnel.</p>
-</section>
-<section id="extension-bayesian-optimisation-design-of-experiments-with-a-gp" class="level2" data-number="6.7">
-<h2 data-number="6.7" class="anchored" data-anchor-id="extension-bayesian-optimisation-design-of-experiments-with-a-gp"><span class="header-section-number">6.7</span> Extension: Bayesian optimisation – design of experiments with a GP</h2>
-<p><em>Extension – optional material, not required for the exam.</em></p>
-<p>When every experiment is expensive – a test bench run, a CFD simulation, a production trial – we want to find the optimum with as few runs as possible. <strong>Bayesian optimisation</strong> fits a GP to the runs so far and chooses the next run where an <em>acquisition function</em> is largest. The popular <strong>expected improvement</strong> (EI) is</p>
-<p><span class="math display">\[\text{EI}(x) = (\mu(x) - y^*)\,\Phi(z) + \sigma(x)\,\varphi(z), \qquad z = \frac{\mu(x) - y^*}{\sigma(x)},\]</span></p>
-<p>where <span class="math inline">\(\mu(x)\)</span> and <span class="math inline">\(\sigma(x)\)</span> are the GP’s predicted mean and standard deviation at <span class="math inline">\(x\)</span>, <span class="math inline">\(y^*\)</span> is the best result so far and <span class="math inline">\(\Phi, \varphi\)</span> are the standard normal CDF and PDF. EI is large where the predicted mean is high (<em>exploitation</em>) or the uncertainty is large (<em>exploration</em>).</p>
-<p>The example uses a simulated “experiment”: the yield of a process as a function of temperature, which the algorithm does not know.</p>
-<div id="fcabfa4d" class="cell" data-execution_count="8">
-<div class="sourceCode cell-code" id="cb12"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> scipy.stats <span class="im">import</span> norm</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> experiment(temp):                       <span class="co"># unknown to the optimiser</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="dv">40</span> <span class="op">+</span> <span class="dv">45</span> <span class="op">*</span> np.exp(<span class="op">-</span>((temp <span class="op">-</span> <span class="dv">172</span>) <span class="op">/</span> <span class="dv">25</span>) <span class="op">**</span> <span class="dv">2</span>) <span class="op">+</span> <span class="dv">5</span> <span class="op">*</span> np.sin(temp <span class="op">/</span> <span class="dv">9</span>)</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>grid <span class="op">=</span> np.linspace(<span class="dv">100</span>, <span class="dv">250</span>, <span class="dv">500</span>).reshape(<span class="op">-</span><span class="dv">1</span>, <span class="dv">1</span>)</span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>X_runs <span class="op">=</span> np.array([[<span class="fl">110.0</span>], [<span class="fl">180.0</span>], [<span class="fl">240.0</span>]])            <span class="co"># three initial runs</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>y_runs <span class="op">=</span> experiment(X_runs.ravel())</span>
-<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">2</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">14</span>, <span class="dv">6</span>), sharex<span class="op">=</span><span class="va">True</span>, sharey<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax <span class="kw">in</span> axes.ravel():</span>
-<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    gp_bo <span class="op">=</span> GaussianProcessRegressor(C(<span class="fl">1.0</span>) <span class="op">*</span> RBF(<span class="fl">20.0</span>), normalize_y<span class="op">=</span><span class="va">True</span>, alpha<span class="op">=</span><span class="fl">1e-6</span>)</span>
-<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    gp_bo.fit(X_runs, y_runs)</span>
-<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>    mu, sd <span class="op">=</span> gp_bo.predict(grid, return_std<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>    best <span class="op">=</span> y_runs.<span class="bu">max</span>()</span>
-<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>    z <span class="op">=</span> (mu <span class="op">-</span> best) <span class="op">/</span> np.maximum(sd, <span class="fl">1e-9</span>)</span>
-<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>    ei <span class="op">=</span> (mu <span class="op">-</span> best) <span class="op">*</span> norm.cdf(z) <span class="op">+</span> sd <span class="op">*</span> norm.pdf(z)       <span class="co"># expected improvement</span></span>
-<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>    x_next <span class="op">=</span> grid[np.argmax(ei)]</span>
-<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    ax.plot(grid, experiment(grid.ravel()), <span class="st">"k:"</span>, lw<span class="op">=</span><span class="dv">1</span>, label<span class="op">=</span><span class="st">"true (unknown)"</span>)</span>
-<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    ax.plot(grid, mu, label<span class="op">=</span><span class="st">"GP mean"</span>)</span>
-<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    ax.fill_between(grid.ravel(), mu <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> sd, mu <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> sd, alpha<span class="op">=</span><span class="fl">0.25</span>)</span>
-<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>    ax.scatter(X_runs, y_runs, c<span class="op">=</span><span class="st">"C3"</span>, zorder<span class="op">=</span><span class="dv">3</span>, label<span class="op">=</span><span class="st">"runs"</span>)</span>
-<span id="cb12-24"><a href="#cb12-24" aria-hidden="true" tabindex="-1"></a>    ax.axvline(x_next[<span class="dv">0</span>], c<span class="op">=</span><span class="st">"C2"</span>, ls<span class="op">=</span><span class="st">"--"</span>, label<span class="op">=</span><span class="st">"next run"</span>)</span>
-<span id="cb12-25"><a href="#cb12-25" aria-hidden="true" tabindex="-1"></a>    ax.set_title(<span class="ss">f"</span><span class="sc">{</span><span class="bu">len</span>(y_runs)<span class="sc">}</span><span class="ss"> runs, best yield </span><span class="sc">{</span>best<span class="sc">:.1f}</span><span class="ss">"</span>)</span>
-<span id="cb12-26"><a href="#cb12-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb12-27"><a href="#cb12-27" aria-hidden="true" tabindex="-1"></a>    X_runs <span class="op">=</span> np.vstack([X_runs, x_next])</span>
-<span id="cb12-28"><a href="#cb12-28" aria-hidden="true" tabindex="-1"></a>    y_runs <span class="op">=</span> np.append(y_runs, experiment(x_next[<span class="dv">0</span>]))</span>
-<span id="cb12-29"><a href="#cb12-29" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>, <span class="dv">0</span>].legend(fontsize<span class="op">=</span><span class="dv">8</span>)</span>
-<span id="cb12-30"><a href="#cb12-30" aria-hidden="true" tabindex="-1"></a>fig.supxlabel(<span class="st">"Temperature (°C)"</span>)<span class="op">;</span> fig.supylabel(<span class="st">"Yield (%)"</span>)</span>
-<span id="cb12-31"><a href="#cb12-31" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>All models are far better than the baseline, but none meets the requirement; the Gaussian process comes closest. Before giving up, it pays to look at <em>where</em> the model fails. <code>cross_val_predict</code> returns for every row the prediction of the fold model that did not see its configuration; from these we compute the error of each configuration:</p>
+<div id="7e784c4a" class="cell" data-execution_count="10">
+<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_val_predict</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>y_gp <span class="op">=</span> cross_val_predict(gp_air, X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config)      <span class="co"># each configuration predicted by a model that never saw it</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>errors <span class="op">=</span> pd.DataFrame({<span class="st">"config"</span>: config, <span class="st">"angle"</span>: X[<span class="st">"angle"</span>], <span class="st">"squared error"</span>: (y_gp <span class="op">-</span> y) <span class="op">**</span> <span class="dv">2</span>})</span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>per_config <span class="op">=</span> errors.groupby(<span class="st">"config"</span>).agg(angle<span class="op">=</span>(<span class="st">"angle"</span>, <span class="st">"first"</span>), mse<span class="op">=</span>(<span class="st">"squared error"</span>, <span class="st">"mean"</span>))</span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>per_config[<span class="st">"RMSE"</span>] <span class="op">=</span> np.sqrt(per_config[<span class="st">"mse"</span>])             <span class="co"># error of each configuration in dB</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> per_config.plot.scatter(x<span class="op">=</span><span class="st">"angle"</span>, y<span class="op">=</span><span class="st">"RMSE"</span>, figsize<span class="op">=</span>(<span class="dv">7</span>, <span class="dv">4</span>))</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>ax.axhline(<span class="dv">2</span>, color<span class="op">=</span><span class="st">"k"</span>, ls<span class="op">=</span><span class="st">"--"</span>)                           <span class="co"># the requirement</span></span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Angle of attack (°)"</span>, ylabel<span class="op">=</span><span class="st">"RMSE of the configuration (dB)"</span>)</span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="06-model-selection_files/figure-html/cell-9-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="06-model-selection_files/figure-html/cell-11-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
 </div>
-<p><strong>Discussion.</strong> After a few iterations the algorithm concentrates its runs near the optimum, while regions that cannot contain a better result are not explored further. Compared with a classical grid (Chapter 5), Bayesian optimisation adapts the design sequentially to the results – very efficient when runs are expensive and can be done one after another. Once the optimum is found, EI becomes small everywhere and the proposals cluster; in practice one stops when the expected improvement falls below a threshold.</p>
+<div id="a48082a8" class="cell" data-execution_count="11">
+<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>errors[<span class="st">"range"</span>] <span class="op">=</span> np.where(errors[<span class="st">"angle"</span>] <span class="op">&lt;=</span> <span class="dv">10</span>, <span class="st">"angle up to 10°"</span>, <span class="st">"angle above 10°"</span>)</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> errors.groupby(<span class="st">"range"</span>).agg(configurations<span class="op">=</span>(<span class="st">"config"</span>, <span class="st">"nunique"</span>), mse<span class="op">=</span>(<span class="st">"squared error"</span>, <span class="st">"mean"</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"RMSE (dB)"</span>] <span class="op">=</span> np.sqrt(table[<span class="st">"mse"</span>])</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>table[[<span class="st">"configurations"</span>, <span class="st">"RMSE (dB)"</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="11">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
+<thead>
+<tr class="header">
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">configurations</th>
+<th data-quarto-table-cell-role="th">RMSE (dB)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">range</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td data-quarto-table-cell-role="th">angle above 10°</td>
+<td>24</td>
+<td>4.93</td>
+</tr>
+<tr class="even">
+<td data-quarto-table-cell-role="th">angle up to 10°</td>
+<td>82</td>
+<td>1.67</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+<p>The errors grow with the angle of attack. Up to about 10°, most configurations are predicted within the requirement (64 of 82); above 10°, 19 of 24 miss it, some by far. Over all configurations up to 10°, the RMSE is 1.7 dB; above 10°, it is 4.9 dB. The exact limit matters little: with 8° or 12° instead of 10°, the error below the limit is 1.6 or 1.8 dB.</p>
+<p>The pattern has a physical reason: at large angles of attack, the flow begins to separate from the suction side of the airfoil – a different, less regular source of noise. Only 24 of the 106 configurations lie in this range, too few to learn it. Another model would not change this: what was hardly measured cannot be learned, and trying models until one passes would be the multiple-testing problem of Chapter 4 in a new form. For a quiet fan blade, separated flow is avoided by design anyway, so the screening needs mainly the range up to 10°. One caveat: we chose the limit after looking at the errors, which makes the result somewhat optimistic – it must be confirmed with new measurements.</p>
+<div class="callout callout-style-default callout-important callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Recommendation to the team lead
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<ul>
+<li><strong>Recommendation:</strong> release the Gaussian process for the screening of configurations with an angle of attack up to 10°; configurations above 10° continue to be measured in the tunnel.</li>
+<li><strong>Uncertainty:</strong> for new configurations up to 10°, the expected error is about 1.7 dB; over all angles it is 2.7 dB, which misses the requirement. The 1.7 dB are an average and lie close to the limit; single configurations deviate by up to 4 dB.</li>
+<li><strong>Assumptions:</strong> new configurations lie within the measured ranges of chord, velocity and angle; outside them (e.g.&nbsp;larger chords or higher speeds), the error can be much larger.</li>
+<li><strong>Next step:</strong> confirm the error with a few new tunnel measurements before the screening starts, and confirm the best candidates of the screening in the tunnel. To extend the model to larger angles, measure there – preferably where the Gaussian process is most uncertain (Exercise 8).</li>
+</ul>
+</div>
+</div>
 </section>
-<section id="summary" class="level2" data-number="6.8">
-<h2 data-number="6.8" class="anchored" data-anchor-id="summary"><span class="header-section-number">6.8</span> Summary</h2>
+<section id="summary" class="level2" data-number="6.7">
+<h2 data-number="6.7" class="anchored" data-anchor-id="summary"><span class="header-section-number">6.7</span> Summary</h2>
 <div class="callout callout-style-default callout-important callout-titled">
 <div class="callout-header d-flex align-content-center">
 <div class="callout-icon-container">
@@ -1023,29 +1144,77 @@ Key takeaways
 <li>Test honestly: the training error is optimistic; judge models by their error on unseen data.</li>
 <li>The test error is U-shaped in model complexity: too simple → bias, too flexible → variance.</li>
 <li>k-fold cross-validation selects models and hyperparameters; preprocessing belongs inside the pipeline.</li>
+<li>The folds must match the intended use: if the model is meant for new machines, parts or configurations, hold out whole groups (<code>GroupKFold</code>).</li>
+<li>Look where a model fails before discarding it: a restricted, physically explained range of validity can be the right answer.</li>
 <li>Ridge and Lasso control complexity by penalising coefficients (standardise first!).</li>
 <li>Gaussian processes combine a smoothness assumption (prior) with the measurements by Bayes’ theorem. They give predictions with uncertainty – valuable for small data and expensive experiments – and return to the prior far from the data.</li>
 </ul>
 </div>
 </div>
 </section>
-<section id="exercises" class="level2" data-number="6.9">
-<h2 data-number="6.9" class="anchored" data-anchor-id="exercises"><span class="header-section-number">6.9</span> Exercises</h2>
+<section id="exercises" class="level2" data-number="6.8">
+<h2 data-number="6.8" class="anchored" data-anchor-id="exercises"><span class="header-section-number">6.8</span> Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li>Repeat the degree study for the power plant data (<code>pp</code>, target <code>PE</code>). Why does the curve look so different from the airfoil case?</li>
-<li>Why must the <code>StandardScaler</code> be part of the pipeline instead of being fitted on all data beforehand? Construct an example in which the difference becomes visible. <em>Useful:</em> a step that uses the target makes the effect large – <code>SelectKBest(f_regression, k=20)</code> from <code>sklearn.feature_selection</code> keeps the 20 features most correlated with the target; pure noise data come from <code>rng.normal(size=(100, 2000))</code>.</li>
-<li>Plot predicted vs.&nbsp;measured sound pressure level for the Ridge model, using <code>cross_val_predict</code>. In which range does the model fail? <em>Useful:</em> <code>cross_val_predict(ridge, X, y, cv=cv)</code> from <code>sklearn.model_selection</code> returns for every observation the prediction of the fold model that did not see it.</li>
-<li>GP: increase the number of training points from 15 to 50 and 200. How does the uncertainty band change? What happens outside the measured temperature range? <em>Useful:</em> <code>pp.sample(n, random_state=1)</code> and the kernel and plotting code of the live coding.</li>
-<li>A GP for the plant output has the prior mean 455 MW, <span class="math inline">\(\sigma_f = 17\)</span> MW and the length scale <span class="math inline">\(\ell = 5\)</span> °C. A single measurement at 25 °C gives 450 MW, with a measurement scatter of <span class="math inline">\(\sigma_n = 5\)</span> MW. Compute the prediction and its standard deviation by hand at 25, 27 and 35 °C, and explain the three results.</li>
-<li>Replace Ridge by <code>LassoCV</code> (degree 3). How many of the polynomial features survive? <em>Useful:</em> <code>make_pipeline(PolynomialFeatures(3), StandardScaler(), LassoCV(cv=5))</code>; after <code>fit</code>, <code>pipe[-1].coef_</code> contains the coefficients of the last step and <code>pipe[0].get_feature_names_out(X.columns)</code> the names of the polynomial terms.</li>
-<li>(Extension) Bayesian optimisation: start with a different set of three runs. Does the algorithm still find the optimum? Compare with a regular grid of the same number of runs. <em>Useful:</em> change <code>X_runs</code> in the code of the extension.</li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Polynomials of degree 1 to 6 give the following RMSE (dB):</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Degree</th>
+<th>1</th>
+<th>2</th>
+<th>3</th>
+<th>4</th>
+<th>5</th>
+<th>6</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training</td>
+<td>4.8</td>
+<td>3.9</td>
+<td>3.1</td>
+<td>2.6</td>
+<td>2.2</td>
+<td>1.7</td>
+</tr>
+<tr class="even">
+<td>Cross-validation</td>
+<td>4.9</td>
+<td>4.1</td>
+<td>3.6</td>
+<td>3.8</td>
+<td>4.6</td>
+<td>7.9</td>
+</tr>
+</tbody>
+</table>
+<p>(a) Which degree do you choose? (b) Where does the model underfit, where does it overfit – and how do you see it? (c) Which error do you expect on new data? Is that number exact?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> What does the following code do? Is the printed RMSE a good estimate of the error on new data? What would you change?</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>rmse <span class="op">=</span> {}</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> alpha <span class="kw">in</span> [<span class="fl">0.01</span>, <span class="fl">0.1</span>, <span class="dv">1</span>, <span class="dv">10</span>, <span class="dv">100</span>]:</span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>    pipe <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">3</span>),</span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                         StandardScaler(),</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>                         Ridge(alpha<span class="op">=</span>alpha))</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>    s <span class="op">=</span> cross_val_score(pipe, X, y, cv<span class="op">=</span>cv,</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>            scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>    rmse[alpha] <span class="op">=</span> <span class="op">-</span>s.mean()</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a>best <span class="op">=</span> <span class="bu">min</span>(rmse, key<span class="op">=</span>rmse.get)   <span class="co"># smallest RMSE</span></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"alpha = </span><span class="sc">{</span>best<span class="sc">}</span><span class="ss">, RMSE = </span><span class="sc">{</span>rmse[best]<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> A GP for the plant output has the prior mean 455 MW, <span class="math inline">\(\sigma_f = 17\)</span> MW and the length scale <span class="math inline">\(\ell = 5\)</span> °C. A single measurement at 25 °C gives 450 MW, with a measurement scatter of <span class="math inline">\(\sigma_n = 5\)</span> MW. Compute the prediction and its standard deviation by hand at 25, 27 and 35 °C, and explain the three results.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Repeat the degree study for the power plant data (<code>pp</code>, target <code>PE</code>). Why does the curve look so different from the airfoil case?</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Why must the <code>StandardScaler</code> be part of the pipeline instead of being fitted on all data beforehand? Construct an example in which the difference becomes visible. <em>Useful:</em> a step that uses the target makes the effect large – <code>SelectKBest(f_regression, k=20)</code> from <code>sklearn.feature_selection</code> keeps the 20 features most correlated with the target; pure noise data come from <code>rng.normal(size=(100, 2000))</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Repeat the cross-validation of the polynomial of degree 4 and of the Gaussian process with random folds, <code>KFold(n_splits=5, shuffle=True, random_state=0)</code>, and compare with the grouped results. Why is the random split too optimistic for the screening? <em>Useful:</em> as a check, predict every level by the mean of its two neighbouring frequencies in the same spectrum – how accurate is this trivial rule? <code>groupby(config).shift(1)</code> gives the previous value within each configuration, once the rows are sorted by configuration and frequency.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> GP: increase the number of training points from 15 to 50 and 200. How does the uncertainty band change? What happens outside the measured temperature range? <em>Useful:</em> <code>pp.sample(n, random_state=1)</code> and the kernel and plotting code of the live coding.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Does the Gaussian process know where it is unreliable? Fit <code>gp_air</code> in each of the grouped folds and compute the predicted standard deviation for the held-out configurations. Compare its mean with the actual RMSE, for angles up to 10° and above. <em>Useful:</em> <code>for train, test in cv.split(X, y, groups=config):</code> loops over the folds; <code>gp_air.predict(X.iloc[test], return_std=True)</code> returns mean and standard deviation.</p></li>
 </ol>
 </div>
-<section id="solutions" class="level3" data-number="6.9.1">
-<h3 data-number="6.9.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">6.9.1</span> Solutions</h3>
+<section id="solutions" class="level3" data-number="6.8.1">
+<h3 data-number="6.8.1" class="anchored" data-anchor-id="solutions"><span class="header-section-number">6.8.1</span> Solutions</h3>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1054,19 +1223,108 @@ Solution to Exercise 1
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div id="callout-11" class="callout-11-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="7366d7a9" class="cell" data-execution_count="9">
-<div class="sourceCode cell-code" id="cb13"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>X_pp, y_pp <span class="op">=</span> pp[[<span class="st">"AT"</span>, <span class="st">"V"</span>, <span class="st">"AP"</span>, <span class="st">"RH"</span>]], pp[<span class="st">"PE"</span>]</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> degree <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>):</span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>    pipe <span class="op">=</span> make_pipeline(PolynomialFeatures(degree), StandardScaler(), LinearRegression())</span>
-<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> cross_validate(pipe, X_pp, y_pp, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>,</span>
-<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>                         return_train_score<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"degree"</span>: degree, <span class="st">"train RMSE"</span>: <span class="op">-</span>res[<span class="st">"train_score"</span>].mean(),</span>
-<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"CV RMSE"</span>: <span class="op">-</span>res[<span class="st">"test_score"</span>].mean()})</span>
-<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).set_index(<span class="st">"degree"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="9">
+<p>(a) Degree 3: it has the smallest cross-validation error.</p>
+<p>(b) Degrees 1 and 2 underfit: both errors are high and close together – the model is too simple (bias). From degree 4 on, the training error keeps falling while the cross-validation error rises: the model starts to follow the noise (variance). The growing gap is the signature of overfitting.</p>
+<p>(c) About 3.6 dB, not the training error of 3.1 dB. Even 3.6 dB is slightly optimistic: it is the smallest of six noisy estimates, and the degree was chosen with the same folds. An honest estimate needs data that played no part in the choice – a separate test set or nested cross-validation.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The loop tunes the penalty <span class="math inline">\(\lambda\)</span> (<code>alpha</code>) of a Ridge regression on polynomial features of degree 3: for each of five values it computes the cross-validated RMSE, then it picks the value with the smallest error. Preprocessing sits inside the pipeline, so nothing leaks from the test folds.</p>
+<p>The printed RMSE, however, is optimistic: the same folds served to <em>choose</em> <code>alpha</code>, and the minimum of several noisy estimates is systematically too low. It is fine for the choice, not for the report. For an honest estimate, wrap the whole search in an outer cross-validation (nested cross-validation) or evaluate the chosen model on a test set that was not used before. And if the rows form groups – such as the configurations of the airfoil data – <code>cv</code> must be a <code>GroupKFold</code> with <code>groups=</code>.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The weight of the measurement is <span class="math inline">\(w = 17^2/(17^2 + 5^2) = 289/314 = 0.92\)</span>, and <span class="math inline">\(y_1 - m = -5\)</span> MW. With <span class="math inline">\(\rho = \exp(-d^2/2\ell^2)\)</span> for the distance <span class="math inline">\(d\)</span> to 25 °C, the formulas of step 2 give <span class="math inline">\(\mu = 455 - 4.6\,\rho\)</span> MW and <span class="math inline">\(\sigma = 17\sqrt{1 - 0.92\,\rho^2}\)</span> MW:</p>
+<table class="caption-top table">
+<thead>
+<tr class="header">
+<th>Temperature</th>
+<th>Distance <span class="math inline">\(d\)</span></th>
+<th><span class="math inline">\(\rho\)</span></th>
+<th><span class="math inline">\(\mu\)</span></th>
+<th><span class="math inline">\(\sigma\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25 °C</td>
+<td>0</td>
+<td>1</td>
+<td>450.4 MW</td>
+<td>4.8 MW</td>
+</tr>
+<tr class="even">
+<td>27 °C</td>
+<td>2 °C</td>
+<td>0.92</td>
+<td>450.8 MW</td>
+<td>7.9 MW</td>
+</tr>
+<tr class="odd">
+<td>35 °C</td>
+<td>10 °C = <span class="math inline">\(2\ell\)</span></td>
+<td>0.14</td>
+<td>454.4 MW</td>
+<td>16.9 MW</td>
+</tr>
+</tbody>
+</table>
+<p>At 25 °C the precise measurement dominates: the GP almost follows it, and its uncertainty (4.8 MW) is even a little smaller than that of the measurement alone (5 MW), because the prior adds some information. At 27 °C, close to the measurement, most of the correction carries over, but the uncertainty grows. At 35 °C, two length scales away, the measurement says almost nothing: prediction and uncertainty are nearly those of the prior.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 4
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="7366d7a9" class="cell" data-execution_count="12">
+<div class="sourceCode cell-code" id="cb19"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> KFold</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>X_pp, y_pp <span class="op">=</span> pp[[<span class="st">"AT"</span>, <span class="st">"V"</span>, <span class="st">"AP"</span>, <span class="st">"RH"</span>]], pp[<span class="st">"PE"</span>]</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>kfold <span class="op">=</span> KFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)   <span class="co"># random folds: single hourly values, no groups</span></span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> degree <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="dv">6</span>):</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    pipe <span class="op">=</span> make_pipeline(PolynomialFeatures(degree), StandardScaler(), LinearRegression())</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    res <span class="op">=</span> cross_validate(pipe, X_pp, y_pp, cv<span class="op">=</span>kfold, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>                         return_train_score<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"degree"</span>: degree, <span class="st">"train RMSE"</span>: <span class="op">-</span>res[<span class="st">"train_score"</span>].mean(),</span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"CV RMSE"</span>: <span class="op">-</span>res[<span class="st">"test_score"</span>].mean()})</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows).set_index(<span class="st">"degree"</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="12">
 <div>
 
 
@@ -1120,30 +1378,31 @@ Solution to Exercise 1
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-11-contents" aria-controls="callout-11" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 2
+Solution to Exercise 5
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-11" class="callout-11-contents callout-collapse collapse">
+<div id="callout-15" class="callout-15-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>Fitting the scaler on all data uses the means and standard deviations of the test folds – a (here mild) form of leakage. The effect is small for scaling with many observations but becomes large for steps that use the target, e.g.&nbsp;selecting the features most correlated with <span class="math inline">\(y\)</span> before cross-validation:</p>
-<div id="5b925ea7" class="cell" data-execution_count="10">
-<div class="sourceCode cell-code" id="cb14"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_selection <span class="im">import</span> SelectKBest, f_regression</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
-<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>noise <span class="op">=</span> pd.DataFrame(rng.normal(size<span class="op">=</span>(<span class="dv">100</span>, <span class="dv">2000</span>)))          <span class="co"># pure noise features</span></span>
-<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> pd.Series(rng.normal(size<span class="op">=</span><span class="dv">100</span>))                     <span class="co"># unrelated target</span></span>
-<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>leaky_X <span class="op">=</span> SelectKBest(f_regression, k<span class="op">=</span><span class="dv">20</span>).fit_transform(noise, target)   <span class="co"># selection on ALL data</span></span>
-<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>leaky <span class="op">=</span> cross_validate(LinearRegression(), leaky_X, target, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"r2"</span>)[<span class="st">"test_score"</span>].mean()</span>
-<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>proper <span class="op">=</span> cross_validate(make_pipeline(SelectKBest(f_regression, k<span class="op">=</span><span class="dv">20</span>), LinearRegression()),</span>
-<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>                        noise, target, cv<span class="op">=</span>cv, scoring<span class="op">=</span><span class="st">"r2"</span>)[<span class="st">"test_score"</span>].mean()</span>
-<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CV R² with leaky selection: </span><span class="sc">{</span>leaky<span class="sc">:.2f}</span><span class="ss">,  inside the pipeline: </span><span class="sc">{</span>proper<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="5b925ea7" class="cell" data-execution_count="13">
+<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.feature_selection <span class="im">import</span> SelectKBest, f_regression</span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">0</span>)</span>
+<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>kfold <span class="op">=</span> KFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)       <span class="co"># random folds: independent rows</span></span>
+<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>noise <span class="op">=</span> pd.DataFrame(rng.normal(size<span class="op">=</span>(<span class="dv">100</span>, <span class="dv">2000</span>)))          <span class="co"># pure noise features</span></span>
+<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>target <span class="op">=</span> pd.Series(rng.normal(size<span class="op">=</span><span class="dv">100</span>))                     <span class="co"># unrelated target</span></span>
+<span id="cb20-7"><a href="#cb20-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb20-8"><a href="#cb20-8" aria-hidden="true" tabindex="-1"></a>leaky_X <span class="op">=</span> SelectKBest(f_regression, k<span class="op">=</span><span class="dv">20</span>).fit_transform(noise, target)   <span class="co"># selection on ALL data</span></span>
+<span id="cb20-9"><a href="#cb20-9" aria-hidden="true" tabindex="-1"></a>leaky <span class="op">=</span> cross_validate(LinearRegression(), leaky_X, target, cv<span class="op">=</span>kfold, scoring<span class="op">=</span><span class="st">"r2"</span>)[<span class="st">"test_score"</span>].mean()</span>
+<span id="cb20-10"><a href="#cb20-10" aria-hidden="true" tabindex="-1"></a>proper <span class="op">=</span> cross_validate(make_pipeline(SelectKBest(f_regression, k<span class="op">=</span><span class="dv">20</span>), LinearRegression()),</span>
+<span id="cb20-11"><a href="#cb20-11" aria-hidden="true" tabindex="-1"></a>                        noise, target, cv<span class="op">=</span>kfold, scoring<span class="op">=</span><span class="st">"r2"</span>)[<span class="st">"test_score"</span>].mean()</span>
+<span id="cb20-12"><a href="#cb20-12" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"CV R² with leaky selection: </span><span class="sc">{</span>leaky<span class="sc">:.2f}</span><span class="ss">,  inside the pipeline: </span><span class="sc">{</span>proper<span class="sc">:.2f}</span><span class="ss">"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>CV R² with leaky selection: 0.47,  inside the pipeline: -0.32</code></pre>
 </div>
@@ -1153,65 +1412,69 @@ Solution to Exercise 2
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-12-contents" aria-controls="callout-12" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 3
+Solution to Exercise 6
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-12" class="callout-12-contents callout-collapse collapse">
+<div id="callout-16" class="callout-16-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="81d3026f" class="cell" data-execution_count="11">
-<div class="sourceCode cell-code" id="cb16"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.model_selection <span class="im">import</span> cross_val_predict</span>
-<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>y_hat <span class="op">=</span> cross_val_predict(ridge, X, y, cv<span class="op">=</span>cv)</span>
-<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>plt.scatter(y, y_hat, s<span class="op">=</span><span class="dv">8</span>, alpha<span class="op">=</span><span class="fl">0.5</span>)</span>
-<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>lims <span class="op">=</span> [y.<span class="bu">min</span>(), y.<span class="bu">max</span>()]</span>
-<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>plt.plot(lims, lims, <span class="st">"k--"</span>)</span>
-<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>plt.xlabel(<span class="st">"Measured SPL (dB)"</span>)<span class="op">;</span> plt.ylabel(<span class="st">"Predicted SPL (dB)"</span>)</span>
-<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="06-model-selection_files/figure-html/cell-12-output-1.png" class="img-fluid figure-img"></p>
-</figure>
+<div id="07d068ad" class="cell" data-execution_count="14">
+<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a>kfold <span class="op">=</span> KFold(n_splits<span class="op">=</span><span class="dv">5</span>, shuffle<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>)        <span class="co"># random folds, ignoring the configurations</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>poly4 <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">4</span>), StandardScaler(), LinearRegression())</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> name, model <span class="kw">in</span> [(<span class="st">"polynomial degree 4"</span>, poly4), (<span class="st">"Gaussian process"</span>, gp_air)]:</span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>    random_split <span class="op">=</span> <span class="op">-</span>cross_validate(model, X, y, cv<span class="op">=</span>kfold, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)[<span class="st">"test_score"</span>].mean()</span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>    grouped <span class="op">=</span> <span class="op">-</span>cross_validate(model, X, y, cv<span class="op">=</span>cv, groups<span class="op">=</span>config, scoring<span class="op">=</span><span class="st">"neg_root_mean_squared_error"</span>)[<span class="st">"test_score"</span>].mean()</span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>name<span class="sc">:20s}</span><span class="ss"> random folds </span><span class="sc">{</span>random_split<span class="sc">:5.2f}</span><span class="ss"> dB, whole configurations held out </span><span class="sc">{</span>grouped<span class="sc">:5.2f}</span><span class="ss"> dB"</span>)</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="co"># Trivial rule: mean of the two neighbouring frequencies in the same spectrum</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a>spectra <span class="op">=</span> pd.DataFrame({<span class="st">"config"</span>: config, <span class="st">"frequency"</span>: X[<span class="st">"frequency"</span>], <span class="st">"spl"</span>: y}).sort_values([<span class="st">"config"</span>, <span class="st">"frequency"</span>])</span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>lower <span class="op">=</span> spectra.groupby(<span class="st">"config"</span>)[<span class="st">"spl"</span>].shift(<span class="dv">1</span>)           <span class="co"># level at the next lower frequency</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>higher <span class="op">=</span> spectra.groupby(<span class="st">"config"</span>)[<span class="st">"spl"</span>].shift(<span class="op">-</span><span class="dv">1</span>)         <span class="co"># level at the next higher frequency</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>neighbour_mean <span class="op">=</span> (lower <span class="op">+</span> higher) <span class="op">/</span> <span class="dv">2</span>                       <span class="co"># NaN at both ends of each spectrum</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>rmse <span class="op">=</span> np.sqrt(((neighbour_mean <span class="op">-</span> spectra[<span class="st">"spl"</span>]) <span class="op">**</span> <span class="dv">2</span>).mean())   <span class="co"># mean() skips the NaN values</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"Mean of the neighbouring frequencies: RMSE = </span><span class="sc">{</span>rmse<span class="sc">:.2f}</span><span class="ss"> dB"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>polynomial degree 4  random folds  3.19 dB, whole configurations held out 39.10 dB
+Gaussian process     random folds  1.89 dB, whole configurations held out  2.72 dB
+Mean of the neighbouring frequencies: RMSE = 0.95 dB</code></pre>
 </div>
 </div>
-</div>
-<p><code>cross_val_predict</code> returns for each observation the prediction of the model that did <em>not</em> see it during training. Deviations are typically largest at the extremes – the quietest and loudest conditions are underrepresented, and the model shrinks predictions towards the mean (a typical effect of regularisation). Plotting the residuals against frequency shows that some frequency ranges are captured less well than others.</p>
+<p>With random folds, the polynomial of degree 4 reaches 3.19 dB and the Gaussian process 1.89 dB – the Gaussian process would seem to meet the requirement. With whole configurations held out, the errors are 39 and 2.7 dB. The trivial rule shows why: the mean of the two neighbouring frequencies predicts a level with an RMSE of 0.95 dB – better than any model. With random folds, almost every test row has its neighbours from the same spectrum in the training data, and the model only needs to interpolate along the spectrum. That answers a different question – filling gaps in a measured spectrum – than the screening asks: predicting the spectrum of a configuration that was never measured.</p>
 </div>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-13-contents" aria-controls="callout-13" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-17-contents" aria-controls="callout-17" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 4
+Solution to Exercise 7
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-13" class="callout-13-contents callout-collapse collapse">
+<div id="callout-17" class="callout-17-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="792fa64a" class="cell" data-execution_count="12">
-<div class="sourceCode cell-code" id="cb17"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, n_train <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="dv">15</span>, <span class="dv">50</span>, <span class="dv">200</span>]):</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> pp.sample(n_train, random_state<span class="op">=</span><span class="dv">1</span>)</span>
-<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, normalize_y<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(sub[[<span class="st">"AT"</span>]], sub[<span class="st">"PE"</span>])</span>
-<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a>    m, s <span class="op">=</span> g.predict(pd.DataFrame(T, columns<span class="op">=</span>[<span class="st">"AT"</span>]), return_std<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>    ax.scatter(sub[<span class="st">"AT"</span>], sub[<span class="st">"PE"</span>], s<span class="op">=</span><span class="dv">8</span>, c<span class="op">=</span><span class="st">"C3"</span>)</span>
-<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(T, m)<span class="op">;</span> ax.fill_between(T.ravel(), m <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> s, m <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> s, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
-<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"n = </span><span class="sc">{</span>n_train<span class="sc">}</span><span class="ss">"</span>, xlabel<span class="op">=</span><span class="st">"AT (°C)"</span>)</span>
-<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"PE (MW)"</span>)</span>
-<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div id="792fa64a" class="cell" data-execution_count="15">
+<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a>fig, axes <span class="op">=</span> plt.subplots(<span class="dv">1</span>, <span class="dv">3</span>, figsize<span class="op">=</span>(<span class="dv">15</span>, <span class="dv">4</span>), sharey<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> ax, n_train <span class="kw">in</span> <span class="bu">zip</span>(axes, [<span class="dv">15</span>, <span class="dv">50</span>, <span class="dv">200</span>]):</span>
+<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a>    sub <span class="op">=</span> pp.sample(n_train, random_state<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a>    g <span class="op">=</span> GaussianProcessRegressor(kernel<span class="op">=</span>kernel, normalize_y<span class="op">=</span><span class="va">True</span>, random_state<span class="op">=</span><span class="dv">0</span>).fit(sub[[<span class="st">"AT"</span>]], sub[<span class="st">"PE"</span>])</span>
+<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a>    m, s <span class="op">=</span> g.predict(pd.DataFrame(T, columns<span class="op">=</span>[<span class="st">"AT"</span>]), return_std<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a>    ax.scatter(sub[<span class="st">"AT"</span>], sub[<span class="st">"PE"</span>], s<span class="op">=</span><span class="dv">8</span>, c<span class="op">=</span><span class="st">"C3"</span>)</span>
+<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a>    ax.plot(T, m)<span class="op">;</span> ax.fill_between(T.ravel(), m <span class="op">-</span> <span class="fl">1.96</span> <span class="op">*</span> s, m <span class="op">+</span> <span class="fl">1.96</span> <span class="op">*</span> s, alpha<span class="op">=</span><span class="fl">0.3</span>)</span>
+<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a>    ax.<span class="bu">set</span>(title<span class="op">=</span><span class="ss">f"n = </span><span class="sc">{</span>n_train<span class="sc">}</span><span class="ss">"</span>, xlabel<span class="op">=</span><span class="st">"AT (°C)"</span>)</span>
+<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a>axes[<span class="dv">0</span>].set_ylabel(<span class="st">"PE (MW)"</span>)</span>
+<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a>plt.tight_layout()<span class="op">;</span> plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display">
 <div>
 <figure class="figure">
-<p><img src="06-model-selection_files/figure-html/cell-13-output-1.png" class="img-fluid figure-img"></p>
+<p><img src="06-model-selection_files/figure-html/cell-16-output-1.png" class="img-fluid figure-img"></p>
 </figure>
 </div>
 </div>
@@ -1221,111 +1484,63 @@ Solution to Exercise 4
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-14-contents" aria-controls="callout-14" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-18-contents" aria-controls="callout-18" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
 <div class="callout-title-container flex-fill">
-Solution to Exercise 5
+Solution to Exercise 8
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-14" class="callout-14-contents callout-collapse collapse">
+<div id="callout-18" class="callout-18-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<p>The weight of the measurement is <span class="math inline">\(w = 17^2/(17^2 + 5^2) = 289/314 = 0.92\)</span>, and <span class="math inline">\(y_1 - m = -5\)</span> MW. With <span class="math inline">\(\rho = \exp(-d^2/2\ell^2)\)</span> for the distance <span class="math inline">\(d\)</span> to 25 °C, the formulas of step 2 give <span class="math inline">\(\mu = 455 - 4.6\,\rho\)</span> MW and <span class="math inline">\(\sigma = 17\sqrt{1 - 0.92\,\rho^2}\)</span> MW:</p>
-<table class="caption-top table">
+<div id="c240ad7f" class="cell" data-execution_count="16">
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>predicted_sd <span class="op">=</span> np.zeros(<span class="bu">len</span>(y))</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> train, test <span class="kw">in</span> cv.split(X, y, groups<span class="op">=</span>config):          <span class="co"># the same grouped folds as in the chapter</span></span>
+<span id="cb25-3"><a href="#cb25-3" aria-hidden="true" tabindex="-1"></a>    gp_air.fit(X.iloc[train], y.iloc[train])</span>
+<span id="cb25-4"><a href="#cb25-4" aria-hidden="true" tabindex="-1"></a>    _, sd <span class="op">=</span> gp_air.predict(X.iloc[test], return_std<span class="op">=</span><span class="va">True</span>)   <span class="co"># predicted standard deviation in dB</span></span>
+<span id="cb25-5"><a href="#cb25-5" aria-hidden="true" tabindex="-1"></a>    predicted_sd[test] <span class="op">=</span> sd</span>
+<span id="cb25-6"><a href="#cb25-6" aria-hidden="true" tabindex="-1"></a>errors[<span class="st">"predicted sd"</span>] <span class="op">=</span> predicted_sd                       <span class="co"># errors and range from "Back to the decision"</span></span>
+<span id="cb25-7"><a href="#cb25-7" aria-hidden="true" tabindex="-1"></a>table <span class="op">=</span> errors.groupby(<span class="st">"range"</span>).agg(mse<span class="op">=</span>(<span class="st">"squared error"</span>, <span class="st">"mean"</span>), mean_sd<span class="op">=</span>(<span class="st">"predicted sd"</span>, <span class="st">"mean"</span>))</span>
+<span id="cb25-8"><a href="#cb25-8" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"RMSE (dB)"</span>] <span class="op">=</span> np.sqrt(table[<span class="st">"mse"</span>])</span>
+<span id="cb25-9"><a href="#cb25-9" aria-hidden="true" tabindex="-1"></a>table[<span class="st">"mean predicted sd (dB)"</span>] <span class="op">=</span> table[<span class="st">"mean_sd"</span>]</span>
+<span id="cb25-10"><a href="#cb25-10" aria-hidden="true" tabindex="-1"></a>table[[<span class="st">"RMSE (dB)"</span>, <span class="st">"mean predicted sd (dB)"</span>]].<span class="bu">round</span>(<span class="dv">2</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="16">
+<div>
+
+
+<table class="dataframe caption-top table table-sm table-striped small" data-quarto-postprocess="true" data-border="1">
 <thead>
 <tr class="header">
-<th>Temperature</th>
-<th>Distance <span class="math inline">\(d\)</span></th>
-<th><span class="math inline">\(\rho\)</span></th>
-<th><span class="math inline">\(\mu\)</span></th>
-<th><span class="math inline">\(\sigma\)</span></th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th">RMSE (dB)</th>
+<th data-quarto-table-cell-role="th">mean predicted sd (dB)</th>
+</tr>
+<tr class="even">
+<th data-quarto-table-cell-role="th">range</th>
+<th data-quarto-table-cell-role="th"></th>
+<th data-quarto-table-cell-role="th"></th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td>25 °C</td>
-<td>0</td>
-<td>1</td>
-<td>450.4 MW</td>
-<td>4.8 MW</td>
+<td data-quarto-table-cell-role="th">angle above 10°</td>
+<td>4.93</td>
+<td>3.17</td>
 </tr>
 <tr class="even">
-<td>27 °C</td>
-<td>2 °C</td>
-<td>0.92</td>
-<td>450.8 MW</td>
-<td>7.9 MW</td>
-</tr>
-<tr class="odd">
-<td>35 °C</td>
-<td>10 °C = <span class="math inline">\(2\ell\)</span></td>
-<td>0.14</td>
-<td>454.4 MW</td>
-<td>16.9 MW</td>
+<td data-quarto-table-cell-role="th">angle up to 10°</td>
+<td>1.67</td>
+<td>1.39</td>
 </tr>
 </tbody>
 </table>
-<p>At 25 °C the precise measurement dominates: the GP almost follows it, and its uncertainty (4.8 MW) is even a little smaller than that of the measurement alone (5 MW), because the prior adds some information. At 27 °C, close to the measurement, most of the correction carries over, but the uncertainty grows. At 35 °C, two length scales away, the measurement says almost nothing: prediction and uncertainty are nearly those of the prior.</p>
+
 </div>
 </div>
 </div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-15-contents" aria-controls="callout-15" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 6
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-15" class="callout-15-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div id="55393631" class="cell" data-execution_count="13">
-<div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.linear_model <span class="im">import</span> LassoCV</span>
-<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a>lasso <span class="op">=</span> make_pipeline(PolynomialFeatures(<span class="dv">3</span>), StandardScaler(),</span>
-<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>                      LassoCV(cv<span class="op">=</span><span class="dv">5</span>, random_state<span class="op">=</span><span class="dv">0</span>, max_iter<span class="op">=</span><span class="dv">50000</span>)).fit(X, y)</span>
-<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>coefs <span class="op">=</span> lasso[<span class="op">-</span><span class="dv">1</span>].coef_</span>
-<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>names <span class="op">=</span> lasso[<span class="dv">0</span>].get_feature_names_out(X.columns)</span>
-<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(<span class="ss">f"</span><span class="sc">{</span>(coefs <span class="op">!=</span> <span class="dv">0</span>)<span class="sc">.</span><span class="bu">sum</span>()<span class="sc">}</span><span class="ss"> of </span><span class="sc">{</span><span class="bu">len</span>(coefs)<span class="sc">}</span><span class="ss"> features survive"</span>)</span>
-<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>pd.Series(coefs, index<span class="op">=</span>names)[coefs <span class="op">!=</span> <span class="dv">0</span>].sort_values(key<span class="op">=</span><span class="bu">abs</span>, ascending<span class="op">=</span><span class="va">False</span>).head(<span class="dv">10</span>).<span class="bu">round</span>(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>22 of 56 features survive</code></pre>
-</div>
-<div class="cell-output cell-output-display" data-execution_count="13">
-<pre><code>frequency chord         -5.804
-frequency thickness     -4.006
-frequency^2 chord        1.969
-frequency angle chord   -1.947
-angle                   -1.946
-angle chord velocity     1.935
-frequency chord^2        1.800
-chord                   -1.715
-frequency thickness^2    1.547
-frequency^2             -1.390
-dtype: float64</code></pre>
-</div>
-</div>
-<p>Lasso keeps only part of the polynomial terms. The surviving terms show which inputs and interactions matter most; frequency usually dominates, since the noise spectrum depends strongly on it. Note that with correlated features Lasso picks one of a group somewhat arbitrarily – the selection is not a proof of physical relevance.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-16-contents" aria-controls="callout-16" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 7
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-16" class="callout-16-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<p>Change <code>X_runs</code> to, e.g., <code>[[100.0], [130.0], [250.0]]</code> and rerun the loop. Usually the algorithm still finds the region of the optimum, because the large uncertainty in unexplored regions makes EI large there. With an unlucky start and a misleading local maximum (the sine term), it may need more iterations. A regular grid of 8 runs over 100–250 °C has a spacing of about 21 °C; the best grid point can easily be several percent below the true optimum, and the grid cannot refine itself. Bayesian optimisation pays off when each run is expensive and runs can be performed one after another.</p>
+<p>Up to 10°, the mean predicted standard deviation (1.4 dB) is close to the actual error (1.7 dB). Above 10°, it is more than twice as large (3.2 dB): the Gaussian process signals that it is less reliable there. But it still underestimates the actual error (4.9 dB). The predicted uncertainty assumes that the response behaves as smoothly everywhere as in the training data – an assumption that fails where a different physical mechanism sets in. It is a useful warning sign, not a guarantee.</p>
 </div>
 </div>
 </div>

@@ -108,6 +108,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <script type="application/javascript">define('jquery', [],function() {return window.jQuery;})</script>
 
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml-full.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN") {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
 
 <link rel="stylesheet" href="../style.css">
 </head>
@@ -123,9 +152,14 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
     <span class="navbar-title">Data Science in Engineering</span>
     </a>
   </div>
-        <div class="quarto-navbar-tools tools-end">
+        <div class="quarto-navbar-tools tools-wide tools-end">
     <a href="../Data-Science-in-Engineering.pdf" title="Download PDF" class="quarto-navigation-tool px-1" aria-label="Download PDF"><i class="bi bi-file-pdf"></i></a>
   <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+  <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
+  <div class="quarto-reader-toggle-btn">
+  <i class="bi"></i>
+  </div>
+</a>
 </div>
           <div id="quarto-search" class="" title="Search"></div>
       </div> <!-- /container-fluid -->
@@ -378,7 +412,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 <!-- This cell must stay first: it makes Quarto respect {.unnumbered} in the title below. -->
-<p>Almost every chapter of this script works with tables: measurements with time stamps, test results per part, sensor values per run. In Python, such tables are handled with <strong>pandas</strong>. This lesson introduces pandas for everyone who has not used it before – and shows the typical <em>style</em> of pandas code, which differs from the NumPy and Matplotlib code you may know. It takes about 100 minutes; work through it before Chapter 1, run every cell yourself and change things to see what happens.</p>
+<p>Almost every chapter of these lecture notes works with tables: measurements with time stamps, test results per part, sensor values per run. In Python, such tables are handled with <strong>pandas</strong>. This lesson introduces pandas for everyone who has not used it before – and shows the typical <em>style</em> of pandas code, which differs from the NumPy and Matplotlib code you may know. It takes about 100 minutes; work through it before Chapter 1, run every cell yourself and change things to see what happens.</p>
 <p><strong>Prerequisites.</strong> Basic Python (variables, lists, dictionaries, functions, loops) and a first contact with NumPy and Matplotlib.</p>
 <p><strong>Learning goals.</strong> After this lesson you can</p>
 <ul>
@@ -498,31 +532,36 @@ dtype: object</code></pre>
 </section>
 <section id="reading-a-file-and-a-first-look" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="reading-a-file-and-a-first-look">Reading a file and a first look</h2>
-<p>In practice, tables come from files. The folded cell below creates our example file <code>data/shafts.csv</code> – in a real project, you would receive such a file from a measuring machine or a database export. Like many files from German software, it uses a semicolon as separator and a decimal comma.</p>
+<p>In practice, tables come from files. The folded cell below creates our example file <code>data/shafts.csv</code> – you do not need to understand its code – in a real project, you would receive such a file from a measuring machine or a database export. Like many files from German software, it uses a semicolon as separator and a decimal comma.</p>
 <div id="7ee4de93" class="cell" data-execution_count="6">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Creates the example file data/shafts.csv (4 days, 6:00-20:00, one measured part per hour).</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">9</span>)</span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> pd.date_range(<span class="st">"2025-03-03"</span>, periods<span class="op">=</span><span class="dv">4</span>, freq<span class="op">=</span><span class="st">"D"</span>)                 <span class="co"># Monday to Thursday</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> pd.DatetimeIndex([d <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span>h) <span class="cf">for</span> d <span class="kw">in</span> days <span class="cf">for</span> h <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>, <span class="dv">21</span>)])  <span class="co"># 6:00-20:00</span></span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(time)                                                           <span class="co"># 60 parts</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>machine <span class="op">=</span> np.tile([<span class="st">"M1"</span>, <span class="st">"M2"</span>, <span class="st">"M3"</span>], n <span class="op">//</span> <span class="dv">3</span>)</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>offset <span class="op">=</span> np.where(machine <span class="op">==</span> <span class="st">"M3"</span>, <span class="fl">0.008</span>, <span class="fl">0.0</span>)                         <span class="co"># M3 is set too large</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>diameter <span class="op">=</span> <span class="fl">25.0</span> <span class="op">+</span> offset <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.004</span>, n)</span>
-<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>warm_up <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span>(time.hour.to_numpy() <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">3</span>)                  <span class="co"># spindle warms up after 6:00</span></span>
-<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>spindle <span class="op">=</span> <span class="dv">20</span> <span class="op">+</span> <span class="dv">8</span> <span class="op">*</span> warm_up <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.4</span>, n)</span>
-<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> pd.DataFrame({</span>
-<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>    <span class="st">"time"</span>: time.strftime(<span class="st">"</span><span class="sc">%d</span><span class="st">.%m.%Y %H:%M"</span>),                           <span class="co"># German date format</span></span>
-<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>    <span class="st">"machine"</span>: machine,</span>
-<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="st">"diameter_mm"</span>: diameter.<span class="bu">round</span>(<span class="dv">4</span>),</span>
-<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spindle_temp_C"</span>: spindle.<span class="bu">round</span>(<span class="dv">1</span>),</span>
-<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>log[<span class="st">"result"</span>] <span class="op">=</span> np.where((log[<span class="st">"diameter_mm"</span>] <span class="op">-</span> <span class="dv">25</span>).<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">0.012</span>, <span class="st">"scrap"</span>, <span class="st">"OK"</span>)   <span class="co"># tolerance ±12 µm</span></span>
-<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>log.loc[[<span class="dv">17</span>, <span class="dv">40</span>], <span class="st">"spindle_temp_C"</span>] <span class="op">=</span> np.nan                            <span class="co"># two missing readings</span></span>
-<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>Path(<span class="st">"data"</span>).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
-<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>log.to_csv(<span class="st">"data/shafts.csv"</span>, sep<span class="op">=</span><span class="st">";"</span>, decimal<span class="op">=</span><span class="st">","</span>, index<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb10"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co"># This cell only creates the example file data/shafts.csv for this lesson. You do not need</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># to understand its code – in a real project, such a file comes from a measuring machine.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"># What is simulated: 4 days (Monday to Thursday), one measured part per hour from 6:00 to</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 20:00, made in turn on the machines M1, M2 and M3. M3's shafts are about 8 µm too large. Each</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="co"># morning the spindle starts cold and warms up to about 28 °C. Two temperature readings</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="co"># are missing.</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> pathlib <span class="im">import</span> Path</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>rng <span class="op">=</span> np.random.default_rng(<span class="dv">9</span>)</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>days <span class="op">=</span> pd.date_range(<span class="st">"2025-03-03"</span>, periods<span class="op">=</span><span class="dv">4</span>, freq<span class="op">=</span><span class="st">"D"</span>)                 <span class="co"># Monday to Thursday</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>time <span class="op">=</span> pd.DatetimeIndex([d <span class="op">+</span> pd.Timedelta(hours<span class="op">=</span>h) <span class="cf">for</span> d <span class="kw">in</span> days <span class="cf">for</span> h <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">6</span>, <span class="dv">21</span>)])  <span class="co"># 6:00-20:00</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>n <span class="op">=</span> <span class="bu">len</span>(time)                                                           <span class="co"># 60 parts</span></span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>machine <span class="op">=</span> np.tile([<span class="st">"M1"</span>, <span class="st">"M2"</span>, <span class="st">"M3"</span>], n <span class="op">//</span> <span class="dv">3</span>)</span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>offset <span class="op">=</span> np.where(machine <span class="op">==</span> <span class="st">"M3"</span>, <span class="fl">0.008</span>, <span class="fl">0.0</span>)                         <span class="co"># M3's shafts are too large</span></span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>diameter <span class="op">=</span> <span class="fl">25.0</span> <span class="op">+</span> offset <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.004</span>, n)</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>warm_up <span class="op">=</span> <span class="dv">1</span> <span class="op">-</span> np.exp(<span class="op">-</span>(time.hour.to_numpy() <span class="op">-</span> <span class="dv">6</span>) <span class="op">/</span> <span class="dv">3</span>)                  <span class="co"># spindle warms up after 6:00</span></span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>spindle <span class="op">=</span> <span class="dv">20</span> <span class="op">+</span> <span class="dv">8</span> <span class="op">*</span> warm_up <span class="op">+</span> rng.normal(<span class="dv">0</span>, <span class="fl">0.4</span>, n)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>log <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>    <span class="st">"time"</span>: time.strftime(<span class="st">"</span><span class="sc">%d</span><span class="st">.%m.%Y %H:%M"</span>),                           <span class="co"># German date format</span></span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="st">"machine"</span>: machine,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="st">"diameter_mm"</span>: diameter.<span class="bu">round</span>(<span class="dv">4</span>),</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>    <span class="st">"spindle_temp_C"</span>: spindle.<span class="bu">round</span>(<span class="dv">1</span>),</span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>log[<span class="st">"result"</span>] <span class="op">=</span> np.where((log[<span class="st">"diameter_mm"</span>] <span class="op">-</span> <span class="dv">25</span>).<span class="bu">abs</span>() <span class="op">&gt;</span> <span class="fl">0.012</span>, <span class="st">"scrap"</span>, <span class="st">"OK"</span>)   <span class="co"># tolerance ±12 µm</span></span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>log.loc[[<span class="dv">17</span>, <span class="dv">40</span>], <span class="st">"spindle_temp_C"</span>] <span class="op">=</span> np.nan                            <span class="co"># two missing readings</span></span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>Path(<span class="st">"data"</span>).mkdir(exist_ok<span class="op">=</span><span class="va">True</span>)</span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>log.to_csv(<span class="st">"data/shafts.csv"</span>, sep<span class="op">=</span><span class="st">";"</span>, decimal<span class="op">=</span><span class="st">","</span>, index<span class="op">=</span><span class="va">False</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </details>
 </div>
 <p><code>pd.read_csv</code> reads the file. Separator and decimal mark are stated explicitly:</p>
@@ -723,7 +762,7 @@ Name: count, dtype: int64</code></pre>
 </div>
 </div>
 </div>
-<p>Rows are selected with a <strong>mask</strong>: a comparison gives one truth value per row, and <code>df[mask]</code> keeps the rows where it is <code>True</code>.</p>
+<p>Rows are selected with a <strong>mask</strong>: a comparison gives one truth value (<code>True</code> or <code>False</code>, data type <code>bool</code>) per row, and <code>df[mask]</code> keeps the rows where it is <code>True</code>.</p>
 <div id="65abf6a1" class="cell" data-execution_count="12">
 <div class="sourceCode cell-code" id="cb18"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>m3 <span class="op">=</span> shafts[<span class="st">"machine"</span>] <span class="op">==</span> <span class="st">"M3"</span>                     <span class="co"># True for every part of machine M3</span></span>
 <span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a>shafts[m3].head(<span class="dv">3</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -939,7 +978,7 @@ mean absolute deviation (µm): 4.7</code></pre>
 </section>
 <section id="summaries-per-group" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="summaries-per-group">Summaries per group</h2>
-<p>“Which machine is best?” is a question about groups. <code>groupby</code> splits the table by the values of a column, summarises each part and puts the results together:</p>
+<p>“Which machine is best?” is a question about groups. <code>groupby</code> splits the table by the values of a column, summarises each group and puts the results together:</p>
 <div id="313d50f0" class="cell" data-execution_count="17">
 <div class="sourceCode cell-code" id="cb26"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"dev_um"</span>].agg([<span class="st">"mean"</span>, <span class="st">"std"</span>, <span class="st">"count"</span>])</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-display" data-execution_count="17">
@@ -986,7 +1025,7 @@ mean absolute deviation (µm): 4.7</code></pre>
 </div>
 </div>
 </div>
-<p>Machine M3 deviates by about +8 µm on average: it is set too large. The scrap rate per machine uses a useful trick – <code>True</code> counts as 1, so the mean of a truth value is a share:</p>
+<p>Machine M3 deviates by about +8 µm on average: its shafts come out too large. The scrap rate per machine uses a useful trick – <code>True</code> counts as 1, so the mean of a truth value is a share:</p>
 <div id="3d2463fd" class="cell" data-execution_count="18">
 <div class="sourceCode cell-code" id="cb27"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>shafts[<span class="st">"scrap"</span>] <span class="op">=</span> shafts[<span class="st">"result"</span>] <span class="op">==</span> <span class="st">"scrap"</span>         <span class="co"># True / False per part</span></span>
 <span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"scrap"</span>].mean()             <span class="co"># share of scrap per machine</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
@@ -1081,7 +1120,7 @@ Name: scrap, dtype: float64</code></pre>
 Freq: D, Name: spindle_temp_C, dtype: float64</code></pre>
 </div>
 </div>
-<p>The hour of each row can also serve as a <code>groupby</code> key: instead of a column name, <code>groupby</code> accepts any series with one value per row. <code>shafts.groupby(shafts.index.hour)</code> therefore pools the same hour across all days – a typical daily profile (Exercise 4). <code>resample</code>, in contrast, summarises consecutive intervals, like the four daily means above.</p>
+<p>The hour of each row can also serve as a <code>groupby</code> key: instead of a column name, <code>groupby</code> accepts any series with one value per row. <code>shafts.groupby(shafts.index.hour)</code> therefore pools the same hour across all days – a typical daily profile (Exercise 6). <code>resample</code>, in contrast, summarises consecutive intervals, like the four daily means above.</p>
 </section>
 <section id="plotting-from-pandas" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="plotting-from-pandas">Plotting from pandas</h2>
@@ -1220,7 +1259,7 @@ maximum   17.40 µm</code></pre>
 </tr>
 </tbody>
 </table>
-<p>The last principle makes <strong>method chaining</strong> possible: <code>shafts.groupby("machine")["dev_um"].mean().plot.bar()</code> is one expression of four steps. The Python quick reference in the appendix collects all functions used in this script – including the pandas functions of this lesson – and explains the design behind chaining.</p>
+<p>The last principle makes <strong>method chaining</strong> possible: <code>shafts.groupby("machine")["dev_um"].mean().plot.bar()</code> is one expression of four steps. The Python quick reference in the appendix collects all functions used in these lecture notes – including the pandas functions of this lesson – and explains the design behind chaining.</p>
 </section>
 <section id="summary" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="summary">Summary</h2>
@@ -1248,18 +1287,25 @@ Key takeaways
 <section id="exercises" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="exercises">Exercises</h2>
 <div class="exercises">
+<p><em><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> pen and paper · <i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> coding · Extension: optional</em></p>
 <ol type="1">
-<li><p>How many parts were measured on each machine, and how many of them are scrap? Use <code>value_counts</code> or <code>groupby</code>.</p></li>
-<li><p>Select all parts with a diameter above 25.010 mm. On which machines were they made?</p></li>
-<li><p>Compute the share of parts per machine whose deviation is within ±10 µm.</p></li>
-<li><p>Compute the mean spindle temperature for each hour of the day and plot it as a line. When is the spindle warm?</p></li>
-<li><p>Rewrite the following loop in pandas style with one line:</p>
-<div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>count <span class="op">=</span> <span class="dv">0</span></span>
-<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> value <span class="kw">in</span> shafts[<span class="st">"spindle_temp_C"</span>]:</span>
-<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> value <span class="op">&gt;</span> <span class="dv">27</span>:</span>
-<span id="cb39-4"><a href="#cb39-4" aria-hidden="true" tabindex="-1"></a>        count <span class="op">+=</span> <span class="dv">1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> What do the following lines return? Answer without running the code.</p>
+<div class="sourceCode" id="cb39"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a>df <span class="op">=</span> pd.DataFrame({</span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a>    <span class="st">"machine"</span>: [<span class="st">"M1"</span>, <span class="st">"M1"</span>, <span class="st">"M2"</span>, <span class="st">"M2"</span>, <span class="st">"M2"</span>],</span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">"dia_mm"</span>: [<span class="fl">25.01</span>, <span class="fl">25.03</span>, <span class="fl">24.99</span>, np.nan, <span class="fl">25.02</span>]})</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>(a) <code>df["dia_mm"].mean()</code>; (b) <code>(df["dia_mm"] &gt; 25).sum()</code>; (c) <code>df.groupby("machine")["dia_mm"].mean()</code>.</p></li>
+<li><p><i class="bi bi-pencil ex-icon" role="img" title="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed" aria-label="Pen and paper: reason, calculate by hand, interpret given code and output – no computer needed"></i> Find the error and correct the line: <code>shafts[shafts["machine"] == "M3" and shafts["dev_um"] &gt; 10]</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> How many parts were measured on each machine, and how many of them are scrap? Use <code>value_counts</code> or <code>groupby</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Select all parts with a diameter above 25.010 mm. On which machines were they made?</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compute the share of parts per machine whose deviation is within ±10 µm.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Compute the mean spindle temperature for each hour of the day and plot it as a line. When is the spindle warm?</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> Rewrite the following loop in pandas style with one line:</p>
+<div class="sourceCode" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a>count <span class="op">=</span> <span class="dv">0</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> value <span class="kw">in</span> shafts[<span class="st">"spindle_temp_C"</span>]:</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> value <span class="op">&gt;</span> <span class="dv">27</span>:</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>        count <span class="op">+=</span> <span class="dv">1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Does your line give the same result? (Hint: what happens to the two missing values?)</p></li>
-<li><p>For the tolerance limits 5, 10, 15 and 20 µm, build a table with the share of parts whose deviation lies within ±limit, as in the last section. In the same loop, print one line per limit with an f-string, in the form <code>±10 µm: xx.x% within</code>.</p></li>
+<li><p><i class="bi bi-laptop ex-icon" role="img" title="Coding: write and run your own code" aria-label="Coding: write and run your own code"></i> For the tolerance limits 5, 10, 15 and 20 µm, build a table with the share of parts whose deviation lies within ±limit, as in the last section. In the same loop, print one line per limit with an f-string, in the form <code>±10 µm: xx.x% within</code>.</p></li>
 </ol>
 </div>
 <section id="solutions" class="level3 unnumbered">
@@ -1276,9 +1322,44 @@ Solution to Exercise 1
 </div>
 <div id="callout-2" class="callout-2-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<p>(a) 25.0125 mm. The missing value is skipped: <span class="math inline">\((25.01 + 25.03 + 24.99 + 25.02)/4\)</span>.</p>
+<p>(b) 3. The comparison gives <code>True</code> for 25.01, 25.03 and 25.02; the missing value compared with 25 gives <code>False</code>, and <code>sum</code> counts the <code>True</code> values.</p>
+<p>(c) M1: 25.02 mm, M2: 25.005 mm – again without the missing value.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 2
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Python’s <code>and</code> needs a single <code>True</code> or <code>False</code> on each side, but each comparison gives a whole column of truth values. pandas stops with the error “The truth value of a Series is ambiguous”. Columns are combined with <code>&amp;</code>, and each comparison needs brackets, because <code>&amp;</code> binds more strongly than <code>==</code> and <code>&gt;</code>:</p>
+<div class="sourceCode" id="cb41"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a>shafts[(shafts[<span class="st">"machine"</span>] <span class="op">==</span> <span class="st">"M3"</span>) <span class="op">&amp;</span> (shafts[<span class="st">"dev_um"</span>] <span class="op">&gt;</span> <span class="dv">10</span>)]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 3
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <div id="402fe6a7" class="cell" data-execution_count="25">
-<div class="sourceCode cell-code" id="cb40"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shafts[<span class="st">"machine"</span>].value_counts())               <span class="co"># parts per machine</span></span>
-<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"scrap"</span>].<span class="bu">sum</span>()              <span class="co"># scrap per machine: True counts as 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb42"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>(shafts[<span class="st">"machine"</span>].value_counts())               <span class="co"># parts per machine</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"scrap"</span>].<span class="bu">sum</span>()              <span class="co"># scrap per machine: True counts as 1</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>machine
 M1    20
@@ -1299,59 +1380,6 @@ Name: scrap, dtype: int64</code></pre>
 </div>
 </div>
 <div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 2
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-3" class="callout-3-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div id="d962886f" class="cell" data-execution_count="26">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a>large <span class="op">=</span> shafts[shafts[<span class="st">"diameter_mm"</span>] <span class="op">&gt;</span> <span class="fl">25.010</span>]        <span class="co"># mask: True for large diameters</span></span>
-<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>large[<span class="st">"machine"</span>].value_counts()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="26">
-<pre><code>machine
-M3    9
-M2    1
-Name: count, dtype: int64</code></pre>
-</div>
-</div>
-<p>Nearly all large diameters come from M3 – the same offset seen in the group summary.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
-<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-Solution to Exercise 3
-</div>
-<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
-</div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
-<div class="callout-body-container callout-body">
-<div id="ad4f248c" class="cell" data-execution_count="27">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>shafts[<span class="st">"within"</span>] <span class="op">=</span> shafts[<span class="st">"dev_um"</span>].<span class="bu">abs</span>() <span class="op">&lt;=</span> <span class="dv">10</span>       <span class="co"># True if |deviation| &lt;= 10 µm</span></span>
-<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"within"</span>].mean()            <span class="co"># share per machine: the mean of True/False</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display" data-execution_count="27">
-<pre><code>machine
-M1    1.00
-M2    0.95
-M3    0.55
-Name: within, dtype: float64</code></pre>
-</div>
-</div>
-<p>As in the scrap example, a new True/False column is summarised per machine; the mean of a truth value is a share. On M3, only 55 % of the parts lie within ±10 µm – its offset of about 8 µm leaves little room.</p>
-</div>
-</div>
-</div>
-<div class="solution callout callout-style-default callout-caution callout-titled">
 <div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
@@ -1363,20 +1391,17 @@ Solution to Exercise 4
 </div>
 <div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="68dba132" class="cell" data-execution_count="28">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>by_hour <span class="op">=</span> shafts.groupby(shafts.index.hour)[<span class="st">"spindle_temp_C"</span>].mean()   <span class="co"># key: the hour of each row</span></span>
-<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> by_hour.plot(marker<span class="op">=</span><span class="st">"o"</span>)                                            <span class="co"># x-axis: the index, i.e. the hour</span></span>
-<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Hour of day"</span>, ylabel<span class="op">=</span><span class="st">"Mean spindle temperature (°C)"</span>)</span>
-<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-display">
-<div>
-<figure class="figure">
-<p><img src="00-pandas_files/figure-html/cell-29-output-1.png" class="img-fluid figure-img"></p>
-</figure>
+<div id="d962886f" class="cell" data-execution_count="26">
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a>large <span class="op">=</span> shafts[shafts[<span class="st">"diameter_mm"</span>] <span class="op">&gt;</span> <span class="fl">25.010</span>]        <span class="co"># mask: True for large diameters</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>large[<span class="st">"machine"</span>].value_counts()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="26">
+<pre><code>machine
+M3    9
+M2    1
+Name: count, dtype: int64</code></pre>
 </div>
 </div>
-</div>
-<p>The spindle starts cold at 6:00, warms up over the first hours of the shift and reaches about 28 °C in the early afternoon. Measurements taken early in the morning were made on a cold machine – a possible influence on the diameter worth checking.</p>
+<p>Nearly all large diameters come from M3 – the same offset seen in the group summary.</p>
 </div>
 </div>
 </div>
@@ -1392,13 +1417,18 @@ Solution to Exercise 5
 </div>
 <div id="callout-6" class="callout-6-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
-<div id="fba5369d" class="cell" data-execution_count="29">
-<div class="sourceCode cell-code" id="cb48"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((shafts[<span class="st">"spindle_temp_C"</span>] <span class="op">&gt;</span> <span class="dv">27</span>).<span class="bu">sum</span>())          <span class="co"># comparison gives True/False; sum counts True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
-<div class="cell-output cell-output-stdout">
-<pre><code>30</code></pre>
+<div id="ad4f248c" class="cell" data-execution_count="27">
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a>shafts[<span class="st">"within"</span>] <span class="op">=</span> shafts[<span class="st">"dev_um"</span>].<span class="bu">abs</span>() <span class="op">&lt;=</span> <span class="dv">10</span>       <span class="co"># True if |deviation| &lt;= 10 µm</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>shafts.groupby(<span class="st">"machine"</span>)[<span class="st">"within"</span>].mean()            <span class="co"># share per machine: the mean of True/False</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display" data-execution_count="27">
+<pre><code>machine
+M1    1.00
+M2    0.95
+M3    0.55
+Name: within, dtype: float64</code></pre>
 </div>
 </div>
-<p>Both versions give the same count: a missing value (<code>NaN</code>) compared with 27 gives <code>False</code> – in the loop as well as in pandas – so the two missing readings are not counted. The pandas line is shorter, faster and reads like the question: “How many temperatures are above 27 °C?”</p>
+<p>As in the scrap example, a new True/False column is summarised per machine; the mean of a truth value is a share. On M3, only 55 % of the parts lie within ±10 µm – its offset of about 8 µm leaves little room.</p>
 </div>
 </div>
 </div>
@@ -1414,13 +1444,64 @@ Solution to Exercise 6
 </div>
 <div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
+<div id="68dba132" class="cell" data-execution_count="28">
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a>by_hour <span class="op">=</span> shafts.groupby(shafts.index.hour)[<span class="st">"spindle_temp_C"</span>].mean()   <span class="co"># key: the hour of each row</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a>ax <span class="op">=</span> by_hour.plot(marker<span class="op">=</span><span class="st">"o"</span>)                                            <span class="co"># x-axis: the index, i.e. the hour</span></span>
+<span id="cb49-3"><a href="#cb49-3" aria-hidden="true" tabindex="-1"></a>ax.<span class="bu">set</span>(xlabel<span class="op">=</span><span class="st">"Hour of day"</span>, ylabel<span class="op">=</span><span class="st">"Mean spindle temperature (°C)"</span>)</span>
+<span id="cb49-4"><a href="#cb49-4" aria-hidden="true" tabindex="-1"></a>plt.show()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="00-pandas_files/figure-html/cell-29-output-1.png" class="img-fluid figure-img"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>The spindle starts cold at 6:00, warms up over the first hours of the shift and reaches about 28 °C in the early afternoon. Measurements taken early in the morning were made on a cold machine – a possible influence on the diameter worth checking.</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 7
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<div id="fba5369d" class="cell" data-execution_count="29">
+<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a><span class="bu">print</span>((shafts[<span class="st">"spindle_temp_C"</span>] <span class="op">&gt;</span> <span class="dv">27</span>).<span class="bu">sum</span>())          <span class="co"># comparison gives True/False; sum counts True</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>30</code></pre>
+</div>
+</div>
+<p>Both versions give the same count: a missing value (<code>NaN</code>) compared with 27 gives <code>False</code> – in the loop as well as in pandas – so the two missing readings are not counted. The pandas line is shorter, faster and reads like the question: “How many temperatures are above 27 °C?”</p>
+</div>
+</div>
+</div>
+<div class="solution callout callout-style-default callout-caution callout-titled">
+<div class="callout-header d-flex align-content-center" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+Solution to Exercise 8
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
 <div id="49951f0a" class="cell" data-execution_count="30">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb50-1"><a href="#cb50-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
-<span id="cb50-2"><a href="#cb50-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> limit <span class="kw">in</span> [<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>]:                                 <span class="co"># tolerance limits in µm</span></span>
-<span id="cb50-3"><a href="#cb50-3" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> (shafts[<span class="st">"dev_um"</span>].<span class="bu">abs</span>() <span class="op">&lt;=</span> limit).mean()          <span class="co"># share of parts within ±limit</span></span>
-<span id="cb50-4"><a href="#cb50-4" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"limit_um"</span>: limit, <span class="st">"share_within"</span>: share})   <span class="co"># one row of the table</span></span>
-<span id="cb50-5"><a href="#cb50-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"±</span><span class="sc">{</span>limit<span class="sc">}</span><span class="ss"> µm: </span><span class="sc">{</span>share<span class="sc">:.1%}</span><span class="ss"> within"</span>)                 <span class="co"># one line of text per limit</span></span>
-<span id="cb50-6"><a href="#cb50-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb52"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a>rows <span class="op">=</span> []</span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> limit <span class="kw">in</span> [<span class="dv">5</span>, <span class="dv">10</span>, <span class="dv">15</span>, <span class="dv">20</span>]:                                 <span class="co"># tolerance limits in µm</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>    share <span class="op">=</span> (shafts[<span class="st">"dev_um"</span>].<span class="bu">abs</span>() <span class="op">&lt;=</span> limit).mean()          <span class="co"># share of parts within ±limit</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>    rows.append({<span class="st">"limit_um"</span>: limit, <span class="st">"share_within"</span>: share})   <span class="co"># one row of the table</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(<span class="ss">f"±</span><span class="sc">{</span>limit<span class="sc">}</span><span class="ss"> µm: </span><span class="sc">{</span>share<span class="sc">:.1%}</span><span class="ss"> within"</span>)                 <span class="co"># one line of text per limit</span></span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>pd.DataFrame(rows)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>±5 µm: 66.7% within
 ±10 µm: 83.3% within

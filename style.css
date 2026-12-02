@@ -25,6 +25,15 @@ body.quarto-dark code {
     margin-bottom: 0.5em;
 }
 
+/* Exercise symbols (exercise-icons.lua): pen and paper / coding */
+.ex-icon {
+  margin-right: 0.25em;
+  color: #1f4e79;
+}
+body.quarto-dark .ex-icon {
+  color: #9ec5fe;
+}
+
 /* Solutions: neutral grey instead of the caution colour */
 .callout.solution {
   border-left-color: #6c757d !important;
@@ -48,6 +57,7 @@ body.quarto-dark img[src*="images/"] {
 
 /* Navbar tools: make the dark-mode toggle and the PDF download clearly visible */
 .quarto-color-scheme-toggle,
+.quarto-reader-toggle,
 .quarto-navigation-tool[href$=".pdf"] {
   display: inline-flex !important;
   align-items: center;
@@ -60,12 +70,15 @@ body.quarto-dark img[src*="images/"] {
   text-decoration: none;
 }
 .quarto-color-scheme-toggle .bi::before,
+.quarto-reader-toggle .bi::before,
 .quarto-navigation-tool[href$=".pdf"] .bi::before {
   font-size: 1.1rem;
 }
 .quarto-navigation-tool[href$=".pdf"]::after { content: "PDF"; }
 .quarto-color-scheme-toggle::after { content: "Dark mode"; }
 body.quarto-dark .quarto-color-scheme-toggle::after { content: "Light mode"; }
+.quarto-reader-toggle::after { content: "Full width"; }
+.quarto-reader-toggle.reader::after { content: "Show menus"; }
 
 /* Scenario boxes at the beginning of each chapter */
 .scenario {
@@ -100,4 +113,21 @@ td code:not(.sourceCode) {
     display: block;
     overflow-x: auto;
   }
+}
+
+/* Reader mode (button "Full width" in the navbar): hide both tables of contents
+   and give the text and the code the full width of the window */
+body:has(.quarto-reader-toggle.reader) #quarto-sidebar,
+body:has(.quarto-reader-toggle.reader) #quarto-margin-sidebar {
+  display: none !important;
+}
+@media (min-width: 992px) {
+  body:has(.quarto-reader-toggle.reader) main.content {
+    grid-column: page-start / page-end;
+  }
+}
+
+/* Wide tables in code output (e.g. describe()): scroll horizontally instead of being cut off */
+.cell-output-display {
+  overflow-x: auto;
 }
